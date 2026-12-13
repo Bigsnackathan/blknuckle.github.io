@@ -56,6 +56,7 @@
     active: false,
     boxing: true,
     push: null,
+    pushPunches: 0,
     playerHealth: 100,
     playerKOUntil: 0,
     pushDown: false,
@@ -72,6 +73,8 @@
     pushBar: null,
     state: null
   };
+  const BKF_PUNCHES_BEFORE_FULL_FORCE = 8;
+  const BKF_EARLY_PUNCH_FORCE = .35;
 
   const BKF_originalReset = resetScene;
   const BKF_originalBluntHit = bluntHit;
@@ -468,6 +471,7 @@
     push.fightCooldown = 1;
     push.fightAttack = null;
     BKF.push = push;
+    BKF.pushPunches = 0;
     BKF.playerHealth = 100;
     BKF.playerKOUntil = 0;
     BKF.pushDown = false;
@@ -518,9 +522,14 @@
   ST.fightGuard = 'Guarding';
   ST.fightPunch = 'Punching';
   bluntHit = function (d, k, P, N, V, o) {
-    const result = BKF_originalBluntHit(d, k, P, N, V, o);
+    const fightPunch = BKF.active && d === BKF.push && o && o.kind === 'fist';
+    const hitV = fightPunch && BKF.pushPunches < BKF_PUNCHES_BEFORE_FULL_FORCE
+      ? V.clone().multiplyScalar(BKF_EARLY_PUNCH_FORCE)
+      : V;
+    const result = BKF_originalBluntHit(d, k, P, N, hitV, o);
+    if (fightPunch && result) BKF.pushPunches++;
     if (BKF.active && d === BKF.push && result) {
-      if (k === 'head' && o && o.kind === 'fist') d.conc -= Math.min(8, result.E * .4);
+      if (k === 'head' && fightPunch) d.conc -= Math.min(8, result.E * .4);
       d.conc = clamp(d.conc, 0, 100);
     }
     return result;
