@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Wince v65</title>
+<title>Blacktop Knuckles v65</title>
 <style>
 :root{--panel:rgba(15,17,21,.82);--tx:#eef1f4;--mut:#a3abb5;--ln:rgba(255,255,255,.16);--acc:#e2622d;--bld:#c0141c;--fire:rgba(166,26,22,.9);--bg:#30353b;--bs:1;--op:1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:rgba(15,17,21,.82);--bg:#30353b}}
@@ -75,7 +75,7 @@ body.gp #joy,body.gp #fire,body.gp #grab,body.gp #hint{display:none}
 </style></head><body>
 <div id="msg">Не удалось загрузить 3D-библиотеки. Проверь интернет и обнови страницу.</div>
 <div id="cross"></div><div id="hm"></div>
-<div id="tel" class="hud"><div class="th"><b>WINCE v65</b><span>телеметрия</span></div><div id="tb"></div><div id="med"><div class="mh"><b>Травмы</b><span id="medN"></span></div><div class="mb"><canvas id="medFig"></canvas><div id="medL"></div></div></div></div>
+<div id="tel" class="hud"><div class="th"><b>BLACKTOP KNUCKLES v65</b><span>телеметрия</span></div><div id="tb"></div><div id="med"><div class="mh"><b>Травмы</b><span id="medN"></span></div><div class="mb"><canvas id="medFig"></canvas><div id="medL"></div></div></div></div>
 <div id="tools" class="hud"><button class="btn" id="bVR" style="display:none">VR</button><button class="btn" id="bAdd">+ Манекен</button><button class="btn" id="bAi">Отключить ИИ</button><button class="btn" id="bGhost">Невидимка</button><button class="btn" id="bSlow">Замедление</button><button class="btn" id="bClean">Убрать кровь</button><button class="btn" id="bReset">Сброс</button><button class="btn" id="bXr">Рентген</button><button class="btn" id="bSt">Статистика</button><button class="btn" id="bMap">Выбрать карту</button><button class="btn" id="bCfg">Настройки</button></div>
 <div id="mapp"><div class="box"><h3>Выбор карты</h3><div class="ml"><button class="btn" data-mm="std">Полигон: тест-камера с укрытиями, гильотиной и виселицей</button><button class="btn" data-mm="house">New · Двухэтажный дом: 6 манекенов сидят на диване и стульях и лежат в кроватях</button><button class="btn" data-mm="shop">New · Супермаркет: 8 покупателей ходят по магазину, кассир за кассой</button><button class="btn" data-mm="casino">New · Казино: 3 этажа, 30 гостей, босс и 4 телохранителя</button><button class="btn" data-mm="train">New · Поезд: 4 вагона, около 20 пассажиров сидят и стоят</button><button class="btn" data-mm="mall">New · Торговый центр: 2 этажа, 20 магазинов, 28 посетителей гуляют и сидят на скамейках</button></div><p class="pn">В режиме New после первого выстрела через 2 минуты приезжает полиция и стреляет в тебя. Убитые исчезают через 20 секунд.</p><div class="seg" style="margin-top:12px"><button class="btn" id="bMapX">Закрыть</button></div></div></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
@@ -149,7 +149,7 @@ const SRC0=(()=>{try{return'<!DOCTYPE html>\n'+document.documentElement.outerHTM
 const VR={on:false,sup:false,base:null,cur:null,M:null,ses:null,C:[],R:null,L:null,turnA:true,align:0,dist:0,lx:null,lz:null,hm:0,msg:'',msgT:0,panel:true,yT:-1,yDone:false,local:false,eye:0,gz:.03,sit:false,seat:0,hover:-1,bT:-1,bDone:false};
 const $=id=>document.getElementById(id);
 // v65: настройки графики и звука (сохраняются на этом устройстве)
-const GFX={res:0,fps:0,sh:-1,vsh:2,vres:.9,hz:0,blood:1,gore:true,vol:1,show:false},GK='wince.gfx.v1';try{const s=JSON.parse(localStorage.getItem(GK)||'null');if(s&&typeof s==='object')for(const k in GFX)if(typeof s[k]===typeof GFX[k])GFX[k]=s[k]}catch(e){}
+const GFX={res:0,fps:0,sh:-1,vsh:2,vres:.9,hz:0,blood:1,gore:true,vol:1,show:false},GK='blacktop-knuckles.gfx.v1';try{const s=JSON.parse(localStorage.getItem(GK)||'null');if(s&&typeof s==='object')for(const k in GFX)if(typeof s[k]===typeof GFX[k])GFX[k]=s[k]}catch(e){}
 
 /* ================= языки: русский / польский / английский ================= */
 // Внутри игры все тексты на русском; при показе они переводятся по словарю (самые длинные фразы — первыми).
@@ -381,7 +381,7 @@ const groundBody=new CANNON.Body({mass:0});groundBody.addShape(new CANNON.Plane(
 
 /* ================= уровень ================= */
 const GMODE=(()=>{try{const q=new URLSearchParams(location.search).get('mode');if(q)return q==='new'?'new':'std';return'std'}catch(e){return'std'}})(),GM_NEW=GMODE==='new';
-const GMAP=GM_NEW?(()=>{try{const v=new URLSearchParams(location.search).get('map')||localStorage.getItem('wince.map');return v==='shop'||v==='mall'||v==='train'||v==='casino'?v:'house'}catch(e){return'house'}})():'',GM_HOUSE=GMAP==='house',GM_SHOP=GMAP==='shop',GM_MALL=GMAP==='mall',GM_TRAIN=GMAP==='train',GM_CASINO=GMAP==='casino';
+const GMAP=GM_NEW?(()=>{try{const v=new URLSearchParams(location.search).get('map')||localStorage.getItem('blacktop-knuckles.map');return v==='shop'||v==='mall'||v==='train'||v==='casino'?v:'house'}catch(e){return'house'}})():'',GM_HOUSE=GMAP==='house',GM_SHOP=GMAP==='shop',GM_MALL=GMAP==='mall',GM_TRAIN=GMAP==='train',GM_CASINO=GMAP==='casino';
 const MF=4.5,FLOORS=GM_CASINO?[0,4.5,9]:GM_HOUSE?[0,2.8]:GM_MALL?[0,4.5]:[0],TRW={cx:[-21,-7,7,21],L:13.4,W:1.5,win:[]};const ROOM=GM_CASINO?22:GM_TRAIN?29:GM_MALL?20:GM_SHOP?9:GM_NEW?8:14,RXO=ROOM-9.8,HGT=GM_CASINO?13.5:GM_TRAIN?2.4:GM_MALL?9:GM_SHOP?4.2:GM_NEW?5.6:5,ENV=[],OB=[],COVERS=[];
 const MAT={white:new THREE.MeshStandardMaterial({color:0xe8ecef,roughness:.85}),grey:new THREE.MeshStandardMaterial({color:0xb4bbc3,roughness:.9}),
  orange:new THREE.MeshStandardMaterial({color:0xd8642f,roughness:.7}),ceil:new THREE.MeshStandardMaterial({color:0x3b4148,roughness:1,side:THREE.DoubleSide}),light:new THREE.MeshBasicMaterial({color:0xffffff})};
@@ -413,7 +413,7 @@ const wallMat=new THREE.MeshStandardMaterial({map:GM_CASINO?casinoWallTex():GM_T
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(ROOM*2,ROOM*2),MAT.ceil);ceil.rotation.x=Math.PI/2;ceil.position.y=HGT;scene.add(ceil);ENV.push(ceil);
 if(!GM_NEW)for(const x of[-11,-6.6,-2.2,2.2,6.6,11]){const l=new THREE.Mesh(new THREE.BoxGeometry(.32,.05,ROOM*1.55),MAT.light);l.position.set(x,HGT-.04,0);l.rotation.y=.32;scene.add(l)}
 const SIGN={};function drawSign(){const g=SIGN.g;g.clearRect(0,0,1024,256);g.fillStyle='#2c3138';g.font='800 118px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';
- g.fillText('WINCE',512,150);g.font='600 30px system-ui,sans-serif';g.fillStyle='#4b535c';g.textAlign='left';g.fillText(tr('ФИЗИЧЕСКИЕ ИСПЫТАНИЯ'),90,214);g.textAlign='right';g.fillText(tr('ТЕСТ-КАМЕРА 01'),934,214);if(SIGN.t)SIGN.t.needsUpdate=true}
+ g.fillText('BLACKTOP KNUCKLES',512,150);g.font='600 30px system-ui,sans-serif';g.fillStyle='#4b535c';g.textAlign='left';g.fillText(tr('ФИЗИЧЕСКИЕ ИСПЫТАНИЯ'),90,214);g.textAlign='right';g.fillText(tr('ТЕСТ-КАМЕРА 01'),934,214);if(SIGN.t)SIGN.t.needsUpdate=true}
 (function sign(){const c=mkCanvas(1024,256);SIGN.g=c.getContext('2d');drawSign();SIGN.t=new THREE.CanvasTexture(c);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(7.2,1.8),new THREE.MeshBasicMaterial({map:SIGN.t,transparent:true,depthWrite:false}));m.position.set(-.4,2.1,-ROOM+.003);m.renderOrder=1;if(!GM_NEW)scene.add(m)})();
 const LBL=[];function drawLabel(L){const g=L.g;g.fillStyle='#e6e9ed';g.fillRect(0,0,512,384);g.strokeStyle='#c4cad1';g.lineWidth=6;g.strokeRect(3,3,506,378);
@@ -590,7 +590,7 @@ function shopWallTex(){const W=2048,H=Math.round(2048*HGT/(ROOM*2)),c=mkCanvas(W
  g.fillStyle='#f1f2f0';g.fillRect(0,0,W,H);g.fillStyle='#2f8f5b';g.fillRect(0,Y(2.45),W,.22*S);g.fillStyle='#e2622d';g.fillRect(0,Y(2.2),W,.06*S);
  g.fillStyle='#c9ccce';g.fillRect(0,Y(.15),W,.15*S);
  g.fillStyle='#2f8f5b';g.font='800 '+(.55*S|0)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
- for(const x of[4.5,13.5])g.fillText('WINCE MARKET',x*S,Y(3.3));
+ for(const x of[4.5,13.5])g.fillText('BLACKTOP KNUCKLES MARKET',x*S,Y(3.3));
  const t=new THREE.CanvasTexture(c);t.anisotropy=ANI;return t}
 // товары на полках: ряды коробок, банок и бутылок
 function shelfTex(seed,fridge){const W=2048,H=512,c=mkCanvas(W,H),g=c.getContext('2d'),R=rng(seed),PAL=['#d6402f','#f2b33d','#2f7fc1','#3fa55a','#8e44ad','#f07c2a','#e8e1cf','#1f9aa6','#c2185b','#6d4c41','#ffd54f','#90a4ae'];
@@ -723,7 +723,7 @@ function buildMall(){
  for(const[x,z,y]of[[-18.8,-11.6,0],[18.8,-11.6,0],[-18.8,11.6,0],[18.8,11.6,0],[-18.8,-11.6,MF],[18.8,11.6,MF],[-12,-11.6,MF],[12,11.6,MF]]){dm(new THREE.CylinderGeometry(.3,.24,.5,14),M(0xa9573a,.8),x,y+.25,z);dm(new THREE.SphereGeometry(.55,12,10),LEAF,x,y+1.0,z)}
  // входы с востока и запада
  for(const s of[-1,1]){dm(new THREE.BoxGeometry(.04,2.6,4),GLASS,s*(E-.01),1.3,0);dm(new THREE.BoxGeometry(.08,.12,4.2),MET,s*(E-.03),2.62,0);
-  const sg=M(0xffffff,.6,{map:signTex('WINCE MALL','#20262e','#d9a441')});const p=new THREE.Mesh(new THREE.PlaneGeometry(4,.5),sg);p.position.set(s*(E-.02),3.3,0);p.rotation.y=-s*Math.PI/2;scene.add(p);
+  const sg=M(0xffffff,.6,{map:signTex('BLACKTOP KNUCKLES MALL','#20262e','#d9a441')});const p=new THREE.Mesh(new THREE.PlaneGeometry(4,.5),sg);p.position.set(s*(E-.02),3.3,0);p.rotation.y=-s*Math.PI/2;scene.add(p);
   for(const z of[-1.2,0,1.2])SHOP.exits.push({x:s*18.3,z,lx:s*20,lz:z,y:0,k:'exit'})}
  // свет: стеклянная крыша над атриумом, панели на потолке этажей, лампы
  for(let x=-12;x<=12;x+=4)for(const z of[-5,0,5]){const p=new THREE.Mesh(new THREE.BoxGeometry(3.4,.04,4.4),M(0xdff2ff,1,{emissive:0xeaf6ff,emissiveIntensity:1}));p.position.set(x,HGT-.03,z);scene.add(p)}
@@ -798,7 +798,7 @@ function casinoFloorTex(){const N=2048,c=mkCanvas(N,N),g=c.getContext('2d'),S=N/
 function casinoWallTex(){const W=2048,H=Math.round(2048*HGT/(ROOM*2)),c=mkCanvas(W,H),g=c.getContext('2d'),S=W/(ROOM*2),Y=y=>H-y*S;
  g.fillStyle='#3a0d12';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=S*2){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,0,S*.08,H)}
  for(const y of[0,4.5,9]){g.fillStyle='#d6aa46';g.fillRect(0,Y(y+.12),W,.06*S);g.fillRect(0,Y(y+3.4),W,.05*S);g.fillStyle='#24070a';g.fillRect(0,Y(y+.12),W,.12*S)}
- g.fillStyle='#d6aa46';g.font='900 '+(1.1*S|0)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';for(const x of[11,33])g.fillText('WINCE CASINO',x*S,Y(3.9));
+ g.fillStyle='#d6aa46';g.font='900 '+(1.1*S|0)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';for(const x of[11,33])g.fillText('BLACKTOP KNUCKLES CASINO',x*S,Y(3.9));
  const t=new THREE.CanvasTexture(c);t.anisotropy=ANI;return t}
 function buildCasino(){
  const M=(c,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r===undefined?.8:r},o||{}));
@@ -3008,7 +3008,7 @@ $('bReset').onclick=()=>{if(editing)return;resetScene()};
 $('bCfg').onclick=()=>{if(!editing)openCfg()};
 $('bXr').onclick=()=>{if(!editing)setXr(!XR.on)};
 const BUGS=[];let bugN=0;
-function bugLog(t,e){bugN++;const m=(e&&e.message)||String(e);if(BUGS.length<40&&!BUGS.some(b=>b.t===t&&b.m===m)){BUGS.push({t,m,s:(e&&e.stack||'').split('\n').slice(1,4).join(' | '),n:bugN});try{console.warn('[Wince] '+t+': '+m)}catch(_){}}}
+function bugLog(t,e){bugN++;const m=(e&&e.message)||String(e);if(BUGS.length<40&&!BUGS.some(b=>b.t===t&&b.m===m)){BUGS.push({t,m,s:(e&&e.stack||'').split('\n').slice(1,4).join(' | '),n:bugN});try{console.warn('[Blacktop Knuckles] '+t+': '+m)}catch(_){}}}
 let toastT=null;function toast(t){if(VR.on){VR.msg=tr(t);VR.msgT=1.8;vrPanel()}const el=$('toast');el.textContent=tr(t);el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,1100)}
 function cleanBlood(){if(VR.knReady)knifeClean();handsClean();wBloodClear();for(const t of TILES){scene.remove(t.m);t.tex.dispose();t.m.geometry.dispose();t.m.material.dispose()}TILES.length=0;TILE_U=0;AGI=0;for(const s of SURF){s.pools.length=0;s.grid=[];s.tiles=[];s.acc.clear()}DRIPS.length=0;PT.length=0;BDRIPS.length=0;FLOWS.length=0;
  for(const d of DOLLS){d.sm={};d.soaked={};for(const w of d.wounds)w.pool=null;const s=d.skin;s.g.clearRect(0,0,ATL,ATL);s.bloody=false;s.dirty=true;for(const w of d.wounds){w.vol=0;w.blr=0;w.gph=w.gtg=undefined}}}
@@ -3648,7 +3648,7 @@ function rrect(g,x,y,w,h,r){g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w
 function vrWrap(g,s,w){const out=[];let cur='';for(const wd of s.split(' ')){const t=cur?cur+' '+wd:wd;if(cur&&g.measureText(t).width>w){out.push(cur);cur=wd}else cur=t}if(cur)out.push(cur);return out}
 function vrPanel(){if(!VR.on)return;const g=VP.g,W=VPW,H=VPH,F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';g.clearRect(0,0,W,H);
  g.fillStyle='#121418';g.beginPath();rrect(g,0,0,W,H,26);g.fill();g.fillStyle='#e2622d';g.fillRect(0,26,7,H-52);
- let y=46;g.fillStyle='#eef1f4';g.font='800 27px '+F;g.fillText('WINCE v65',24,y);if(BUGS.length){g.font='600 14px '+F;g.fillStyle='#7d848c';g.fillText('! '+bugN+' '+BUGS[BUGS.length-1].t,190,y-6);g.fillStyle='#eef1f4'}g.font='600 21px '+F;g.fillStyle='#ffcdb9';g.fillText(tr(WPN[wi].n)+(WPN[wi].melee&&VR.knReady?' · '+tr(KGN[KN.grip]).toLowerCase():'')+(TSC<1?' · '+tr('замедление'):''),24,y+28);if(VR.page!=='cfg'&&VR.page!=='gfx'){try{vrStats(g,F,y)}catch(e){}y+=110}else y+=66;
+ let y=46;g.fillStyle='#eef1f4';g.font='800 27px '+F;g.fillText('BLACKTOP KNUCKLES v65',24,y);if(BUGS.length){g.font='600 14px '+F;g.fillStyle='#7d848c';g.fillText('! '+bugN+' '+BUGS[BUGS.length-1].t,190,y-6);g.fillStyle='#eef1f4'}g.font='600 21px '+F;g.fillStyle='#ffcdb9';g.fillText(tr(WPN[wi].n)+(WPN[wi].melee&&VR.knReady?' · '+tr(KGN[KN.grip]).toLowerCase():'')+(TSC<1?' · '+tr('замедление'):''),24,y+28);if(VR.page!=='cfg'&&VR.page!=='gfx'){try{vrStats(g,F,y)}catch(e){}y+=110}else y+=66;
  if(VR.msgT>0&&VR.msg){g.font='700 18px '+F;const ls=vrWrap(g,VR.msg,W-64).slice(0,2);g.fillStyle='rgba(226,98,45,.92)';g.beginPath();rrect(g,18,y-25,W-36,14+ls.length*23,10);g.fill();g.fillStyle='#fff';for(const t of ls){g.fillText(t,30,y);y+=23}y+=18}
  // телеметрия — по строкам панели на экране: подпись слева, значение справа, полоски, пометки
  VR.btns=vrBtns();const cfg=VR.page==='cfg'||VR.page==='gfx',med=VR.page==='med';if(med)try{medPanel(g,F,y)}catch(e){bugLog('medP',e)}if(cfg){g.font='800 24px '+F;g.fillStyle='#fff';g.fillText(tr(VR.page==='gfx'?'Графика':'Настройки VR'),24,Math.max(y,140))}
@@ -3695,7 +3695,7 @@ function vrSrc(){try{const doc=new DOMParser().parseFromString(SRC0,'text/html')
 $('vrhX').onclick=()=>{$('vrh').style.display='none'};
 $('vrhDl').onclick=async()=>{let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
  if(!dl){toast('Отсюда скачать нельзя — возьми файл игры из чата');return}
- try{await dl.save({filename:'wince.html',data:vrSrc()});toast('Файл сохранён — открой его в браузере шлема')}catch(e){toast(e&&e.code==='declined'?'Отменено':'Не удалось сохранить файл')}};
+ try{await dl.save({filename:'blacktop-knuckles.html',data:vrSrc()});toast('Файл сохранён — открой его в браузере шлема')}catch(e){toast(e&&e.code==='declined'?'Отменено':'Не удалось сохранить файл')}};
 
 /* ================= НОЖ (VR + 2D) =================
    Нож — в руке с оружием, три хвата (в шлеме курок переключает): 1 — обратный (клинок вниз, из-под мизинца),
@@ -5523,7 +5523,7 @@ function sndLooseHit(e,org){const c=e.contact,o=e.body,b=e.target;if(!c||!o||!b|
 // v59: sv — спасённые манекены (сердце снова забилось после остановки или клинической смерти).
 // «Эта игра» — с момента, как открыл страницу; «За всё время» — хранится на устройстве.
 // v61: bx — пуль извлечено, sw — ран зашито, re — пришито оторванного
-const STK='wince.stats.v1',STN=['k','hb','hc','l','sv','bx','sw','re'],STS={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0},STT={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0};
+const STK='blacktop-knuckles.stats.v1',STN=['k','hb','hc','l','sv','bx','sw','re'],STS={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0},STT={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0};
 try{const o=JSON.parse(localStorage.getItem(STK)||'null');if(o&&typeof o==='object')for(const n of STN)if(Number.isFinite(o[n])&&o[n]>=0)STT[n]=Math.floor(o[n])}catch(e){}
 function statSave(){try{localStorage.setItem(STK,JSON.stringify(STT))}catch(e){}}
 function statShow(){const p=$('statp');if(!p||p.style.display!=='flex')return;for(const n of STN){$('st_'+n+'0').textContent=STS[n];$('st_'+n+'1').textContent=STT[n]}}
@@ -7448,7 +7448,7 @@ function medPick(tool){if(VR.on)return medPick0();aimRay(MED.o,MED.dir);const fa
 /* ---- 4. срез: дыра в коже (если где-то не закрылось сечением) — изнутри тёмное мясо, а не «прозрачный» манекен ---- */
 function slFlesh(d){const m=d&&d.skin&&d.skin.mat;if(!m||m.userData.fl)return;m.userData.fl=1;
  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('void main() {','void main() {\n\tif(!gl_FrontFacing){gl_FragColor=vec4(.30,.035,.045,1.);return;}')};
- m.customProgramCacheKey=()=>'wince-flesh';m.shadowSide=THREE.BackSide;m.side=XR.on?THREE.FrontSide:THREE.DoubleSide;m.needsUpdate=true}
+ m.customProgramCacheKey=()=>'blacktop-knuckles-flesh';m.shadowSide=THREE.BackSide;m.side=XR.on?THREE.FrontSide:THREE.DoubleSide;m.needsUpdate=true}
 
 /* ---- 5. графика и звук ---- */
 function gfxSave(){try{localStorage.setItem(GK,JSON.stringify(GFX))}catch(e){}}
@@ -9107,7 +9107,7 @@ if(GM_NEW){mapDolls();
   PL.x=HSPAWN.x;PL.z=HSPAWN.z;PL.feet=0;PL.vy=0;PL.yaw=HSPAWN.yaw;PL.pitch=-.06;polReset();winReset();mapDolls();if(VR.on)vrRecenter(HSPAWN.x,HSPAWN.z,0);toast('Сброс')};
  setTimeout(()=>toast(GM_TRAIN?'Режим New: поезд':GM_MALL?'Режим New: торговый центр':GM_SHOP?'Режим New: супермаркет':'Режим New: дом'),600)}
 // выбор режима и карты (перезапуск страницы)
-function mapGo(mode,map){try{localStorage.setItem('wince.mode',mode);if(map)localStorage.setItem('wince.map',map)}catch(e){}
+function mapGo(mode,map){try{localStorage.setItem('blacktop-knuckles.mode',mode);if(map)localStorage.setItem('blacktop-knuckles.map',map)}catch(e){}
  try{const u=new URL(location.href);u.searchParams.set('mode',mode);if(mode==='new')u.searchParams.set('map',map||GMAP||'house');else u.searchParams.delete('map');location.replace(u.toString())}catch(e){location.reload()}}
 const CURM=GM_NEW?GMAP:'std';
 {const gm=$('gMode');if(gm)for(const b of gm.children){b.classList.toggle('on',b.dataset.m===GMODE);
@@ -9416,7 +9416,7 @@ applyLang();
 rd.setAnimationLoop(loop);
 })();
 </script><script>
-// Приложение Wince для Quest (APK) открывает игру с ?app=quest — сразу входим в VR (запуск по иконке считается действием игрока)
+// Приложение Blacktop Knuckles для Quest (APK) открывает игру с ?app=quest — сразу входим в VR (запуск по иконке считается действием игрока)
 (function(){if(!/[?&]app=quest\b/.test(location.search))return;var n=0;
  function on(){return!!(window.__G&&__G.VR&&__G.VR.on)}
  function go(){if(on())return;var b=document.getElementById('bVR');if(!b||!navigator.xr){if(++n<30)setTimeout(go,300);return}

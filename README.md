@@ -1,9 +1,7 @@
-# Wince
+# Blacktop Knuckles
 
-An open-source browser and VR ragdoll sandbox.
+An original browser and VR physics game by **Bigsnackathan**.
 
-Owner and maintainer: [Bigsnackathan](https://github.com/Bigsnackathan).
-
-Play at <https://bigsnackathan.github.io/blknuckle.github.io/> or open `wince.html` directly.
+Play at <https://bigsnackathan.github.io/blknuckle.github.io/>.
 
 Source code is published under the [MIT License](LICENSE).

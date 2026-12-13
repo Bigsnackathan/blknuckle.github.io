@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Wince v64 beta</title>
+<title>Blacktop Knuckles v64 beta</title>
 <style>
 :root{--panel:rgba(15,17,21,.82);--tx:#eef1f4;--mut:#a3abb5;--ln:rgba(255,255,255,.16);--acc:#e2622d;--bld:#c0141c;--fire:rgba(166,26,22,.9);--bg:#30353b;--bs:1;--op:1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:rgba(15,17,21,.82);--bg:#30353b}}
@@ -68,7 +68,7 @@ body.edit .hud{outline:2px dashed #ffb48f;outline-offset:4px;cursor:move;pointer
 </style></head><body>
 <div id="msg">Не удалось загрузить 3D-библиотеки. Проверь интернет и обнови страницу.</div>
 <div id="cross"></div><div id="hm"></div>
-<div id="tel" class="hud"><div class="th"><b>WINCE v64 beta</b><span>телеметрия</span></div><div id="tb"></div><div id="med"><div class="mh"><b>Травмы</b><span id="medN"></span></div><div class="mb"><canvas id="medFig"></canvas><div id="medL"></div></div></div></div>
+<div id="tel" class="hud"><div class="th"><b>BLACKTOP KNUCKLES v64 beta</b><span>телеметрия</span></div><div id="tb"></div><div id="med"><div class="mh"><b>Травмы</b><span id="medN"></span></div><div class="mb"><canvas id="medFig"></canvas><div id="medL"></div></div></div></div>
 <div id="tools" class="hud"><button class="btn" id="bVR" style="display:none">VR</button><button class="btn" id="bAdd">+ Манекен</button><button class="btn" id="bAi">Отключить ИИ</button><button class="btn" id="bGhost">Невидимка</button><button class="btn" id="bSlow">Замедление</button><button class="btn" id="bClean">Убрать кровь</button><button class="btn" id="bReset">Сброс</button><button class="btn" id="bXr">Рентген</button><button class="btn" id="bSt">Статистика</button><button class="btn" id="bCfg">Настройки</button></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
 <button class="btn hud" id="wpn">Пистолет</button>
@@ -367,7 +367,7 @@ const wallMat=new THREE.MeshStandardMaterial({map:wallTex(),roughness:.95});
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(ROOM*2,ROOM*2),MAT.ceil);ceil.rotation.x=Math.PI/2;ceil.position.y=HGT;scene.add(ceil);ENV.push(ceil);
 for(const x of[-11,-6.6,-2.2,2.2,6.6,11]){const l=new THREE.Mesh(new THREE.BoxGeometry(.32,.05,ROOM*1.55),MAT.light);l.position.set(x,HGT-.04,0);l.rotation.y=.32;scene.add(l)}
 const SIGN={};function drawSign(){const g=SIGN.g;g.clearRect(0,0,1024,256);g.fillStyle='#2c3138';g.font='800 118px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';
- g.fillText('WINCE',512,150);g.font='600 30px system-ui,sans-serif';g.fillStyle='#4b535c';g.textAlign='left';g.fillText(tr('ФИЗИЧЕСКИЕ ИСПЫТАНИЯ'),90,214);g.textAlign='right';g.fillText(tr('ТЕСТ-КАМЕРА 01'),934,214);if(SIGN.t)SIGN.t.needsUpdate=true}
+ g.fillText('BLACKTOP KNUCKLES',512,150);g.font='600 30px system-ui,sans-serif';g.fillStyle='#4b535c';g.textAlign='left';g.fillText(tr('ФИЗИЧЕСКИЕ ИСПЫТАНИЯ'),90,214);g.textAlign='right';g.fillText(tr('ТЕСТ-КАМЕРА 01'),934,214);if(SIGN.t)SIGN.t.needsUpdate=true}
 (function sign(){const c=mkCanvas(1024,256);SIGN.g=c.getContext('2d');drawSign();SIGN.t=new THREE.CanvasTexture(c);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(7.2,1.8),new THREE.MeshBasicMaterial({map:SIGN.t,transparent:true,depthWrite:false}));m.position.set(-.4,2.1,-ROOM+.003);m.renderOrder=1;scene.add(m)})();
 const LBL=[];function drawLabel(L){const g=L.g;g.fillStyle='#e6e9ed';g.fillRect(0,0,512,384);g.strokeStyle='#c4cad1';g.lineWidth=6;g.strokeRect(3,3,506,378);
@@ -2437,7 +2437,7 @@ $('bReset').onclick=()=>{if(editing)return;resetScene()};
 $('bCfg').onclick=()=>{if(!editing)openCfg()};
 $('bXr').onclick=()=>{if(!editing)setXr(!XR.on)};
 const BUGS=[];let bugN=0;
-function bugLog(t,e){bugN++;const m=(e&&e.message)||String(e);if(BUGS.length<40&&!BUGS.some(b=>b.t===t&&b.m===m)){BUGS.push({t,m,s:(e&&e.stack||'').split('\n').slice(1,4).join(' | '),n:bugN});try{console.warn('[Wince] '+t+': '+m)}catch(_){}}}
+function bugLog(t,e){bugN++;const m=(e&&e.message)||String(e);if(BUGS.length<40&&!BUGS.some(b=>b.t===t&&b.m===m)){BUGS.push({t,m,s:(e&&e.stack||'').split('\n').slice(1,4).join(' | '),n:bugN});try{console.warn('[Blacktop Knuckles] '+t+': '+m)}catch(_){}}}
 let toastT=null;function toast(t){if(VR.on){VR.msg=tr(t);VR.msgT=1.8;vrPanel()}const el=$('toast');el.textContent=tr(t);el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,1100)}
 function cleanBlood(){if(VR.knReady)knifeClean();handsClean();wBloodClear();for(const t of TILES){scene.remove(t.m);t.tex.dispose();t.m.geometry.dispose();t.m.material.dispose()}TILES.length=0;TILE_U=0;AGI=0;for(const s of SURF){s.pools.length=0;s.grid=[];s.tiles=[];s.acc.clear()}DRIPS.length=0;PT.length=0;BDRIPS.length=0;FLOWS.length=0;
  for(const d of DOLLS){d.sm={};d.soaked={};for(const w of d.wounds)w.pool=null;const s=d.skin;s.g.clearRect(0,0,ATL,ATL);s.bloody=false;s.dirty=true;for(const w of d.wounds){w.vol=0;w.blr=0;w.gph=w.gtg=undefined}}}
@@ -3077,7 +3077,7 @@ function rrect(g,x,y,w,h,r){g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w
 function vrWrap(g,s,w){const out=[];let cur='';for(const wd of s.split(' ')){const t=cur?cur+' '+wd:wd;if(cur&&g.measureText(t).width>w){out.push(cur);cur=wd}else cur=t}if(cur)out.push(cur);return out}
 function vrPanel(){if(!VR.on)return;const g=VP.g,W=VPW,H=VPH,F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';g.clearRect(0,0,W,H);
  g.fillStyle='#121418';g.beginPath();rrect(g,0,0,W,H,26);g.fill();g.fillStyle='#e2622d';g.fillRect(0,26,7,H-52);
- let y=46;g.fillStyle='#eef1f4';g.font='800 27px '+F;g.fillText('WINCE v64 beta',24,y);if(BUGS.length){g.font='600 14px '+F;g.fillStyle='#7d848c';g.fillText('! '+bugN+' '+BUGS[BUGS.length-1].t,190,y-6);g.fillStyle='#eef1f4'}g.font='600 21px '+F;g.fillStyle='#ffcdb9';g.fillText(tr(WPN[wi].n)+(WPN[wi].melee&&VR.knReady?' · '+tr(KGN[KN.grip]).toLowerCase():'')+(TSC<1?' · '+tr('замедление'):''),24,y+28);if(VR.page!=='cfg'){try{vrStats(g,F,y)}catch(e){}y+=110}else y+=66;
+ let y=46;g.fillStyle='#eef1f4';g.font='800 27px '+F;g.fillText('BLACKTOP KNUCKLES v64 beta',24,y);if(BUGS.length){g.font='600 14px '+F;g.fillStyle='#7d848c';g.fillText('! '+bugN+' '+BUGS[BUGS.length-1].t,190,y-6);g.fillStyle='#eef1f4'}g.font='600 21px '+F;g.fillStyle='#ffcdb9';g.fillText(tr(WPN[wi].n)+(WPN[wi].melee&&VR.knReady?' · '+tr(KGN[KN.grip]).toLowerCase():'')+(TSC<1?' · '+tr('замедление'):''),24,y+28);if(VR.page!=='cfg'){try{vrStats(g,F,y)}catch(e){}y+=110}else y+=66;
  if(VR.msgT>0&&VR.msg){g.font='700 18px '+F;const ls=vrWrap(g,VR.msg,W-64).slice(0,2);g.fillStyle='rgba(226,98,45,.92)';g.beginPath();rrect(g,18,y-25,W-36,14+ls.length*23,10);g.fill();g.fillStyle='#fff';for(const t of ls){g.fillText(t,30,y);y+=23}y+=18}
  // телеметрия — по строкам панели на экране: подпись слева, значение справа, полоски, пометки
  VR.btns=vrBtns();const cfg=VR.page==='cfg',med=VR.page==='med';if(med)try{medPanel(g,F,y)}catch(e){bugLog('medP',e)}if(cfg){g.font='800 24px '+F;g.fillStyle='#fff';g.fillText(tr('Настройки VR'),24,Math.max(y,140))}
@@ -3124,7 +3124,7 @@ function vrSrc(){try{const doc=new DOMParser().parseFromString(SRC0,'text/html')
 $('vrhX').onclick=()=>{$('vrh').style.display='none'};
 $('vrhDl').onclick=async()=>{let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
  if(!dl){toast('Отсюда скачать нельзя — возьми файл игры из чата');return}
- try{await dl.save({filename:'wince.html',data:vrSrc()});toast('Файл сохранён — открой его в браузере шлема')}catch(e){toast(e&&e.code==='declined'?'Отменено':'Не удалось сохранить файл')}};
+ try{await dl.save({filename:'blacktop-knuckles.html',data:vrSrc()});toast('Файл сохранён — открой его в браузере шлема')}catch(e){toast(e&&e.code==='declined'?'Отменено':'Не удалось сохранить файл')}};
 
 /* ================= НОЖ (VR + 2D) =================
    Нож — в руке с оружием, три хвата (в шлеме курок переключает): 1 — обратный (клинок вниз, из-под мизинца),
@@ -4931,7 +4931,7 @@ function sndLooseHit(e,org){const c=e.contact,o=e.body,b=e.target;if(!c||!o||!b|
 // v59: sv — спасённые манекены (сердце снова забилось после остановки или клинической смерти).
 // «Эта игра» — с момента, как открыл страницу; «За всё время» — хранится на устройстве.
 // v61: bx — пуль извлечено, sw — ран зашито, re — пришито оторванного
-const STK='wince.stats.v1',STN=['k','hb','hc','l','sv','bx','sw','re'],STS={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0},STT={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0};
+const STK='blacktop-knuckles.stats.v1',STN=['k','hb','hc','l','sv','bx','sw','re'],STS={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0},STT={k:0,hb:0,hc:0,l:0,sv:0,bx:0,sw:0,re:0};
 try{const o=JSON.parse(localStorage.getItem(STK)||'null');if(o&&typeof o==='object')for(const n of STN)if(Number.isFinite(o[n])&&o[n]>=0)STT[n]=Math.floor(o[n])}catch(e){}
 function statSave(){try{localStorage.setItem(STK,JSON.stringify(STT))}catch(e){}}
 function statShow(){const p=$('statp');if(!p||p.style.display!=='flex')return;for(const n of STN){$('st_'+n+'0').textContent=STS[n];$('st_'+n+'1').textContent=STT[n]}}
@@ -6727,7 +6727,7 @@ applyLang();
 rd.setAnimationLoop(loop);
 })();
 </script><script>
-// Приложение Wince для Quest (APK) открывает игру с ?app=quest — сразу входим в VR (запуск по иконке считается действием игрока)
+// Приложение Blacktop Knuckles для Quest (APK) открывает игру с ?app=quest — сразу входим в VR (запуск по иконке считается действием игрока)
 (function(){if(!/[?&]app=quest\b/.test(location.search))return;var n=0;
  function on(){return!!(window.__G&&__G.VR&&__G.VR.on)}
  function go(){if(on())return;var b=document.getElementById('bVR');if(!b||!navigator.xr){if(++n<30)setTimeout(go,300);return}

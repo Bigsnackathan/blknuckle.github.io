@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#171c21">
 <meta name="robots" content="noindex">
-<title>Wince City</title>
+<title>Blacktop Knuckles City</title>
 <style>
 :root{--panel:rgba(16,18,22,.8);--tx:#eef1f4;--mut:#a3abb5;--ln:rgba(255,255,255,.16);--acc:#e2622d;--bs:1}
 html,body{margin:0;height:100%;overflow:hidden;background:#a9c4dd;color:var(--tx);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -383,7 +383,7 @@ Object.assign(DICT,{
  'Людей больше нет':['Nie ma już ludzi','No more people'],'Потерял сознание — сразу смерть':['Utrata przytomności — od razu śmierć','Pass out — die at once'],'Без сознания':['Nieprzytomny','Passing out'],'Бесконечные патроны':['Nieskończona amunicja','Infinite ammo'],'Патроны':['Amunicja','Ammo'],'бесконечные':['nieskończona','infinite'],'обычные':['zwykła','normal'],'сразу смерть':['od razu śmierć','die at once'],'лежишь':['leżysz','lie there'],
  'Рюкзак':['Plecak','Backpack'],'л':['l','L']});
 
-/* ================= переводы: манекены Wince, магазин рукой, переворот ================= */
+/* ================= переводы: манекены Blacktop Knuckles, магазин рукой, переворот ================= */
 Object.assign(DICT,{
  'Схватить человека':['Chwyć człowieka','Grab the person'],'Отпустить человека':['Puść człowieka','Let go of the person'],'Манекен появился':['Pojawił się manekin','A mannequin appeared'],
  'Людей больше нет':['Nie ma już ludzi','No more people'],'На животе':['Na brzuchu','On your belly'],'На спине':['Na plecach','On your back'],
@@ -627,7 +627,7 @@ function furniture(){
  for(const y of[.06,.5,.95,1.4,1.85])shelf(S,'shelfM',4.95,5.39,y,1.65,3.9);for(const[x,z]of[[4.97,1.67],[5.37,1.67],[4.97,3.88],[5.37,3.88]])fbox(S,'shelfM',x-.02,x+.02,0,1.86,z-.02,z+.02,{phys:false});STATIC.push({x0:4.95,x1:5.39,y0:0,y1:1.86,z0:1.65,z1:3.9});
  for(const y of[.4,.9,1.4])shelf(S,'shelfM',2.5,4.8,y,3.75,4.14);for(const x of[2.52,3.65,4.78])fbox(S,'shelfM',x-.02,x+.02,0,1.41,3.75,4.14,{phys:false});STATIC.push({x0:2.5,x1:4.8,y0:0,y1:1.41,z0:3.75,z1:4.14})}
 
-/* ================= Wince City: улица, два новых дома с другой планировкой, соседние дома, двор ================= */
+/* ================= Blacktop Knuckles City: улица, два новых дома с другой планировкой, соседние дома, двор ================= */
 // Дом 1 (старый) — дом игрока, в центре (0,0), дверь на юг (+z). Улица — вдоль x перед домами.
 // Дом 2 — справа от дома 1 (ранчо: гостиная с прихожей, кухня с задней дверью, коридор, две спальни, ванная, гардеробная).
 // Дом 3 — через улицу (смотрит на улицу, на север): гостиная и кухня спереди, коридор поперёк, две спальни и ванная сзади.
@@ -709,7 +709,7 @@ function cityPatchInter(){if(cityPatchInter.done)return;cityPatchInter.done=1;co
 // подписи действий: «Запереть»/«Отпереть» для двери с замком, когда стоишь внутри
 function doorLockToggle(d){if(!d||!d.lockZ)return;if(d.t>.05){toast(tr('Сначала закрой дверь'),1200);return}if(!plInside(d.lockZ)){toast(tr('Замок — с другой стороны'),1200);return}if(d.broken){toast(tr('Замок сломан'),1200);return}d.locked=!d.locked;sfx('click',d.wpos(),.5);toast(tr(d.locked?'Заперто':'Не заперто'),900)}
 
-/* ================= Wince City: улица и дворы, мебель новых домов ================= */
+/* ================= Blacktop Knuckles City: улица и дворы, мебель новых домов ================= */
 // ---- мебель в локальных координатах дома ----
 function HF(hs){const ox=hs.P.ox,oz=hs.P.oz,X=v=>ox+v,Zc=v=>oz+v;
  const F=(Z,key,x0,x1,y0,y1,z0,z1,o)=>fbox(Z,key,X(x0),X(x1),y0,y1,Zc(z0),Zc(z1),o),S=(x0,x1,y0,y1,z0,z1)=>STATIC.push({x0:X(x0),x1:X(x1),y0,y1,z0:Zc(z0),z1:Zc(z1)});
@@ -857,7 +857,7 @@ function cityStreet(){const O=ZOUT,[s0,s1,s2,s3]=CITY.SW,[r0,r1]=CITY.ROAD,X0=-4
 function cityDrive(x0,x1,z0,z1){fbox(ZOUT,'drive',x0,x1,0,.03,z0,z1);CITY.floors.push({x0,x1,z0,z1,y:.03})}
 function cityPath(x0,x1,z0,z1){fbox(ZOUT,'path',x0,x1,0,.03,z0,z1);CITY.floors.push({x0,x1,z0,z1,y:.03})}
 
-/* ================= Wince City: планы домов 2 и 3, сборка города ================= */
+/* ================= Blacktop Knuckles City: планы домов 2 и 3, сборка города ================= */
 const CPLAN2={id:'h2',n:'Дом 2',ox:19,oz:0,x0:-6.6,x1:6.6,z0:-4.9,z1:4.9,sid:'sid2',roofAx:'x',
  rooms:[{id:'liv',n:'Гостиная',x0:-6.5,x1:0,z0:.6,z1:4.8,fl:'fl_wood',win:1},{id:'kit',n:'Кухня',x0:-6.5,x1:0,z0:-4.8,z1:.6,fl:'tileK2',win:1},
   {id:'cor',n:'Коридор',x0:0,x1:1.6,z0:-4.8,z1:4.8,fl:'fl_wood',wc:'cor'},{id:'bed',n:'Спальня',x0:1.6,x1:6.5,z0:1.4,z1:4.8,fl:'carpet',win:1},
@@ -951,7 +951,7 @@ function cityItems(){for(const hs of CITY.houses){try{const F=hs.fridge;if(F){co
   {const S=counterSpots(hs);if(S[0])spawn('plate',new V3(S[0].x,.9+.012,S[0].z));if(S[1])spawn('cup',new V3(S[1].x,.9+.05,S[1].z),{c:0})}}catch(e){bugLog('cityItems',e)}}}
 {const pi0=placeItems;placeItems=function(){const r=pi0.apply(this,arguments);try{cityItems()}catch(e){bugLog('cityItems',e)}return r}}
 
-/* ================= Wince City: ещё четыре дома (вместо фасадов) — в каждый можно зайти ================= */
+/* ================= Blacktop Knuckles City: ещё четыре дома (вместо фасадов) — в каждый можно зайти ================= */
 // План задаётся комнатами, дверями и окнами; стены, проёмы и выключатели собираются сами (planAuto).
 // Стороны окон и наружных дверей: n — к +z, s — к −z, e — к +x, w — к −x.
 function planAuto(P){const R=P.rooms,E=1e-4,lines=new Map(),walls=[];
@@ -1099,7 +1099,7 @@ function cityHouses2(){const out=[];for(const[P,fn]of[[CPLAN4,furnish4],[CPLAN5,
 function counterSpots(hs){const out=[],sk=hs.sink&&hs.sink.p,st=hs.stove&&hs.stove.p;for(const c of (hs.counters||[])){const ax=c.x1-c.x0>=c.z1-c.z0,a0=ax?c.x0:c.z0,a1=ax?c.x1:c.z1,mid=ax?(c.z0+c.z1)/2:(c.x0+c.x1)/2;
  for(let a=a0+.17;a<=a1-.17;a+=.3){const p=ax?new V3(a,.9,mid):new V3(mid,.9,a);if(sk&&Math.hypot(p.x-sk.x,p.z-sk.z)<.38)continue;if(st&&Math.hypot(p.x-st.x,p.z-st.z)<.45)continue;out.push(p)}}return out}
 
-/* ================= Wince City: в каждом доме — краны (мойка, раковина, ванна), унитаз со смывом, плита с ручками и духовкой, картины, вешалка ================= */
+/* ================= Blacktop Knuckles City: в каждом доме — краны (мойка, раковина, ванна), унитаз со смывом, плита с ручками и духовкой, картины, вешалка ================= */
 Object.assign(MATP,{ovenIn:{color:0x1d1e21,roughness:.55},ovenGl:{color:0x0e1012,roughness:.08,metalness:.45},frameG:{color:0xa9844e,roughness:.38,metalness:.55},frameB:{color:0x1f1d1b,roughness:.5},
  coat1:{color:0x2c3a55,map:TEX.fabric,roughness:.95,side:THREE.DoubleSide},coat2:{color:0x6a4a33,map:TEX.fabric,roughness:.95,side:THREE.DoubleSide},coat3:{color:0x9a9a8e,map:TEX.fabric,roughness:.95,side:THREE.DoubleSide},hat:{color:0x3b3330,map:TEX.fabric,roughness:.9}});
 Object.assign(DICT,{'Конфорка':['Palnik','Burner'],'Включить конфорку':['Włącz palnik','Turn on the burner'],'Выключить конфорку':['Wyłącz palnik','Turn off the burner'],'Духовка':['Piekarnik','Oven'],
@@ -1448,10 +1448,10 @@ class TVSet extends Inter{
  draw(t){const g=this.cx,W=256,Hh=144,ch=this.ch,R=Math.sin;
   if(ch===0){// новости: студия, ведущий, бегущая строка
    const gr=g.createLinearGradient(0,0,W,Hh);gr.addColorStop(0,'#123a6b');gr.addColorStop(1,'#0a1f3c');g.fillStyle=gr;g.fillRect(0,0,W,Hh);g.fillStyle='rgba(120,180,255,.18)';for(let i=0;i<6;i++)g.fillRect(150+i*16,10,8,80);
-   g.fillStyle='#d9e6f5';g.fillRect(162,22,70,46);g.fillStyle='#2a5d9a';g.fillRect(166,26,62,38);g.fillStyle='#e8eef5';g.font='bold 11px sans-serif';g.fillText('WINCE',176,49);
+   g.fillStyle='#d9e6f5';g.fillRect(162,22,70,46);g.fillStyle='#2a5d9a';g.fillRect(166,26,62,38);g.fillStyle='#e8eef5';g.font='bold 11px sans-serif';g.fillText('BLACKTOP KNUCKLES',176,49);
    const by=Math.abs(R(t*1.3))*1.2;g.fillStyle='#22262c';g.beginPath();g.ellipse(84,128-by*.3,46,34,0,Math.PI,0);g.fill();g.fillStyle='#e9eef3';g.beginPath();g.moveTo(78,96);g.lineTo(90,96);g.lineTo(84,112);g.fill();g.fillStyle='#8a2a2a';g.fillRect(82,98,4,14);
    g.fillStyle='#d8a882';g.beginPath();g.arc(84,74-by,17,0,TAU);g.fill();g.fillStyle='#3a2a20';g.beginPath();g.arc(84,68-by,17,Math.PI*1.02,TAU*.99);g.fill();g.fillStyle='#5a2a24';const mo=Math.abs(R(t*11))*2.2*(R(t*1.7)>-.3?1:0);g.fillRect(79,81-by,10,1.5+mo);
-   g.fillStyle='#5b3a2a';g.fillRect(20,112,128,20);g.fillStyle='#c8102e';g.fillRect(0,118,W,26);g.fillStyle='#fff';g.font='bold 12px sans-serif';const txt='WINCE CITY NEWS · weather tonight: clear, +4° · traffic calm on Main Street · ';const tw=g.measureText(txt).width,x0=-((t*40)%tw);g.fillText(txt+txt,x0,135);
+   g.fillStyle='#5b3a2a';g.fillRect(20,112,128,20);g.fillStyle='#c8102e';g.fillRect(0,118,W,26);g.fillStyle='#fff';g.font='bold 12px sans-serif';const txt='BLACKTOP KNUCKLES CITY NEWS · weather tonight: clear, +4° · traffic calm on Main Street · ';const tw=g.measureText(txt).width,x0=-((t*40)%tw);g.fillText(txt+txt,x0,135);
    g.fillStyle='#fff';g.fillRect(0,118,36,26);g.fillStyle='#c8102e';g.font='bold 10px sans-serif';g.fillText('LIVE',5,135)}
   else if(ch===1){const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#7cc6ff');gr.addColorStop(1,'#d8f0ff');g.fillStyle=gr;g.fillRect(0,0,W,Hh);g.fillStyle='#6bbf4a';g.fillRect(0,Hh*.78,W,Hh*.22);
    for(let i=0;i<4;i++){const x=(t*40*(1+i*.3)+i*70)%(W+40)-20,y=Hh*.78-Math.abs(R(t*3+i))*Hh*.42-14;g.fillStyle=['#ff5a5a','#ffd23f','#7b5cff','#ff8ad4'][i];g.beginPath();g.arc(x,y,14,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+4,y-4,4,0,TAU);g.fill();g.fillStyle='#222';g.beginPath();g.arc(x+5,y-4,2,0,TAU);g.fill()}}
@@ -1737,7 +1737,7 @@ function liqSpill(it){const q=it.lq;if(!q||q.v<.005)return;const p=it.g.position
 function capSet(b,on){b.capOn=on;b.g.traverse(c=>{if(c.userData.capm)c.visible=on});sfx('twist',b.g.position,.6)}
 function capPos(b,o){b.g.updateMatrixWorld();return(o||new V3()).set(0,.142,0).applyMatrix4(b.g.matrixWorld)}
 
-/* ================= кровь на поверхностях — как в Wince =================
+/* ================= кровь на поверхностях — как в Blacktop Knuckles =================
    Пол, стены и мебель (каждая видимая грань дома) — поверхности с холстами-квадратами 256×256; на холстах рисуются пятна, лужи и потёки.
    Капля: настоящий радиус и объём, сопротивление воздуха (туман оседает в пределах метра, крупные летят по дуге).
    Удар: от скорости и угла — круг или эллипс с хвостом, зубцы и брызги-спутники (по криминалистическим схемам); на шершавом зубцов больше.
@@ -1791,7 +1791,7 @@ function dynWorld(G){if(G.fr===FR)return;G.fr=FR;G.par.updateMatrixWorld();const
 function dynNear(G,p,r){dynWorld(G);return G.cw.distanceTo(p)<G.r+r}
 // зеркало в ванной — тоже поверхность (капли, потёки)
 function surfMirror(o,u,v,w,h,Z){const s=Surface(o,u,v,w,h,320,false,.05,{cls:0,key:'mirror',Z,glass:true});sgAdd(s)}
-// ---- холсты-квадраты (makeTile из Wince): появляются, где есть кровь; лишние (далеко и давно) — убираются ----
+// ---- холсты-квадраты (makeTile из Blacktop Knuckles): появляются, где есть кровь; лишние (далеко и давно) — убираются ----
 function makeTile(s,i,j){if(TILE_U>=tileMax()&&!evictTile())return null;const sc=TILE_U<TILE_FULL?1:.5,x0=i*TPX,y0=j*TPX,tw=Math.min(TPX,s.W-x0),th=Math.min(TPX,s.H-y0);
  const c=mkCanvas(Math.max(1,Math.ceil(tw*sc)),Math.max(1,Math.ceil(th*sc))),tex=new THREE.CanvasTexture(c);tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;
  const fab=s.cls===2,mat=zMat({map:tex,color:fab?0xa0a0a0:0xc4c4c4,transparent:true,alphaTest:.012,depthWrite:false,roughness:fab?.97:s.cls===1?.5:.16,metalness:fab?0:.05,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,envMap:envInit(),envMapIntensity:fab?.06:.5},s.Z||ZOUT);mat.userData.noShadow=true;
@@ -1820,7 +1820,7 @@ function pixOp(s,x,y,R,fn){let acc=0;const i0=Math.max(0,Math.floor((x-R)/TPX)),
 // сколько крови в круге (средняя непрозрачность красного)
 function bloodAt(s,x,y,R){let n=0,a=0;const i=Math.floor(x/TPX),j=Math.floor(y/TPX);if(i<0||j<0||i>=s.nx||j>=s.ny)return 0;const t=s.grid[j*s.nx+i];if(!t)return 0;const sc=t.sc,lx=Math.floor((x-t.x0)*sc),ly=Math.floor((y-t.y0)*sc),r=Math.max(1,Math.round(R*sc));
  const ax=Math.max(0,lx-r),ay=Math.max(0,ly-r),bx=Math.min(t.c.width,lx+r+1),by=Math.min(t.c.height,ly+r+1);if(bx<=ax||by<=ay)return 0;const D=t.g.getImageData(ax,ay,bx-ax,by-ay).data;for(let k=0;k<D.length;k+=4){n++;if(D[k]>D[k+2]+20)a+=D[k+3]}return n?a/n/255:0}
-// ---- пятно (drawSplat из Wince) ----
+// ---- пятно (drawSplat из Blacktop Knuckles) ----
 function bcol(R,k){return'rgb('+((124+R()*28-64*k)|0)+','+((4+R()*8)|0)+','+((6+R()*8)|0)+')'}
 function kcol(k,R){R=R||Math.random;
  if(k===2)return'rgb('+((182+R()*28)|0)+','+((12+R()*14)|0)+','+((20+R()*12)|0)+')';
@@ -1861,7 +1861,7 @@ function drawSoakT(g,x,y,r,e,a,seed,vert){const R=rng(seed);g.save();g.translate
  g.restore()}
 function stamp(s,x,y,o){o.x=x;o.y=y;paintW(s,x,y,o.r*(o.e||1)*(2.2+(o.s||0)*2.6)+o.r*4+3,g=>drawSplat(g,o))}
 function dropD0(q){return Math.cbrt(1.9099*q.vol)}
-// удар капли о поверхность (splatHit из Wince)
+// удар капли о поверхность (splatHit из Blacktop Knuckles)
 function splatHit(s,x,y,q){const v=q.v,sp=Math.max(v.length(),.05),vn=Math.max(.04,-v.dot(s.n)),sinA=clamp(vn/sp,.05,1),d0=dropD0(q),a=Math.atan2(v.dot(s.v),v.dot(s.u));
  try{if(d0>6e-4)sndDrip(q.p,clamp(.12+vn*.06,.08,.6)*(s.cls===2?.4:1)*clamp(d0/4e-3,.3,1.3),clamp(1.25-q.vol*2e6,.8,1.3))}catch(e){}
  if(s.cls===2){soakHit(s,x,y,q,d0,vn,a,sinA);return}
@@ -1891,7 +1891,7 @@ function accum(s,x,y,vol,q){if(vol<8e-9)return;const cs=.015*s.ppm,key=((x/cs)|0
 function dripSplash(s,x,y,d0,vn,pl,q){const n=Math.min(12,Math.round((vn-1.2)*2.2*Math.min(2,d0/4.6e-3))),col=kcol(q.k);
  for(let i=0;i<n;i++){const t=Math.random()*TAU,dist=(.012+.016*vn)*rnd(.35,1.5)*s.ppm,px=x+Math.cos(t)*dist,py=y+Math.sin(t)*dist;if(poolAt(s,px,py))continue;
   stamp(s,px,py,{r:rnd(.25,.8)*1e-3*s.ppm,e:rnd(1.4,2.6),a:t,s:0,sat:0,seed:ri(1e9),col})}}
-// ---- лужи (newPool, feedPool, drawPool из Wince) ----
+// ---- лужи (newPool, feedPool, drawPool из Blacktop Knuckles) ----
 function newPool(s,x,y){const R=rng(ri(1e9)),h=[];for(let k=2;k<=6;k++)h.push(k,(.11/k+R()*.12/k),R()*TAU);
  const p={s,x,y,a:0,r:0,h,sk:R()*.16,sa:R()*TAU,col:'rgb('+((138+R()*26)|0)+',5,11)',t0:TNOW,lf:TNOW,st:0};s.pools.push(p);if(s.pools.length>110){let bi=0,ba=1e9;for(let i=0;i<s.pools.length-1;i++)if(s.pools[i].a<ba){ba=s.pools[i].a;bi=i}s.pools.splice(bi,1)}return p}
 function feedPool(p,L){while(p.merged)p=p.merged;p.a+=L/2;p.lf=TNOW;const s=p.s,ppm=s.ppm;let r=Math.min(Math.sqrt(p.a/Math.PI),.95)*ppm;
@@ -1915,7 +1915,7 @@ function drawPool(p){paintW(p.s,p.x,p.y,p.r*1.6+4,g=>{g.save();g.globalComposite
  // дерево: по краю лужи кровь уходит в волокна
  if(p.s.wood){g.globalCompositeOperation='destination-over';g.fillStyle='rgba(80,12,8,.2)';poolPath(g,p,1.12,2);g.fill()}g.restore()})}
 function poolAt(s,x,y){const m=.006*s.ppm;for(const p of s.pools){if(p.r>m&&(p.x-x)**2+(p.y-y)**2<(p.r*.8)**2)return p}return null}
-// ---- потёки по вертикальному (addDrip, updDrips из Wince); дотёк до низа — капает на пол ----
+// ---- потёки по вертикальному (addDrip, updDrips из Blacktop Knuckles); дотёк до низа — капает на пол ----
 const DRIPS=[];
 function addDrip(s,x,y,w,len,k){if(DRIPS.length>200)return;DRIPS.push({s,x,y,w:Math.max(.8,w),len,sp:s.ppm*rnd(.025,.07),col:kcol(k===2?2:5)})}
 function updDrips(dt){for(let i=DRIPS.length-1;i>=0;i--){const d=DRIPS[i],dy=Math.min(d.sp*dt,d.len),x0=d.x,y0=d.y,x2=x0+rnd(-.12,.12),y2=y0+dy,w=d.w,col=d.col;
@@ -1935,7 +1935,7 @@ function poolAge(){let n=0;for(const s of SURF)for(const p of s.pools){if(n>40)r
    paintW(s,p.x,p.y,p.r*1.7+4,g=>{g.save();g.globalCompositeOperation='source-atop';g.strokeStyle='rgba(44,2,4,.5)';g.lineWidth=Math.max(1,.003*s.ppm);g.lineJoin='round';g.beginPath();let on=false;
     for(let i=0;i<=N;i++){const j=i%N;if(ins[j]){on=false;continue}const x=pts[2*j],y=pts[2*j+1];if(on)g.lineTo(x,y);else{g.moveTo(x,y);on=true}}g.stroke();g.restore()})}
  else if(p.st===1&&idle>150){p.st=2;paintW(s,p.x,p.y,p.r*1.7+.02*s.ppm,g=>{g.save();g.globalCompositeOperation='destination-over';g.fillStyle='rgba(206,164,96,.22)';poolPath(g,p,1.04,.004*s.ppm);g.fill();g.restore()})}}}
-// ---- мазок (smearStroke из Wince): тело по крови, грязная тряпка; отпечаток ладони ----
+// ---- мазок (smearStroke из Blacktop Knuckles): тело по крови, грязная тряпка; отпечаток ладони ----
 function smearStroke(s,x0,y0,x1,y1,W,k,seed,mode,Lc,E,CL){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<.01||mode===3)return E;const nx=-dy/L,ny=dx/L,hw=W/2;Lc=Lc||0;
  const gr=CL===undefined?1:clamp((CL-.04*s.ppm)/(.06*s.ppm),0,1);if(mode!==2&&gr<=0)return null;
  const h0=E?0:gr>=1?hw:hw*.3,aLx=E?E[0]:x0+nx*h0,aLy=E?E[1]:y0+ny*h0,aRx=E?E[2]:x0-nx*h0,aRy=E?E[3]:y0-ny*h0,bLx=x1+nx*hw,bLy=y1+ny*hw,bRx=x1-nx*hw,bRy=y1-ny*hw;
@@ -1962,7 +1962,7 @@ function faceAt(x,y,z){const L=sgAt(x,z);let best=null,bd=.01;if(L)for(const s o
 const DROPS=[],DGEO=new THREE.SphereGeometry(1,8,6),DIM=new Map(),DIMC=900,DMX=new THREE.Matrix4(),DSC=new V3(),DQD=new Q4(),DMATS=new Map(),DP1=new V3(),DQA={v:null,vol:0,k:0,p:null};let DFREE=0;
 const DV=[0,1,2,3,4].map(()=>new V3());
 function dropMat(Z){let m=DMATS.get(Z);if(!m){m=zMat({color:0x5a0307,roughness:.12,metalness:0,envMap:envInit()},Z);m.userData.noShadow=true;DMATS.set(Z,m)}return m}
-// цвет капли по виду (как KCOL в Wince, но под освещение): 0 — обычная, 1 — брызги, 2 — артерия (алая), 3 — вена, 4 — кашель, 5 — с ножа
+// цвет капли по виду (как KCOL в Blacktop Knuckles, но под освещение): 0 — обычная, 1 — брызги, 2 — артерия (алая), 3 — вена, 4 — кашель, 5 — с ножа
 const DKC=[0x5f0407,0x6e080b,0x930d15,0x560306,0x86161e,0x520306].map(c=>new THREE.Color(c));
 function dropIM(Z,w){let e=DIM.get(Z);if(!e){e={};DIM.set(Z,e)}const key=w?'w':'b';let m=e[key];
  if(!m){const mat=w?zMat({color:0xd8eef6,transparent:true,opacity:.5,roughness:.04,metalness:0,envMap:envInit(),envMapIntensity:1.6,depthWrite:false},Z):zMat({color:0xffffff,roughness:.09,metalness:0,envMap:envInit(),envMapIntensity:1.15},Z);mat.userData.noShadow=true;
@@ -1985,7 +1985,7 @@ function crossAll(p0,p1){CRS=null;CRT=2;const a=sgAt(p1.x,p1.z),b=sgAt(p0.x,p0.z
 function dropsStep(dt){for(const e of DIM.values()){if(e.b)e.b.count=0;if(e.w)e.w.count=0}
  const pxw=VR.on?0:2*Math.tan(cam.fov*Math.PI/360)/Math.max(240,rd.domElement.height);
  for(const d of DROPS){if(!d.on)continue;d.t+=dt;
-  // сопротивление воздуха (как в Wince): туман тормозит за доли секунды и оседает, крупные капли летят по дуге
+  // сопротивление воздуха (как в Blacktop Knuckles): туман тормозит за доли секунды и оседает, крупные капли летят по дуге
   const s0=d.v.length();d.v.y-=(d.r<3.5e-4&&d.t>.05&&s0<1.6?78:9.8)*dt;const sp0=d.v.length(),kd=7.6e-8/(d.r*d.r)+2e-4*sp0/d.r;d.v.multiplyScalar(Math.exp(-Math.min(kd,60)*dt));
   const p1=DP1.copy(d.p).addScaledVector(d.v,dt);
   if(Math.abs(p1.x-d.tx)+Math.abs(p1.z-d.tz)>.03||d.t-d.tt>.3){d.tg=land(p1.x,Math.max(p1.y,d.p.y)+.01,p1.z,{ex:d.ex});d.tx=p1.x;d.tz=p1.z;d.tt=d.t}
@@ -2124,7 +2124,7 @@ function coatPaint(it,ds,bl){const C=it.coat;if(!C)return;const g=C.g,W=C.W,H=C.
    for(let k=0;k<1+Math.round(C.lvl*2);k++){const len=(3+R()*8)*(.4+C.lvl);g.fillStyle='rgba(108,3,9,'+(.18+R()*.28).toFixed(2)+')';g.beginPath();g.ellipse(Math.max(2,x0-len*.4),y0+1+R()*6,len*.5,.8+R()*.8,0,0,TAU);g.fill()}
    for(let k=0;k<1+Math.round(C.lvl*2);k++){g.fillStyle='rgba(70,1,5,'+(.3+R()*.35).toFixed(2)+')';g.beginPath();g.arc(x0+R()*(W-x0),y0+1+R()*6,.6+R()*1.2,0,TAU);g.fill()}}
   if(Math.max(...ds)>.04){g.fillStyle='rgba(115,5,11,'+(a*.7).toFixed(2)+')';g.fillRect(0,0,W*.24,H)}}
- else{// нож (kCoat из Wince): от острия на глубину укола, неровный край, мазки к рукояти, тёмные точки
+ else{// нож (kCoat из Blacktop Knuckles): от острия на глубину укола, неровный край, мазки к рукояти, тёмные точки
   const d=ds[0],f=clamp((d+.006)/(bl||.165),.04,1),x0=W*(1-f);C.cov[0]=Math.max(C.cov[0],d);g.fillStyle='rgba(122,6,12,'+a.toFixed(2)+')';g.beginPath();g.moveTo(W,0);g.lineTo(x0+(R()-.5)*10,0);for(let y=4;y<=H;y+=4)g.lineTo(x0+(R()-.5)*16,y);g.lineTo(W,H);g.closePath();g.fill();
   const n=2+Math.round(C.lvl*6);for(let i=0;i<n;i++){const y=R()*H,len=(8+R()*34)*(.4+C.lvl),w=.8+R()*2.4;g.fillStyle='rgba(108,3,9,'+(.16+R()*.28).toFixed(2)+')';g.beginPath();g.ellipse(Math.max(4,x0-len*.45),y,len*.55,w,0,0,TAU);g.fill()}
   const m=1+Math.round(C.lvl*5);for(let i=0;i<m;i++){const x=x0+R()*(W-x0),y=R()*H,r=1+R()*2.6;g.fillStyle='rgba(70,1,5,'+(.3+R()*.35).toFixed(2)+')';g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}}
@@ -2143,7 +2143,7 @@ function tips(it,out){it.g.updateMatrixWorld();const C=it.coat;if(!C)return out;
 const TIPS=[];
 function washStream(tap,dt){for(const it of COATED){const C=it.coat;if(!C||C.lvl<=0||it.bag||it.worn)continue;tips(it,TIPS);let inS=false;for(const p of TIPS)if(tap.has(p,.035)){inS=true;break}
   if(inS){const k=1-Math.exp(-dt*(C.wet>.3?1.3:.4));coatWash(it,k,tap.b,DV[3].set(tap.tip.x,tap.b.top(),tap.tip.z));if(Math.random()<dt*4)sfx('plink',tap.tip,.15)}}}
-// кровь на клинке (kVis из Wince): капля набухает на нижней точке и срывается; после удара — шлейф за ножом; резкий взмах — брызги с лезвия
+// кровь на клинке (kVis из Blacktop Knuckles): капля набухает на нижней точке и срывается; после удара — шлейф за ножом; резкий взмах — брызги с лезвия
 function coatStep(dt){for(const it of COATED){const C=it.coat;if(!C||C.lvl<=0)continue;if(!ITEMS.includes(it))continue;
   C.wet=Math.max(0,C.wet-dt/70);const dry=1-C.wet;C.m.color.setRGB((1-.42*dry)*.78,(1-.6*dry)*.78,(1-.58*dry)*.78);C.m.roughness=.2+.5*dry;
   if(it.bag||it.worn){if(C.drop)C.drop.visible=false;continue}
@@ -2176,13 +2176,13 @@ function bloodStep(dt){DTU.value=TNOW;cam.updateMatrixWorld();CAMW.setFromMatrix
  try{dropsStep(dt)}catch(e){bugLog('drops',e)}try{spillsStep(dt)}catch(e){bugLog('spill',e)}try{updDrips(dt);soakStep(dt);ageBlood(dt);pudStep(dt);flushTex(dt)}catch(e){bugLog('surf',e)}
  try{coatStep(dt)}catch(e){bugLog('coat',e)}try{bStep(dt)}catch(e){bugLog('body',e)}try{cleanStep(dt)}catch(e){bugLog('clean',e)}try{if(typeof washStep==='function')washStep(dt)}catch(e){bugLog('wash',e)}hurtStep(dt)}
 
-/* ================= кровь на теле игрока и здоровье — как у манекенов в Wince =================
+/* ================= кровь на теле игрока и здоровье — как у манекенов в Blacktop Knuckles =================
    Кожа и одежда — два холста-атласа: у каждой части тела своя полоса (по кругу и вдоль).
    У раны пятно растёт с объёмом вытекшей крови; от него вниз ползут потоки — по тому, как часть тела наклонена прямо сейчас
    (на горизонтальном предплечье кровь обтекает к нижней стороне и капает, на висящей руке — бежит к пальцам), с части на часть:
    плечо → предплечье → кисть, живот → таз → бедро → голень. Капля, упавшая на тело, остаётся пятнышком, крупная — стекает.
    По одежде кровь впитывается: пятно шире и мягче, потёки короткие и медленные; снимешь — кровь остаётся на вещи.
-   Здоровье — модель манекенов Wince: 5 л крови, давление падает с кровопотерей, раны сворачиваются,
+   Здоровье — модель манекенов Blacktop Knuckles: 5 л крови, давление падает с кровопотерей, раны сворачиваются,
    артерия бьёт толчками в такт сердцу, органы (сердце, лёгкие, печень...), сознание, темнеет в глазах, смерть. */
 const BAT=1024,BSKC=mkCanvas(BAT,BAT),BSKG=BSKC.getContext('2d'),BCLC=mkCanvas(BAT,BAT),BCLG=BCLC.getContext('2d');
 function bTex(){const t=new THREE.DataTexture(new Uint8Array(BAT*BAT*4),BAT,BAT,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
@@ -2265,7 +2265,7 @@ function bCo(k,th,s){const R=BREG[k],r=R.rect,rad=bRad(R,s),len=bLen(R);return{x
 function bCl(k){const c=BRDEF[k]&&BRDEF[k].cl;return c==='pel'?true:c==='top'?!!AV.worn.torso:c==='legs'?!!AV.worn.legs:false}
 // рисовать в области (с переходом через шов по кругу); lay: 0 — кожа, 1 — одежда, не задан — что сверху
 function bPaint(k,x,rad,fn,lay){const R=BREG[k];if(!R)return;const cl=lay===undefined?bCl(k):lay===1,g=cl?BCLG:BSKG,r=R.rect;g.save();g.beginPath();g.rect(r[0],r[1],r[2],r[3]);g.clip();fn(g,0);if(x-rad<r[0])fn(g,r[2]);if(x+rad>r[0]+r[2])fn(g,-r[2]);g.restore();if(cl){R.dc=true;R.amt+=.02}else R.ds=true}
-// ---- рисунки (из Wince) ----
+// ---- рисунки (из Blacktop Knuckles) ----
 // пятно вокруг прокола: неровное, середина темнее, в центре дырочка
 function bBlotAt(k,co,rad,exit,seed,lay){const sx=co.pu/co.pv,rp=rad*co.pv,X=co.x,Y=co.y,G=rng(seed),lob=[];for(let i=0;i<9;i++)lob.push(.78+G()*.42);const red=(exit?126:140)+(seed%20);
  bPaint(k,X,rp*sx*1.5+3,(g,o)=>{g.save();g.translate(X+o,Y);g.scale(sx,1);g.fillStyle='rgb('+red+',8,14)';g.beginPath();
@@ -2384,7 +2384,7 @@ function bDress(){if(!BOVS)return;const W=AV.worn,top=W.torso||null,legs=W.legs|
  if(BCW.top!==top){if(BCW.top)bClSave(BCW.top,BCLOTH.top);else if(BCW.top===null)for(const k of BCLOTH.top){const R=BREG[k];if(R){const r=R.rect;BCLG.clearRect(r[0],r[1],r[2],r[3]);R.dc=true;R.hc=false}}if(top)bClLoad(top,BCLOTH.top);BCW.top=top}
  if(BCW.legs!==legs){if(BCW.legs)bClSave(BCW.legs,BCLOTH.legs);else if(BCW.legs===null)bClSave(BSHORTS,BCLOTH.shorts);if(legs)bClLoad(legs,BCLOTH.legs);else bClLoad(BSHORTS,BCLOTH.shorts);BCW.legs=legs}
  bVis()}
-// ================= здоровье (модель манекенов Wince) =================
+// ================= здоровье (модель манекенов Blacktop Knuckles) =================
 const ME={alive:true,blood:5,bled:0,press:1,capK:1,internal:0,beat:0,hr:74,pain:0,headInj:0,pneumo:0,ktr:0,conc:100,heartT:-1,heartArrest:false,cardiac:-1,apnea:-1,apneaMax:0,lung:false,vomit:false,cough:3,legs:[1,1],legD:[0,0],arms:[1,1],why:'',deadT:0,log:[]};
 function pressOf(f){return f<.15?1:f<.3?1-(f-.15):f<.4?.85-(f-.3)*2.5:f<.5?.6-(f-.4)*3:Math.max(.08,.3-(f-.5)*2.2)}
 function meHealth(dt){const d=ME;let rate=d.internal;for(const w of WOUNDS){if(w.tau)w.rate*=1-dt/w.tau;else if(!w.art)w.rate*=1-.005*dt;rate+=w.rate}d.internal*=1-.0015*dt;
@@ -2446,7 +2446,7 @@ function meUI(dt){const d=ME,c=d.alive?d.conc:0,dk=clamp((80-c)/58,0,1),unc=!d.a
  if(!VR.on&&LIE.on){PL.eye=lerp(PL.eye,lieEye(),Math.min(1,dt*2.2));if(unc)PL.pitch=lerp(PL.pitch,.2,Math.min(1,dt*1.5))}
  if(VR.on&&!d.alive&&VR.tip&&!VR.tip.visible){cam.getWorldDirection(BW[8]);vrTip(tr('Ты умер')+'. '+tr(d.why)+'. '+tr('Курок — начать заново'),BW[9].copy(AV.E).addScaledVector(BW[8],.6),3)}}
 function meBusy(){return!ME.alive||ME.conc<22}
-// ================= анатомия (из Wince): органы и сосуды в координатах манекена =================
+// ================= анатомия (из Blacktop Knuckles): органы и сосуды в координатах манекена =================
 function profile(pts){return function(t){const n=pts.length;if(t<=pts[0][0])return[pts[0][1],pts[0][2]];if(t>=pts[n-1][0])return[pts[n-1][1],pts[n-1][2]];
  let i=0;while(t>pts[i+1][0])i++;const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(n-1,i+2)],u=(t-p1[0])/(p2[0]-p1[0]),u2=u*u,u3=u2*u;
  const cr=(a,b,c,d)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);return[Math.max(0,cr(p0[1],p1[1],p2[1],p3[1])),Math.max(0,cr(p0[2],p1[2],p2[2],p3[2]))]}}
@@ -2501,14 +2501,14 @@ function bAnat(k,wp){const o=BAN;
  if(R.kind!=='cyl')return null;const s=lp.y+.5;if(s<0||s>1||Math.hypot(lp.x,lp.z)>lerp(R.rb,R.rt,s))return null;
  const side=k.slice(-1)==='0'?1:-1,sd=side>0?'R':'L',kk=k.slice(0,2),T={ua:[1.43,.28,.235,'ua'],fa:[1.15,.26,.235,'la'],th:[.88,.4,.09,'ul'],sn:[.48,.41,.09,'ll']}[kk];if(!T)return null;
  o.P.set(side*T[2]-lp.x,T[0]-T[1]*s,lp.z);o.p=T[3]+sd;return o}
-// по пути клинка: что задето и на какой глубине; кость, ребро, позвонок — клинок упирается (kPlan из Wince)
+// по пути клинка: что задето и на какой глубине; кость, ребро, позвонок — клинок упирается (kPlan из Blacktop Knuckles)
 function bPlan(k,E,D,bl){const hits=[],st={},got={};let lim=bl-.006,bone=false,was=false;
  for(let z=0;z<=bl;z+=.003){const q=bAnat(k,BW[11].copy(E).addScaledVector(D,z));if(!q){if(was&&z>.01)break;continue}was=true;const els=ANTP[q.p];if(!els)continue;
   for(const el of els){if(got[el.id])continue;const r=elTest(el,q.P,.002);
    if(el.s==='shell'){const ins=r[0]<=1;if(st[el.id]===undefined)st[el.id]=ins;else if(st[el.id]!==ins){st[el.id]=ins;if(Math.random()<.55){got[el.id]=1;lim=Math.max(.006,z+.003);bone=true;return{hits,lim,bone,what:el.n}}}continue}
    if(r[0]<=1){got[el.id]=1;if(KBONE[el.k]){lim=Math.max(.006,z+.003);bone=true;return{hits,lim,bone,what:el.n}}hits.push({h:{el,direct:true},z})}}}
  return{hits,lim,bone,what:''}}
-// что случилось с органом (applyOrgan из Wince, для ножа)
+// что случилось с органом (applyOrgan из Blacktop Knuckles, для ножа)
 function meOrgan(h,ctx){const d=ME,el=h.el;let nm=el.n;const add=v=>{d.internal+=v*(1-ctx.ext);ctx.leak+=v};
  switch(el.k){
   case'stem':ctx.die='ранение ствола мозга';ctx.collapse=true;break;
@@ -2528,7 +2528,7 @@ function meOrgan(h,ctx){const d=ME,el=h.el;let nm=el.n;const add=v=>{d.internal+
   case'artery':ctx.art+=.006;ctx.vj=Math.max(ctx.vj,2.2);break;
   case'femoral':ctx.art+=.012;ctx.vj=Math.max(ctx.vj,2.8);break}
  return nm}
-// ================= удар по себе: воткнул — глубже — вытащил (kStab, kDeep, knifeOut из Wince) =================
+// ================= удар по себе: воткнул — глубже — вытащил (kStab, kDeep, knifeOut из Blacktop Knuckles) =================
 function bSoftK(k,E){if(k==='neck')return'he';if(k==='torso'||k==='pelvis'){const q=bAnat(k,E);const t=q?q.P.y:1.2;return t<1.035?'pe':t<1.205?'be':'ch'}const p=k.slice(0,2);return p==='ua'?'ua':p==='th'?'ul':p==='sn'?'ll':'la'}
 // it — нож/вилка, k — часть тела (или 'neck'), E — точка входа (мир), D — куда идёт клинок (мир)
 function stabIn(it,k,E,D){if(!ME.alive)return null;const fork=it.T.sharp==='fork',d=ME,kind=bSoftK(k,E),soft=SOFTB[kind]||.0005;
@@ -2578,7 +2578,7 @@ function stabOut(s,V,how){if(!s)return;stuckEnd(s);const d=ME,w=s.w,it=s.it,max=
  // глубоко вогнал рукой — кровь и на кисти, что держит нож (handBlood)
  if(how==='vr'&&max>.07&&it.held&&it.held.side)bHandBlood('hand'+(it.held.side==='left'?0:1),clamp(max*8,.3,1));
  sfx('pull',s.E,.6)}
-// ================= нож и вилка остаются в теле (kStuck из Wince): воткнул и отпустил — торчит и ходит вместе с телом; пока клинок в ране, она почти не кровит =================
+// ================= нож и вилка остаются в теле (kStuck из Blacktop Knuckles): воткнул и отпустил — торчит и ходит вместе с телом; пока клинок в ране, она почти не кровит =================
 const BSTUCK=[],BSQ=new Q4(),BSV=[0,1,2].map(()=>new V3()),TIPL=[new V3(.165,.003,0),new V3(.097,0,0)];
 function stuckAdd(s){const it=s.it,R=BREG[s.rk];if(!R)return;if(!s.qr){R.me.updateMatrixWorld();R.me.getWorldQuaternion(BSQ);s.qr=BSQ.invert().multiply(it.g.quaternion).clone()}it.stuck=s;if(!BSTUCK.includes(s))BSTUCK.push(s);s.w.plug=true}
 // где стоит клинок: точка входа и поворот — как у части тела, вглубь — на глубину раны
@@ -2587,7 +2587,7 @@ function stuckEnd(s){const i=BSTUCK.indexOf(s);if(i>=0)BSTUCK.splice(i,1);if(s.i
 function stuckOut(s,V,how){stuckEnd(s);stabOut(s,V,how)}
 function stuckStep(dt){for(let i=BSTUCK.length-1;i>=0;i--){const s=BSTUCK[i],it=s.it;if(!ITEMS.includes(it)||it.stuck!==s||it.bag||it.worn||!BREG[s.rk]){stuckEnd(s);continue}s.w.plug=true;if(it.held)continue;
   stuckPose(s,it.g.position,it.g.quaternion);if(it.body.type!==CANNON.Body.KINEMATIC)it.kin(true);if(!it.body.world)world.addBody(it.body);const g=it.g;it.body.position.set(g.position.x,g.position.y,g.position.z);it.body.quaternion.set(g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w);it.zone()}}
-// тянешь клинок наружу — из раны по ходу клинка выдавливается кровь (kDrag из Wince)
+// тянешь клинок наружу — из раны по ходу клинка выдавливается кровь (kDrag из Blacktop Knuckles)
 function bDrag(s,dd){const w=s.w,art=w.art,n=Math.min(10,Math.round(dd*260*(art?1.6:1)*(.6+Math.min(1.4,s.max*8))));if(n<=0)return;const R=BREG[s.rk];if(!R)return;R.me.updateMatrixWorld();
  const E=BW[0].copy(s.lp).applyMatrix4(R.me.matrixWorld),SD=BW[1].copy(s.ld).applyQuaternion(R.me.quaternion).normalize();
  for(let i=0;i<n;i++){const P=BW[2].copy(E).addScaledVector(SD,-rnd(0,.012)),v=BW[3].copy(SD).multiplyScalar(-rnd(.2,.7)).addScaledVector(bRU(),.08);dropEmit(P,v,rnd(2e-8,1.2e-7)*1e6,{src:s.rk,ex:s.it,k:art?2:(w.ven?5:0)})}}
@@ -2610,7 +2610,7 @@ function bStep(dt){if(!BOVS)return;
  meUI(dt)}
 
 /* ================= уборка: тряпка, вода, отбеливатель =================
-   Кровь лежит на холстах поверхностей (как в Wince), тряпка стирает её попиксельно там, где прижата:
+   Кровь лежит на холстах поверхностей (как в Blacktop Knuckles), тряпка стирает её попиксельно там, где прижата:
    мокрая снимает свежую кровь, но размазывает — по ходу остаются мазки, разведённая водой кровь бледнеет и розовеет;
    без отбеливателя до конца не сходит — остаётся бледный розово-бурый след (въедается, особенно в шершавое и ткань); засохшая сходит хуже.
    Сухая тряпка больше размазывает, чем убирает. Отбеливатель — на тряпку или прямо на пятно — убирает до конца (и сам осветляет кровь).
@@ -2637,7 +2637,7 @@ function wipeAt(p,d,rag,dt){const L=d.length();if(L<1e-5)return;const dir=CW[0].
  const got=rubPix(s,c.x,c.y,R,wet,bl2,dt),ml=got*500/(s.ppm*s.ppm);
  for(const pl of s.pools)if((pl.x-c.x)**2+(pl.y-c.y)**2<(R+pl.r*.5)**2){pl.a*=1-clamp(dt*(wet?2:.7),0,.5);pl.r=Math.min(Math.sqrt(pl.a/Math.PI),.95)*s.ppm}
  rag.bl=Math.min(1,rag.bl+ml*.018);if(bl2)rag.bl*=1-dt*.4;
- // грязная тряпка размазывает по ходу (smearStroke из Wince)
+ // грязная тряпка размазывает по ходу (smearStroke из Blacktop Knuckles)
  const k=bl2?0:clamp(rag.bl*.55+ml*2,0,1);
  if(rag.wS!==s){rag.wS=s;rag.wE=null;rag.wx=c.x;rag.wy=c.y;rag.wL=0;rag.wC=0}
  else{const dx=c.x-rag.wx,dy=c.y-rag.wy,LL=Math.hypot(dx,dy);if(LL>.012*s.ppm){rag.wL+=LL;rag.wC+=LL;if(k>.04)rag.wE=smearStroke(s,rag.wx,rag.wy,c.x,c.y,R*1.5,k*(wet?.7:1),rag.seed||(rag.seed=ri(1e6)),0,rag.wL,rag.wE,rag.wC);else rag.wE=null;rag.wx=c.x;rag.wy=c.y;if(rag.bl>.02&&!bl2)rag.bl*=1-LL/s.ppm*.08}}
@@ -2724,7 +2724,7 @@ const BOTL=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#f4f8fb';g.fillRect(0,0,w,h);
 function forkCoatGeo(){const B=(sx,sy,sz,x,y,z)=>{const g=new THREE.BoxGeometry(sx,sy,sz);g.translate(x,y,z);return{geo:g,m:new THREE.Matrix4()}},parts=[B(.0126,.0034,.0264,.051,0,0)];for(let i=0;i<4;i++)parts.push(B(.0406,.003,.004,.077,0,FTZ[i]));
  const g=mergeGeos(parts),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,clamp((p.getX(i)-.045)/.052,0,1),clamp(.5-p.getZ(i)*35.714,0,1));uv.needsUpdate=true;return g}
 function shirtTex(col,seed){return canvasTex(128,128,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.18)';for(let y=0;y<h;y+=3)g.fillRect(0,y,w,1);
-  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(w/2,10,22,10,0,0,Math.PI);g.fill();if(seed===1){g.fillStyle='rgba(255,255,255,.85)';g.font='bold 22px system-ui';g.textAlign='center';g.fillText('WINCE',w/2,h*.62)}})}
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(w/2,10,22,10,0,0,Math.PI);g.fill();if(seed===1){g.fillStyle='rgba(255,255,255,.85)';g.font='bold 22px system-ui';g.textAlign='center';g.fillText('BLACKTOP KNUCKLES',w/2,h*.62)}})}
 const DENIM=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3b5b8a';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){g.fillStyle='rgba(255,255,255,'+(Math.random()*.12).toFixed(2)+')';g.fillRect(Math.random()*w,Math.random()*h,2,1)}g.fillStyle='rgba(230,170,60,.8)';g.fillRect(0,h*.8,w,2)});
 // тип: n — имя, s — размер коробки для физики, m — масса, v — объём (л), k — звук удара, brk — бьётся, wear — куда надевается, feel — на ощупь
 const IT={
@@ -3248,8 +3248,8 @@ function windStep(dt){if(!AC||AC.state!=='running')return;if(!WIND)windInit();co
    const[g1,f1]=portT(e.P),d=L.distanceTo(e.P.c),k=g1/(1+d*d*.2);if(k>ex){ex=k;f=f1}}}
  const tt=AC.currentTime;W.g.gain.setTargetAtTime(.16*ex*gust,tt,.25);W.g2.gain.setTargetAtTime(.05*ex*Math.max(0,gust-.45)*(Z===ZOUT?1:.4),tt,.25);W.lp.frequency.setTargetAtTime(Math.min(8000,f),tt,.25);W.bp.frequency.setTargetAtTime(320+gust*260,tt,.4)}
 
-/* ================= записи звуков (присланы автором игры для Wince): капли крови, вилка/нож входит в тело ================= */
-// blood — капли крови (кусочки по SNDDRIP), stabW — остриё входит (мягко), stabB — упёрлось в кость; из Wince ещё: fall — упало тело, punch/hammer — удары, bone1–3 — кость, piece — кусок о пол, puddle — шаг по луже, casR/casS — гильзы
+/* ================= записи звуков (присланы автором игры для Blacktop Knuckles): капли крови, вилка/нож входит в тело ================= */
+// blood — капли крови (кусочки по SNDDRIP), stabW — остриё входит (мягко), stabB — упёрлось в кость; из Blacktop Knuckles ещё: fall — упало тело, punch/hammer — удары, bone1–3 — кость, piece — кусок о пол, puddle — шаг по луже, casR/casS — гильзы
 const SNDB64={fall:'SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//twwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAdAAAkvAAREREZGRkiIiIiKioqMzMzMzs7O0RERERMTExVVVVVXV1dZmZmbm5ubnd3d4CAgICIiIiRkZGRmZmZoqKioqqqqrOzs7u7u7vExMTMzMzM1dXV3d3d3ebm5u7u7u739/f///8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJAXxAAAAAAAAJLymbKzyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7cMQAAA8g3wi0lIACZx7ndzbwAAIAACAoJIkYBwBgbJ73w/9roGLRo9pRATvUFAoYXR7ORAKBQx9UFYrJ9UFAIEhcAAGCS0aNuc4WjFZO3SAUBsVt7/OkAJhsVo9gghaBiEEBAKGCMAAGGCMVisn1QVitGD4Pjgfflw//4IQQBDxACDiHEbwQOfEYPh/AYD0ZCkNDEQBkNKgAADC8dCgsZQWGJQAsuy5UgGOE6zKjMEgTFWXiwXSpRK0lITApAgYPUUCoeGmLGOA6F83gaysRyoiFwPMkBNAcxLThHpZFciy8vxcxczHHoMjBhK+MreqDkiYjvE+r38lIS4PBSLpMvN3fvHkOA/c70eLJxrO4zVG7KpFBP/89HxpZKU3+rE6n9tsZ984hBgAAAHKKKBBiMidKfC9lbH3/+3LECIASmaFE/YWAEjq0KbWDJfilsFTcYf99XbkdK8x0yLSGFRXDEFrNlzY1JL5Wi5bTIbmDffK+6IOGsrw2KWV+6qYhkX7OZ4YvPF+2rhlzFXbj7nvQiOXd+99v5p+83JYex/h9s0DkvvKwIyHKx1xTBvHXf/GVjrX/ygdhONQ9k+EBsLEB1urTHff/+PBCgPyof7r/3nACSRSACQQJuOgGkPuvhiTG25QYryWUjX5qGI/I4pC0BQWcQGe67n4mmBIKc+x/SWacdOmJ/NkMQn5e/P9b23eaju77/9n73a/+es++FQhC99Ztx8M2qclaNGpHHPuSjEO705+dPfYe1cggK+9EgivP/xW///VyzssLlB1p9frmqiKzCPaQKFUqMHP+pFuz6hQCEAAHyUALzJGx2XLbZOzFi//7cMQJABGlnUs1lYACZaerNzDwAHGgUj5tNfOs872kkzHofAdAPSYbkuqUeucSRqCKokfWSb2sschpi0mpGkEs4UlRulRoo5aYaebwztiDD+m9f7h2hvqGz1dX9NWpZfiFmsfrdNc+Flvg/L7U//QXqEVH951jdF5pByq/+T3B0v+DWf8wvzqyNwd//+EET4AkCdaHhUERRCIKKawAC6+Z9lITPN2lYFOkl28RQDDwPUbNOgqiKs5d1SYQRwXiCiGslbE/axME0usRozW8ZnCGQQyNLrx5FVCewnrxCF840Yp8RWOWNa9W6PFyztCnQ9KP4NfNiHJ4d/aFM56fx6s8esl/ibf9o8P4+Piqrj7fv3955Nwf///93j0ea/9/K/ng/X+IyoLDuWoAAAAAAhAQzBI5J4QGSK//+3LEB4ASGQVYeaeAAiOza+uegAKpqCu5M3EIFI56C5DWIALWKYwBBMFnkPRrSPPAihmnmmFdOj2+AfhxD4jSHK4KqaA1uZ9HOrybmVJDOmVSreH1ttCmgKNgWpIcBr9nubwIu9wJm2r+LqtYVqbizRpoN8vnihZJZYcr3UKFjMu4tcvLXxGtN32pau5H/U7//h96nzhgBJgCCAAZR3ErEyAVx6ySjcE3Q4uZXE5Th5RCVo8/hcPw5NDyyrNlnPJuzyhKe3RmQrXiiuOeS71SbStNHpH7qel46dkXruUp4qblO0e47vq/4pJ6e0UfelvUp//1//Jd4QBXzgUCJWD4zxUfciN/wF+BCDmOAB8HB//lAImi4ERKIoG4PgsBkTUAAABVhpv0maSXbAIqKrTREAWcXcNGIOJIL//7cMQNA5BlaVhspFWCXzKqiZSLIAgt+37ht94DTHct86BYR+KR/GsO41yArRicNQUVzsLUIxISEBHbc9VAgoeRoxWG1iAT3WQg5NSkCVS66ewns1o/+2LhHp7uJtl1KQKfNz/ClMZpJ12PRCNv9H/Or/ZUq7bu3/nHp+gtE4DmnacIJJoAqDL1FRV5CAIzQlYjCPS8ThR2Aw7OGM5pEJ5oZrVTNYizeAnCU0UdU2ZQu6HWvRt54w9MA4X3ZYRSuUDwLIihk2EYkxew6CQFCllGh0GbAcHC5AgxwjT1EbfrJyaVoGnNVaQovp2dJFtZg5NzOVgl7rMvWmxuFWzKylLSst2R6a09adyozqz9vyC7QfOh//UUAExWczAw6cE34aUDzIwRAWGFyiAIWlWMYQIgoo0EGGDRUcD/+3LEEYOSrRNULTDWwjYwq4mUlnKIWSteK02/XmsdgD3P+0CIqAM0kzmN2YsIheKRfMhwAHAPAEBTKJmbCJaAqDCg6Hr11RUJB+8pMFvtCHLBy9jMxH8sRPTB9LwxwQ2i/jTj312j2rf9Ep8y4c9BeHuU/91f6z1Jai1U6UeKWuowoF2Ur/0AuZACCEyVDZ2CgZjqLUZ+WUgB+AgZlizFhIusAwKB2RvhPshoWdvwAYPFBW8iOIkABgRAKJT/sViIXBwByAVSkQwECIhO0HzT/E+dijQoGkCD7TdJ9P02k1Oeu9bCEo/KVINz3M+jijkGKFBYrAUPAhh1UdzEf5fT/+jIvGmkIFr1KiCmEBAXR45RbOQ/AlVAgAoqQksXVObm5LwcmDlVWOQ47jtN643xt5IiuPEgj0nXMP/7cMQSgA2hSWVMJG9CDyurqaSKaCKWUUejaqT/qO0sQmEp3qJZNmNscjuPUvCCIoMQEcdj+8QRKSl0vPLOvzUz4Z5saHIkWzfvW78//35t3Lv+XiEN5cP9Tl/skQACAAAABdEjZrMRgyBKGJiyElTFh0Fq5aa7FItyed52XdjruwmMtZ+XwUhmYgZEMiZxMikwsCxMRKNDBrU5EU/4poka6G1iL9RZZVkq5hlNSVQ54woDGKQ2w6H+wkgWPKFPDQQkjmcKDvIUEWquM2mR/cQ79KOZdSjMVlXocQPyrl/4dQGAAAAAAcMNezZJUeMS3StTyOe1ViMih103vcuC2kOe6EAzT9P8Ssj0SeTJY8IjQh5IPkrJIaMliddQQpTZEm/tfZMwXyJ6Ck1UzOl6hLN5qWZlsxr7BW//+3LELAGPCVlXTaRRyfuiqcXGGbgq1G7ukOYMUgNTFYU4Eqod4OMMXkg3//M/6afoYz9AFURhm1mfkUY7A4GJ5jUEokhggQdU2UGXijRx/m8AqTSKJZRDs4Ox4JonmINXkkHrCrTSUPunZaP3JktnhKXKly46/m3F75q0CJeWLNM0IJMRPTPHSoCWQEpKPBkjWBVdHALVjZpK50GNMMEQBqA6SiDqDlkaRQjSK2b1/1pfTw+qAEEgkAAu8UgzBAIHA5acwMBLvoPpFqxuJBq00w2vy+Vwl/AjFigqChjDZZDjw/Dtz0uSxyzeeiWr89qsQlQl1CQl7uvs1yO7a0TSh1MVi1vuQySWOyiXUKQxgCLZ7fQnMJDEUmCI6yf/4cW4FACAQnjAVzLMWejQ8mBL+eIuyrazVOZsrf/7cMRCgA11X11NoE+BwKxrXaMeKBIuwV45C2jsRp34SEpThww2vdDHTzMs1knMOOJMtI0ZOO/bDMpLCmNKP0mnrco6HlDtNnmj7qpjxw+qGHTzEZEl73LIciNs6Mf8/UtMN/2Mbz3/isx4agEAAA4g1NWJJMHHAEUWYXAw7ilqzU12KMRhl7OUb7Q1TSy/LI9D1l/4TGeFEiFOpIkFuc6QiDFldJKIhbOiZd4cnlk7KblMcVc73XOHZn+Wqo3r9pN76Kabo5nKv0t9QsFlV30OViv8/v/PR39nl+NFP1n+HwgWOtRdA6NMGKBQZrq+V6vnH0mX4XQ0x9nbf5plFDtxm1Johw4jlqWwNJppJoda/IVdTg1BvG72kK1S27tqWKzxbWourtaQyOZo58x9BLLvEmDOrBYJyCL/+3LEZoKOoV9UzJi1gb+uaoWkijJuzsyvbBotOqlf/Wzpu/dNLtVv/BBM9zMGAAAAAY7iwdOUQGeYzB1Uh3Di6KbmSuQQ27s7IoGgR93JiFPBMNS75fPbhpRpNSsTKl3QTMcLa/XSxVOxDU2P5yLpUd8xDOVX6BlObn77sFbiU38p4b6ZdLKKO7Nyoq51QoqyFKj7a2/d//7N///R4zcOgMCAAYAug4ZUBQSoCWMturK3Fl7bLebRhLQn5jEQZLjELrrRuh/j02KC9Yg+TXPRQZIkUPClP+PDapFuczXryUj4fHz/M+fYRS1sLOKk8eVZpfcwqnr/GZp1fafWJODKhUI6ymTpTKVvs/9vov//kbggsvOSigiAAARyzo+8XUyd92hLLVbArXpGwZy3DhtrtNJychYJtaC6I//7cMSGgI5le1EsmFWB1S9p5bMKsGjbhaj21ZP2X+rbJSSroY1cTa1s4wpjCiTSIGlipRSwQ3IBjiQaAlDPeIFHKIEgwc7OOdPT0KgWp7pWpGgv+iJ+h/+N2/5m6GwroJ8MxlU2Z8OkSADhRU6A1QSiYims9z/Ns60+gOAsoLEpALiWCoUKkxpAO7FR5kbhaAmCtIJl+9AbJkiXeflIFluYkuTdKpGSjyRJK2o/cQKDvZG0CZeSkY8fv4kSYr89H0gVPLmMOL7f5+ktpb/9fOkrCt//aijVa5R2H+oB1QEgAAARjP8z2VQxZjMoGXM0dh6ejZ4CbHD0sdiu0HnopENLiZYF4wJKQnJunqepNtomp0xS8z9RSQMjank2nU6tOebePvNblbuVqBrMchD7CNitR0HqMruqmKf/+3LEpAGOLZFOzSRPgesoaUG0maCUjyHsNPIYjK+ch20HXRrfT9W/4xH/oIoERIAAt1QE57HBNEGg4OvQu24LE2DNoy1XbrLCTgFB0JaM6TMNtsslQqCsG6EOlTBaZvEBw5fXc1ZlmjH3oODoOdRAOY6oRC5vZGZsmr2Jq7oou3u3UxEVYtnUWRoMl2Iepzr9C1L////x3/mFgyfLg+oAy2x2rQavVRVuiruNJXizp/3jWAhcRTlToZNJWvRKaKtIgqQh9kEekdPHllkTSGZZaO4qh+WlqFJF8SmjQ5GvlDiJZWRrUKdqtjTRVGFoqrCTi7pkV97OYYiSmsVu5ZtzU+hn/RuEpH//jBj/7HP/8QDhHQCMDUzC9YwYBXYVizcUuXCehHp6VFVrQzYYa7DjRWkXQ81mTvvQR//7cMTAAA5le00MJK/BxS+q3YYJ6N5qeknBYME7i4WTYI1JETYlMrJGS0aRGLW/0VuW3PbW61ayUs9sNoE/N2IG07Rm1Ty6qfaTbYjTkt1emM9vZTtshcWqccxx1REa5+Kh9R3wHTjB87SMOD4435CB8Pi70M/5CGOZ+ggKYVDVBVaaiKLbSShtVF0QgdlKPr6oGLlbxTGFtka04tNCnDciMw9B8cB0xaKI7rY84gdfyU4qTki0FpTRC7URLd7PRIklv0LgiR7NvIK5h+Id/nitZtS1FHOcvS69SE1HZ1Iol0OxMepirxysv/M2LfzsOD4c/+E2UTFCePHBQgE1vOjSCOLnhAxWani/yJq1WRIHtQSoWq7CzpczhQeFu5H2/h61AsMShx2nx0hFAeDZMfC5tgeeIA+Ohs7/+3LE34GOUZVOLSSxWkyxaKW0lrD7NkywhGBWcKKSNuMLnxWsfqGD2nmUkLyVkUrn8AZMDjwsODiKbYbO6LDY0uPH5f94023P8bRHihdAbpUiaLKX/Yqm46Y/tAKVPYfUJjjsIX9TWqb/U0VA8FrZg0b1NNiSDgJ6uo1HSbTGoNCCAwABlUGbcimWChMOkQjL2PsoTReeMIO9Yo/cCQC/78N5HX2ZIhUgcq0CBOJRtCFLV5Lp0a4js8U5JcnsrS7l3okyRt6cERuB0uX/1rNJz3MI2D02sqGMXNtzNkOwpyBwWKcEyiIkcOpCbBweKsIvYsQrzCasoZKQmZ5xed/Qn9ADP0DtCYbzDA2MO8aKYXxZggGKvwLETCAYOCI82sCL6e+ROAxOaQWlUCtmkUuaNbpZbKZXPTNaff/7cMTvAA9Ni1GsmLHCrTOnlcSeuNezRVJ+itRp1qJ/JD8vklYiEP4jO4KwOgiemSmjDyQp91C20uX+KFjt4dN/Umuo5D+gpOB45VMmWbPUZJ2USU/ZOSLUsbNlK09H16M2jRM7/+ibhnxgj8QA0VH+MEfBdAFHA+howPwr6Gwg9S2ADDUAhAABNGsCa8MbLqcIFwACjAA2NbcytjTE4cZc97uL2j8ufS3G3Rtv1ZziczDkOxvCln3irR50aCWVIVSHBqF4bBpc1MsNxGxcgcbBHkQoJBXCWnQ+aF1QyM6UHBMaHBWIZ+zJmQYDzdGesmuRnvsC8AO06OxsE1j5drkbCH/+lHID4M7n6YZUInfSMmdCR0y+pIl0+o3P0+maJF42fzI2U0zL7/SS8Pw0A1QACME1DHQ4HBT/+3LE7gDSCZ1AraSxwl6yp9W0lyphRGOgiFTVXtaZHH0faI2XGkcqpKeXw7hTXct0NVKEGdiRNFTlGETEESGekKy9IpJqY3mKL6Mpym8G9+7bbP/uZ8WvMxq2CrwipbGLjU/+6CtQHjNLd6GwTK7Y8dus//wpD/Nsbmf8j8kr8TSf8V/wF8aH2WZ4IRjogQDQAAA6cJM4dDCBcChRNlxyY9E9ydKcLxw8vp6nhemDXCe6MwHfiMAOsAoLarJUcEof/Y7uK0AMoCWJu4EPStEaabYYrKQwRiymekByaNF18JmWeHsJ4njJexPNm3HEmRE0ziN9XNhG2s9lSE61XpITMis+esblkcd/jKn/91TTFf2qYGTBTBvJqNfTvogZTQfhWO+e1ovbOM5D+5nE/+XxdG2sb+P0eDbQBv/7cMTsgJUZkTsNpblKFC/opbMieJpJz0qKi1VzNsBooEYaxGPSoGJwsIhWO15dfW40hIPsbhAY9goWZpWrBluIF4tsMRIyuyRjON3MWHyUxF4ZkxkRPcNiDruVZKIdymapGnCth3uyuavxb+SGS5/W5sRHB3iYYGI7gHg/xnBCdkakIJdoiP2mYTKl0N8jgoGFyJWwBK5ND0tUVa4y9x2GojAO6dB0SFQ2TjIkDMOgTXiFzhGmPw6fVbDJhyZNdNsDO9HopXHCXDpMybES55E9NARJKkAhiVTXuYy468qunqA50lShEdK72Elyki5EZnOQicJspk2xpCGss/a5KXY5QzSSpw5lLujNV+n8UKZCZw9HVWBOTinojDB4VyFdVaJ6unD532pe6cRkSTKreVZNmRj/0MEFAlL/+3DE54DU9Z89DeEjyeCpKOGmDLFLABsbRiBrhqhY/HU6ZM9MigR7n9aU/sVnZPcqU1EebKw0otAhm5cSo/Tp1qqr1qZA1ca9w8y32kkCq7oonTAd95SmkD5bqxHgP3tCEl4gUqrgkpw2gs4jEfztaCgRkwlb+to9upkGqa4S5nemDuYSq2g55qCtUygZbacvX/yo5z9VAuKCAEAFhE4jFAW4g0RFFYq41QdnAJF59QTB7SeSZXNQbSLm6acKbNpHJfBCQ6i+Gh8A9X05lLklQk/QEQUux6Gp2heD5f1ODKMD2VOljZqZ9LhkhSmLp9LakS+Hc/f+OEN0CWR8Gciln+m8yaU5yHtKH/tMj6lBMQBoIADAwTPK2bxUHTJYMgPnoBC4XQHDE6ExpCf5CkGwTMCZpxFBLoSz//tyxOmA1aGnOg5hIUoNNShRow45i00xUTmIj7TklSFqkzSWolESBlajCbkytLIjxUVaR2jPlS/o0gf90ytFlltU/aI8eJoGyNOsdcWunE/4HIc1CGTv8+aRksoKHzseQFp37tPXG9/qEIf/2rFeq59NlWKrHuc37Z497XRao2dOtCNReca5eRbSajBxdibvyqo1wQAAMBhN4ORiZNH5RCpttHRadASpnttogsSliKzgliKz6BZp4SWKQPKNbTCyC4N1Ag6ZfCV0aqUlIyyy97clfSZB1sbrhA5Mws/UkJpzDuUg13Ma7k8aSOhCJosgWdyxfAzP+65t5BS+ZqR6Rvcdhp8IFeESp//dA8gk/5aNeFcoelP6fe4s/mh+NV8WKJPSNjb//IiuAqkFACJB+sRbZqDwrtiEkfX/+3DE44BPLalFbLBnwpM2J6GmJGh/YOkkIhyStxgqS7jktbjovCwSV4RHTMF5rlTfn5zYq4r+r+YYj6016/N2lKOPcsk97nhrLxi87yPYAi3ggFdw52IUaRHhysO6qL851XBAQoq58aY/sBGMJbVjwx8iyUgQrKCQHPd8HBsx3xwQ6NBNL0MAABDUM67cWk7ewU4D7PyyqKOlFGlxSQOzAlQq6lxWy+MkomJOIDkWo04wxzbaBNtq1oMpIj+xoi1/p4+9RlNNNbrNYx3nEK3pI4OWmyyrevrGok5Stg/JFRNH1nbd5AMpEXq6u1+CWGoYaXAgsimSCfz7D83WdNGxaH4uK//UrfWMv/+p5XR+b/+5+TaHXzF4yawDEQAAMSjxK8qCwuhp3ZS2j1yqA5QzKdoXdBYVsGUQ//tyxOYA0uWnPw0kzIoDNihRkwo4ZR0ggJUHdYrYtclz2ywu1Jg4TVBG2GW07baLmWpJprIjlSSKlCgwuvNbDtkE0GCjSt8ucFFE2rAofgH0FI2JWK7LCBxe8N3FOYf/BYlB0OwRQkmyf4uErg8V+Qpf/Ya8or/5BNWbxC5/w6pxUBFZYkIlBmKAAAMU5KydNckKhi/Kd+IdbeGGLe7jzzMjv2ZLO41bluYzszKyJt+K9VG6c0CRncaNPxTTe2jUu+Z6l2lit+sRMKMWqjuCXQt9N/59RzTC0lrIsTchZUWMJpnHKOZVf6hGBANNjlVPxXnlGVrUrRqa00dDgxjw2fho6hSflBELeGvwr/9BxkDYbhKLY+oX6YBDq0nxWVIWTtdlzO2kw/CbkPum1ivAlJyRT8boY9K6FiT/+3DE7IDSmbE/DCTPwkMrZ5GUmfhW0IgRwg9OyJSZEbNn4GiRQlOmUyOJQ447RCRtwWI9ZaUmoQ723Ocodg7uXOMk4lQsHkvDGP91ptw0U8yBd7KenS9pNITu0ZQNCzZLh4VKEKv/5d7o2v9K+d7Fg9ETDYw2kT9E9E+RgpX/+LCI1/oZXBAFKkAAIAMykVjerFeleroN41xkTaSVssa+B3ei+VyjleWdq2BiMCpIoiNGoLfsQJB4Uh0YOpyDB/xBen5yijk279pvvdeGpca5TEQ5OzIWoSunYkailCvhS/hoJpyVREx3EjQ6IA5F8cOiDH2MzoL75migtI6h0doMcYH+gdw80FUGDvDAXUgno0YN9CRguAcUCNkyQsVGw1AVGApEsmFY58XnQfipoWsGVfpBpJdOhAiN//tyxOuB0TWRPIwk9cJts6dRlKK4I3peaaaFBzgqmcPzHoQOMfzZREhI9AiQp41MprRRWU+adFm7tPcSbbZw1PWrV1t5tN0V5tMZ3MtzhqIt7wxsf/aJRKHKnpNsU4r+XdLa30a9rzo+dyWxjn/XfKX/qXuOf2z2703/+kl+H88pb/1CXhQHQQAAEZWWuhDTEaj5sOjsLjeVAwJY7hW7NM16IxWNV6GGHFjVvlGdLn1ESA06/hf+1ljjx6tLShrlk3Wu2jjWuuuvauO4TxRZ1yKSUf5ALjJiNdbWKlJa3A5dbdDpJjzlF6ZecTYm3lYcz4gSMMigrRojigv/Y4sVxgTaqW/8L4eieLmZLYz/W+ECXl/l/8aQNDy/k8YLzcruff4dkEUBHHFCB+M8qaOaVSJJFF0Ps5DGORT/+3DE64FR1a09bJizwlE1JxGGJDlw0AqnCJO24VBD0OLUH0gUbUHG9RrmKHSIaxyQhNPcjBrXrMuurRnkZObZFyKFPvmQ7NBWiDsCRjGcVnKRjcUUpXDPaz4bzPgnsY/9BYOpuFfs1uqO6jYtkjUSEQAADRJQExDpITUuDSMInhfTlK0FkD+ThlM5OVFnkoLE65V7iVoVEhdwwGRRaweI2THSXPHWUFVjz6RY6lNIohbEx1FzbBYKoUStYNHzspCqaZC4nQnC0G0iopa0RmCf8z01pbEZPSRLSJs9LS7nA6LeLApj/7wsSjz/QIhmkREFzFjv51T/8GqRCpqY1qZN5tIt8UOfzFv+bd0hf9ACI61ef9VCKX+xNaFCrQDMVoB8pKyaZYSmlpTJBREVyopXHZkKSay6SGpw//tyxOwA0+WrMwwxE8G7MmcQ8Yo4/RPiilMUnHkKHJKpPQoVUKstqSKSblsihQ17IUPjiRNaqz9tVKX/SQ4qzfuJLhZFpUU4qh///7Sb86S+U1Kv66KcP/ywJNb0+RP6x1nK/VQ51VH7/yp5JNDqGlua//6p7+yWPrfVlgSf///SKXuOdnVAAWQMY0md1HTqhRNOAwk1RxIlhxJzkjZwFCSITjzJFzdYBUERKUU3Fkm1tqgdCNAtDbTAsdLcCzFX8WHILR3KxDMUdckADAtFaZpFVX/+RUV+ih6wc1eUcoqKrHWUDYWa+mtrWGX+irUluih6jBY5jhBD1hq/yKjmkYCoPqa1KHhyIpS//zX6jAbCN9bn871/IgCyyyyggwME6WWSyssqIeZMspkasFDAwQYGCsChgYQEHIf/+3DE94DVfasnDD0hgju1o9UGJChnb0W5U+5QwUECUj1RU6pb/9ypo044sp2NOAwIo8y1VNO7Pn//3NmjTgMCAizLZyizCri8qad4vEjTjShQGYnDsWUUfC0UjTjRJR6C0aNOONOLONFAYEKAzLh2eGdvmyzu25vZ6p2dpOLKKqLVLfpulUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tyxOwDEj2tBCeZB8JKvROEMRtRVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3DEbYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tyxG0DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=',
 piece:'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hKh4UC4rDJQodLuLuO08VgKKNFYqPnk/znFWPQoE0JHuX+jIXJNLfoXdpHf/SRdKb0kKLoHtlVrZ7CNAJ0AjAcaMmLm+OIoIkKTkuiWpT/9F00PWQ/Eul3O6FyJvpoUkk0Hc9Ponv/T/b/D6CbkaQAHNd6PNej7ckRoKgWQFhEElXCI4jCwQpM0CMMvYRNkg2MySq5rGP2abmWvHh8vlVnbrbJf7Fv/7cMQdAE4ZFSiMpMUKCjLkrPSYMNt3F7OI7GVnd/VS2nZiLedOLnBzGzqJcSd9qHjN9/n9FZHw9mvEN6g/3+r8oXaj3f+AiKw/+igAgXGQQHQfZ1FiTyKOwwiRKg6ISQIYiFpuGXzO01kolTSckVIb/mY1PvyfXrvf7e6zaf1WuC8CRljq75jO8Q/bsq0mM7ovDQiuZO/2WpG8OdaFqmChKDJFXOF3SJMgJCiAWBpKJiCyQQTAzESZAScpN49tTJPtHmSWotksPj3F7scpqgHgASU/hMjIyKPKUDWbCYSlJIBHHNoCKNqq3xRcvhJ3QO8gxKlvsq/rfn6TRfz4lWoo/XMhGYhBAyEU0+WejzEcrKKIo6k6Ju6wNvLN6S/rnLpgqa1N5ic188WaajV8lJK9Zi4TRq3gk+X/+3LENQIO5VUYp6TACcStYYg0j4iRY2Fj/8mOlJyopkutAgAXSDMKwzca1SUo1VctdjpHS/Cw54UGgFVioyGFKEdBVRlVRLJNKSOxQjsnolYrYWJiZtCia3LZalnIGMxJBhK/NjoptfZmUsMBMeyqpKQYCZROqqXFUY1UZrz1I1nrsx0TkklNQsDrUqWrvr+1r/rqACAEISEYUIMQjChTITMJRFomFCRCYVeaEwohFWm4ckaRLIwDPISUaBJQAx8BQyWBJGAUmEIZgiauMdtDkkU0LlWaW1XJNU1cclLVQd7TtYCEXyLYlIlXcCjHYlYoOhr/e72UCIqBXdYSCp1pESlhx4NFh9VMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cMRTA85k6vKgmToQAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=',
 hammer:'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oEtFnDbxBYyum5+EqjiYiP6na0+Oyq6SKEkqqbnzi49PdVLlrqJcVuLNlzOsuwpzmOKl6Xri6VOz0YpC1u5ldUN/92///////9BH/DYBDggfE2zFYnGZytH6RpOMHO9LWvReERaJSOUnlGSYJ5OHEKTMRRiBJcaCYEAaCkZnqNEWkJkDwhAKP0wyVYl0xTseTWaPLHjy6RyzZixi9AaummjyZurNop7IMtzIkqymSV6uq6KoJ//Ct/////yvV/9F///BCgATMAwHnUT/P9H/+3LEfgDPXWkcrLBYwdyyIpWGCjg4dqS6SbpNcSSIT2jIEwSGqC01TxKIw4TaKRACLpgSFlSU/NGFkSFuJEo0mupDk+TBhUyFLAzRdQRmokE8DKOEiANnoFcorwCXNBoSPAB+CR+bR9nlnkSeKpMqYNaVIEBYRoKiVIwC0YAyOsMvlbC8mfjGpNYlPLc1GREKWQs11pasqhQNltfJCAUKoBU0q4mVRGGYCu06WQZuaqvhRMKxvQ21Xmes/JgzyhpKyw8FAsFRwNKa0llnOGA4DLFmRpIRCUNiEweSeOwdCU8oeVhM6JUrJFurPfV3VUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUACGAC4k9QGJxKiqxgoMZqsNQSGu11kNYaw//7cMSXgw3ksRBMJGvB0BqgyMSNeF1jqzjBgQtWv8lRlhlP81hksMvqhoaw1hrSak1Js7nUNaRlLmtJlhk1v/5NHJqR/8pNSaH+yw2pM4kNN5VFMUSlVav///kywTMqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+3LEnwPMZVLzRKRgCAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==',
@@ -3413,7 +3413,7 @@ function elbowPole(s,sh,wr,hq,k,dt,out){const sd=s?1:-1,d=AT[2].subVectors(wr,sh
    совсем тесно — ноги поджаты (на корточках). Тело ложится туда, где больше места.
    Нога сломана или сильно повреждена (или парализованы ноги) — встать нельзя: ползёшь на животе, подтягиваясь руками
    (в VR — хватаешься рукой за пол или мебель и тянешь себя), ноги волочатся сзади. Можно перевернуться на спину и обратно.
-   Лёжа в крови — тело пачкается, а по полу остаются мазки (smear из Wince). */
+   Лёжа в крови — тело пачкается, а по полу остаются мазки (smear из Blacktop Knuckles). */
 const LIE={on:false,k:0,prone:true,yaw:0,crawl:false,ph:0,dist:0,tight:[0,0],cn:{},sT:0,hT:0,rph:0,rdir:1,rolling:false,mvx:0,mvz:0};
 const LV2=[0,1,2,3,4,5,6,7,8].map(()=>new V3()),LQ2=new Q4(),LM2=new THREE.Matrix4();
 function canWalk(){return ME.legs[0]>=.5&&ME.legs[1]>=.5}
@@ -3477,7 +3477,7 @@ function avLie(dt,fl,k){const pr=LIE.rph<Math.PI/2,M=AV.M,E=AV.E,y=LIE.yaw,F=LV2
   ik2(sh,AV.hset[s]?wr:AV.hw[s],.28*k,.26*k,pole,AV.el[s],AV.wr[s]);
   segPosR(M['ua'+s],sh,AV.el[s],LV2[5].copy(pole).negate());M['shj'+s].position.copy(sh);M['elj'+s].position.copy(AV.el[s]);segPosR(M['fa'+s],AV.el[s],AV.wr[s],LV2[6].set(0,-1,0).applyQuaternion(hq));
   const hm=M['hand'+s];hm.position.copy(AV.hset[s]?AV.hp[s]:AV.hp[s]);hm.quaternion.copy(hq)}}
-// ---- лёжа в крови: тело пачкается, по полу — мазки (smear и soak из Wince) ----
+// ---- лёжа в крови: тело пачкается, по полу — мазки (smear и soak из Blacktop Knuckles) ----
 const LCP={torso:[.6,.11,.09],pelvis:[.05,.09,.08],th0:[0,.06,.06],th1:[0,.06,.06],sn0:[0,.045,.05],sn1:[0,.045,.05],hand0:[0,.02,.04],hand1:[0,.02,.04]};
 function lieContacts(dt){if(!LIE.on||!SURF.length)return;LIE.sT-=dt;if(LIE.sT>0)return;LIE.sT=.05;const B=AV.B,sg=LIE.prone?-1:1,fl=floorAt(AV.P.x,AV.P.z);
  for(const k in LCP){const c=LCP[k],p=LV2[0];
@@ -3578,7 +3578,7 @@ function handsStep(dt){if(!HSEG)handsInit();const M=AV.M;HBT-=dt;
  HSEG.instanceMatrix.needsUpdate=HJNT.instanceMatrix.needsUpdate=true;if(HSEG.instanceColor)HSEG.instanceColor.needsUpdate=true;if(HJNT.instanceColor)HJNT.instanceColor.needsUpdate=true}
 // ---- хватка: вещь с рукоятью ложится в руку как надо (как в H3VR) ----
 // hc — центр рукояти (координаты вещи), ax — вдоль рукояти к большому пальцу, fs — куда смотрят пальцы, r — толщина, sym — ось симметрии вещи (для левой руки)
-// knife.rev — обратный хват (как в Wince «Обратный»: клинок вниз из-под мизинца, чуть вперёд); курок в VR — сменить хват
+// knife.rev — обратный хват (как в Blacktop Knuckles «Обратный»: клинок вниз из-под мизинца, чуть вперёд); курок в VR — сменить хват
 const GRIPD={knife:{hc:[-.056,0,0],ax:[1,0,0],fs:[0,-1,0],r:.011,rev:{hc:[-.056,0,0],ax:[-.93,.37,0],fs:[0,-1,0],r:.011}},fork:{hc:[-.045,0,0],ax:[1,0,0],fs:[0,-1,0],r:.007},spoon:{hc:[-.045,0,0],ax:[1,0,0],fs:[0,-1,0],r:.007},
  opener:{hc:[-.04,0,0],ax:[1,0,0],fs:[0,-1,0],r:.012},flashlight:{hc:[0,0,.03],ax:[0,0,-1],fs:[0,-1,0],r:.016},bottle:{hc:[0,-.03,0],ax:[0,1,0],fs:[0,0,-1],r:.031},
  can:{hc:[0,0,0],ax:[0,1,0],fs:[0,0,-1],r:.037},cup:{hc:[0,0,0],ax:[0,1,0],fs:[0,0,-1],r:.037},bleach:{hc:[0,-.03,0],ax:[0,1,0],fs:[0,0,-1],r:.03}};
@@ -3618,7 +3618,7 @@ function faceHead(skin,o){o=o||{};const g=new THREE.Group(),hair=zMat({color:o.h
 /* ================= тело игрока — как у манекенов: торс по их профилю, мышцы на руках и ногах, ботинки, шея (видна в зеркале) ================= */
 // профили конечностей вдоль отрезка: y от −.5 (у плеча/бедра) до +.5 (у локтя/колена/кисти/щиколотки), r — радиус
 function avLimbGeo(prof,seg,ez){const pts=prof.map(p=>new THREE.Vector2(p[1],p[0]));const g=new THREE.LatheGeometry(pts,seg||14);if(ez){const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,P.getZ(i)*ez)}g.computeVertexNormals();return g}
-// торс манекена (Wince): высота → полуоси x/z; от таза (.95) до основания шеи (1.505)
+// торс манекена (Blacktop Knuckles): высота → полуоси x/z; от таза (.95) до основания шеи (1.505)
 const AVTOR=[[.95,.165,.104],[.98,.162,.102],[1.06,.138,.092],[1.14,.142,.096],[1.24,.166,.106],[1.34,.186,.11],[1.41,.19,.098],[1.45,.15,.08],[1.48,.08,.058],[1.5,.048,.048],[1.505,.02,.02]];
 function avTorsoGeo(){const N=28,P=[],I=[],y0=AVTOR[0][0],y1=AVTOR[AVTOR.length-1][0],zs=1/.56;
  for(let j=0;j<AVTOR.length;j++){const[y,a,b]=AVTOR[j],v=(y-y0)/(y1-y0);for(let i=0;i<=N;i++){const t=i/N*Math.PI*2;P.push(Math.sin(t)*a,v,Math.cos(t)*b*zs)}}
@@ -4212,7 +4212,7 @@ function vrStep(dt){cam.updateMatrixWorld();const E=VV[0].setFromMatrixPosition(
   rig.position.addScaledVector(f,-my*sp).addScaledVector(r,mx*sp);if(LIE.crawl){LIE.mvx+=(f.x*-my+r.x*mx)*sp;LIE.mvz+=(f.z*-my+r.z*mx)*sp}}
  // поворот правым стиком: рывком или плавно
  const rx=ax(R,0),ry=ax(R,1),vert=Math.abs(ry)>.35&&Math.abs(ry)>Math.abs(rx)*1.4;
- // правый стик вверх/вниз — выше/ниже ростом (как в Wince)
+ // правый стик вверх/вниз — выше/ниже ростом (как в Blacktop Knuckles)
  if(vert&&!VR.seat){const nh=clamp((CFG.hgt||0)-Math.sign(ry)*(Math.abs(ry)-.35)/.65*.75*dt,-1.05,.45);if(Math.abs(nh-(CFG.hgt||0))>1e-5){CFG.hgt=nh;VR.hAdj=true}}
  else if(VR.hAdj&&Math.abs(ry)<.2){VR.hAdj=false;cfgSave();vrPanelDraw();const cm=Math.round((CFG.hgt||0)*100);cam.getWorldDirection(VV[4]);VV[4].y=0;VV[4].normalize();vrTip(Math.abs(cm)<3?tr('Обычный рост'):cm<0?tr('Ниже на ')+(-cm)+tr(' см'):tr('Выше на ')+cm+tr(' см'),VV[5].copy(E).addScaledVector(VV[4],.7),1.6)}
  if(!vert){if(CFG.smooth){if(Math.abs(rx)>.2)vrTurn(-rx*2.4*dt)}else if(Math.abs(rx)>.65){if(!VR.turnCd){vrTurn(-Math.sign(rx)*CFG.turn*Math.PI/180);VR.turnCd=1}}else if(Math.abs(rx)<.3)VR.turnCd=0}
@@ -4327,7 +4327,7 @@ function vrTrigger(H){ac();
  if(isCarton(H.held)){cartonToggle(H.held);haptic(H,.3,15);return}
  for(const o of VR.C){if(o===H||!isCarton(o.held))continue;if(cartonCapPos(o.held,VV[4]).distanceTo(H.tip)<.07){cartonToggle(o.held);haptic(H,.3,15);return}}
  if(H.held&&H.held.type==='opener'&&vrCrank(H))return;
- // нож: курок (рука не у двери/ящика) — сменить хват: прямой ⇄ обратный (как в Wince, без хвата «вперёд»)
+ // нож: курок (рука не у двери/ящика) — сменить хват: прямой ⇄ обратный (как в Blacktop Knuckles, без хвата «вперёд»)
  if(H.held&&H.held.type==='knife'&&!H.held.wdS&&!H.held.stuck&&!(WD.KN.s&&WD.KN.s.it===H.held)){let near=false;for(const it of INTER){if(it.kind==='seat')continue;if(it.handlePos(VV[4]).distanceTo(H.tip)<.13){near=true;break}}
   if(!near){knifeFlip(H);return}}
  let best=null,bd=.13;for(const it of INTER){if(it.kind==='seat')continue;const d=it.handlePos(VV[4]).distanceTo(H.tip);if(d<bd){bd=d;best=it}}
@@ -4426,7 +4426,7 @@ function vrStabStep(H,dt){const it=H.held;if(!it||!it.coat)return;const T=tips(i
   if(v>.5)for(const part of XTG[s]){let hit=-1;for(let i=0;i<T.length;i++)if(bPen(part,T[i])>0&&bPen(part,P[i])<=0){hit=i;break}
    if(hit>=0){const E=entryPt(part,P[hit],T[hit]),st=stabIn(it,part,E,D.clone());if(st){st.dsx=T.map(()=>0);stuckAdd(st);haptic(H,.95,45)}break}}}
  for(let i=0;i<T.length;i++)(P[i]||(P[i]=new V3())).copy(T[i])}
-// нож в теле, рука держит (kStuck из Wince): вдоль раны — глубже или наружу; рванул вбок или резко назад — вырвался;
+// нож в теле, рука держит (kStuck из Blacktop Knuckles): вдоль раны — глубже или наружу; рванул вбок или резко назад — вырвался;
 // клинок стоит в ране (поза — по телу), кисть — на рукояти; отпустил захват — нож остаётся в теле
 const XM=new THREE.Matrix4();
 function vrStuckHold(H,it,dt){const s=it.stuck,R=BREG[s.rk];if(!R){stuckEnd(s);return}const fork=it.T.sharp==='fork',T=tips(it,H.tp2||(H.tp2=[]));
@@ -4737,24 +4737,24 @@ function mirrorStep(){if(!MIR.me)return;const E=CAMW,c=MIR.c,n=MIR.n,dn=MV[0].su
  try{rd.setRenderTarget(MIR.rt);rd.clear();rd.render(scene,C)}catch(e){bugLog('mirror',e)}rd.setRenderTarget(rt0);rd.xr.enabled=xe;rd.shadowMap.autoUpdate=sa;
  let i=0;for(const key in AV.M)AV.M[key].visible=vis[i++];hid.forEach((o,j)=>o.visible=hv[j]);MIR.me.visible=true}
 
-/* ================= манекены из Wince (код Wince v65 как есть + прослойка к дому; собрано wd/mkwd.py) ================= */
+/* ================= манекены из Blacktop Knuckles (код Blacktop Knuckles v65 как есть + прослойка к дому; собрано wd/mkwd.py) ================= */
 // что берётся из дома (внутри манекенов эти имена заняты своими)
 const WDH={cam,VR,PL,THREE,HSTAT:STATIC};
 const WD=(function(){
-// ================= прослойка: мир Wince → дом =================
+// ================= прослойка: мир Blacktop Knuckles → дом =================
 // материалы манекенов — с освещением комнат дома (свет не просвечивает сквозь стены)
 const WMATS=[],HSTAT=WDH.HSTAT;
 const THREE=Object.assign(Object.create(WDH.THREE),{MeshStandardMaterial:function(p){const m=zMat(p);m.userData.wd=1;WMATS.push(m);return m}});
-// камера Wince = голова игрока в мировых координатах (в доме камера сидит в риге)
+// камера Blacktop Knuckles = голова игрока в мировых координатах (в доме камера сидит в риге)
 const cam=new WDH.THREE.PerspectiveCamera(70,1,.05,100);cam.rotation.order='YXZ';
 const WCQ=new WDH.THREE.Quaternion(),WCS=new WDH.THREE.Vector3();
 function wdCam(){const H=WDH.cam;H.updateMatrixWorld();H.matrixWorld.decompose(cam.position,cam.quaternion,WCS);cam.fov=H.fov;cam.updateMatrixWorld(true)}
-// VR Wince: руки-контроллеры (для хвата манекенов: c.g = {d,b,con,T,soft,…}); R — рука с ножом
+// VR Blacktop Knuckles: руки-контроллеры (для хвата манекенов: c.g = {d,b,con,T,soft,…}); R — рука с ножом
 const VR={on:false,C:[],R:null,L:null,knReady:true,mq:null,sit:false};
 const GFX={blood:1,gore:true,vol:1};
 const VRC={kgrip:3,hap:true};
 const KL=.18;
-// ползёт — скользит (меньше трения), как в Wince
+// ползёт — скользит (меньше трения), как в Blacktop Knuckles
 const SLIDEM=new CANNON.Material('wdslide');
 let WDROPF=0;
 // игрок (для поиска свободного места)
@@ -4779,7 +4779,7 @@ function handBlood(H,kind,amt){}
 // нож в доме — вещь: кровь на клинке — её слой крови
 function kCoat(dd,bl){const it=KN.it;if(!it||!it.coat)return;try{coatPaint(it,[Math.max(dd,.008)],bl)}catch(e){}}
 // ---- окружение: пол, мебель, стены дома ----
-// препятствия в плане (как OB в Wince): коробки дома выше щиколотки
+// препятствия в плане (как OB в Blacktop Knuckles): коробки дома выше щиколотки
 function wdTop(b){return b.y1}
 // быстрый поиск коробок рядом (город большой: тысячи коробок) — сетка 2 м
 const HIX={cs:2,m:new Map(),n:-1,st:1},HIXO=[],HIXO2=[];
@@ -4794,10 +4794,10 @@ function blob(g,pts){blobP(g,pts)}
 function doorShut(x,z,m){for(const it of doorsList()){if(it.t>.45)continue;const y=it.yaw0,ux=Math.cos(y),uz=-Math.sin(y),px=it.g.position.x,pz=it.g.position.z,dx=x-px,dz=z-pz,a=dx*ux+dz*uz,b=-dx*uz+dz*ux;if(a>-m&&a<it.w+m&&Math.abs(b)<.06+m)return true}return false}
 function dollBlocked(x,z,gy){if(x<NG.o+.4||z<NG.o+.4||x>NG.o+NG.n*NG.cs-.4||z>NG.o+NG.n*NG.cs-.4)return true;gy=gy||0;
  return dollStatic(x,z,gy)||doorShut(x,z,.25)}
-// DSM — запас от мебели: манекенам Wince .28; жильцам (идут спокойно, тело «в позе») — .2, иначе в тесных комнатах нет прохода
+// DSM — запас от мебели: манекенам Blacktop Knuckles .28; жильцам (идут спокойно, тело «в позе») — .2, иначе в тесных комнатах нет прохода
 let DSM=.28;
 function dollStatic(x,z,gy){gy=gy||0;const m=DSM;for(const o of hixNear(x-.3,x+.3,z-.3,z+.3,HIXO2)){if(o.y1>gy+.32&&o.y0<gy+1.6&&x>o.x0-m&&x<o.x1+m&&z>o.z0-m&&z<o.z1+m)return true}return false}
-// сетка проходимости дома (A* Wince по ней ищет путь)
+// сетка проходимости дома (A* Blacktop Knuckles по ней ищет путь)
 const NG={n:0,cs:.25,o:0,b:null,c:null};
 function ngBuild(){let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;if(typeof CITY!=='undefined'&&CITY.B){x0=CITY.B.x0+4;x1=CITY.B.x1-4;z0=CITY.B.z0+4;z1=CITY.B.z1-4}else if(ZLIST.length){x0=1e9;x1=-1e9;z0=1e9;z1=-1e9;for(const Z of ZLIST){x0=Math.min(x0,Z.x0);x1=Math.max(x1,Z.x1);z0=Math.min(z0,Z.z0);z1=Math.max(z1,Z.z1)}}
  const o=Math.min(x0,z0)-4,L=Math.max(x1,z1)+4-o;NG.o=o;NG.n=Math.ceil(L/NG.cs);NG.b=new Uint8Array(NG.n*NG.n);NG.c=new Float32Array(NG.n*NG.n);ngFill()}
@@ -4823,7 +4823,7 @@ function los(a,b){LSD.subVectors(b,a);const L=LSD.length();if(L<.05)return true;
  return true}
 function segBox(a,d,t1,x0,x1,y0,y1,z0,z1){let t0=0;const P=[a.x,a.y,a.z],D=[d.x,d.y,d.z],lo=[x0,y0,z0],hi=[x1,y1,z1];
  for(let i=0;i<3;i++){if(Math.abs(D[i])<1e-9){if(P[i]<lo[i]||P[i]>hi[i])return false;continue}let u=(lo[i]-P[i])/D[i],v=(hi[i]-P[i])/D[i];if(u>v){const t=u;u=v;v=t}if(u>t0)t0=u;if(v<t1)t1=v;if(t0>t1)return false}return true}
-// луч до ближайшей стены/мебели (вместо ENV Wince)
+// луч до ближайшей стены/мебели (вместо ENV Blacktop Knuckles)
 function wdRayBox(o,d,far){let best=far;const ex=o.x+d.x*far,ez=o.z+d.z*far;for(const b of hixNear(Math.min(o.x,ex)-.05,Math.max(o.x,ex)+.05,Math.min(o.z,ez)-.05,Math.max(o.z,ez)+.05,HIXO)){const t=rayBoxT(o,d,b);if(t>=0&&t<best)best=t}return best<far?{distance:best}:null}
 function rayBoxT(o,d,b){let t0=0,t1=1e9;const P=[o.x,o.y,o.z],D=[d.x,d.y,d.z],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(let i=0;i<3;i++){if(Math.abs(D[i])<1e-9){if(P[i]<lo[i]||P[i]>hi[i])return -1;continue}let u=(lo[i]-P[i])/D[i],v=(hi[i]-P[i])/D[i];if(u>v){const t=u;u=v;v=t}if(u>t0)t0=u;if(v<t1)t1=v;if(t0>t1)return -1}return t0}
 function aimDir(v){if(PLG.gun&&PLG.dir)return v.copy(PLG.dir);return cam.getWorldDirection(v)}
@@ -4832,7 +4832,7 @@ const PLG={gun:false,dir:null};
 function freeSpot(minPl){for(let k=0;k<60;k++){const Z=ZLIST.length?ZLIST[ri(ZLIST.length)]:null;const x=Z?rnd(Z.x0+.5,Z.x1-.5):rnd(-4,4),z=Z?rnd(Z.z0+.5,Z.z1-.5):rnd(-4,4);if(dollBlocked(x,z,0))continue;if(minPl&&Math.hypot(x-PL.x,z-PL.z)<minPl)continue;return{x,z}}return{x:PL.x+1,z:PL.z}}
 // ---- кровь: капли летят в мир дома ----
 function emit(p,v,r,vol,k){if(GFX.blood!==1&&GFX.blood<1&&Math.random()>=GFX.blood)return;const V=vol||4.18879*r*r*r;dropEmit(p,v,V*1e6,{k:k||0,src:EMIT_SRC?{wd:EMIT_SRC}:null})}
-// ---- звук: записи и синтез Wince — через объёмный звук дома (стены и двери глушат) ----
+// ---- звук: записи и синтез Blacktop Knuckles — через объёмный звук дома (стены и двери глушат) ----
 function acOut(a){return a.__out}
 function sndInit(a){if(!a||SND.a===a)return;SND.a=a;SND.sr=a.sampleRate;SND.buf=SNDBUF;
  const pre=[['step',0],['bone'],['slash'],['dry'],['hiss']];let i=0;const tick=()=>{if(i>=pre.length)return;const q=pre[i++];try{sndBank(q[0],q[1])}catch(e){}setTimeout(tick,25)};setTimeout(tick,60)}
@@ -4846,9 +4846,9 @@ function sndPlay(buf,p,o){const a=AC;if(!a||!buf||a.state!=='running')return nul
  try{if(o.dur!==undefined){const r=o.rate||1,te=t+o.dur/r;gn.gain.setValueAtTime(g*.9,Math.max(t,te-.012));gn.gain.linearRampToValueAtTime(0,te);s.start(t,o.off||0,o.dur+.002)}else if(o.off!==undefined)s.start(t,o.off);else s.start(t)}catch(e){}return s}
 function noise(dur,f,gain,pw,type){const a=AC;if(!a||a.state!=='running'||!sndOK(1,'w_noise'))return;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=nbuf(dur,pw);fl.type=type||'lowpass';fl.frequency.value=f;g.gain.value=gain;s.connect(fl);fl.connect(g);g.connect(a.__out);s.start()}
 function thump(f0,dur,gain){const a=AC;if(!a||a.state!=='running'||!sndOK(1,'w_thump'))return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(32,t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.__out);o.start(t);o.stop(t+dur+.02)}
-// ---- хват манекена рукой в VR (vrGrab/vrGrabUpd/vrDrop из Wince) ----
+// ---- хват манекена рукой в VR (vrGrab/vrGrabUpd/vrDrop из Blacktop Knuckles) ----
 function wdHandM(c,out){const H=c.H;H.g.updateMatrixWorld(true);out.compose(H.pp||H.g.position,H.pq||H.g.quaternion,WCS.set(1,1,1));if(!H.pp)out.copy(H.g.matrixWorld);return out}
-// ================= дальше — код Wince v65 =================
+// ================= дальше — код Blacktop Knuckles v65 =================
 
 function upF(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function rng(s){s|=0;return function(){s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -7244,8 +7244,8 @@ try{sknBuild()}catch(e){bugLog('skin',e)}
 const WDM=new CANNON.Material('wdflesh');
 world.addContactMaterial(new CANNON.ContactMaterial(WDM,WDM,{friction:.8,restitution:.02}));
 // у cannon 0.6 маска по умолчанию — 1: пол, стены, мебель и двери дома сталкивались только с вещами; манекены проходили сквозь всё и «стояли» на полу
-// только за счёт страховки по высоте (поэтому скользили как по льду). Wince в своей комнате это исправлял (маска −1), здесь — то же для дома:
-// неподвижным телам дома — бит манекенов (8) и материал с трением как в Wince (0,8)
+// только за счёт страховки по высоте (поэтому скользили как по льду). Blacktop Knuckles в своей комнате это исправлял (маска −1), здесь — то же для дома:
+// неподвижным телам дома — бит манекенов (8) и материал с трением как в Blacktop Knuckles (0,8)
 const WHM=new CANNON.Material('wdhouse');let WFIX=0;
 function wdFixStatics(){const n=world.bodies.length;if(WFIX===n)return;WFIX=n;for(const b of world.bodies){if(b.mass!==0||b.collisionFilterGroup!==2)continue;b.collisionFilterMask|=8;if(!b.material)b.material=WHM}}
 {const T=WHM;for(const b of world.bodies)if(b.mass===0&&!b.material&&b.collisionFilterGroup===2)b.material=T;
@@ -7253,13 +7253,13 @@ function wdFixStatics(){const n=world.bodies.length;if(WFIX===n)return;WFIX=n;fo
 // части тела: свой бит столкновений (8) — с полом/мебелью (2), вещами (1), руками и друг с другом
 function wdBodies(d){for(const k in d.P){const b=d.P[k].b;b.collisionFilterGroup=8;b.collisionFilterMask=1|2|4|8;b.allowSleep=false;if(!b.material||b.material===null)b.material=FLESHM}}
 const PISTOL={n:'Пистолет',cd:.22,auto:false,pel:1,spr:.004,imp:24,dmg:1,f:2500,k:.035,mz:-.17,pen:14,pv:.3,rc:.006};
-// ---- кадр: то же, что в frame() Wince, без игрока и оружия Wince ----
+// ---- кадр: то же, что в frame() Blacktop Knuckles, без игрока и оружия Blacktop Knuckles ----
 let WFR=0;
 function wdSync(){wdCam();VR.on=WDH.VR.on;PL.x=WDH.PL.x;PL.z=WDH.PL.z;PL.feet=WDH.PL.y||FLOOR;
  // в руке пистолет — манекен видит, что в него целятся
  let gun=null;for(const h of(WDH.VR.on?WDH.VR.C:[])){if(h.held&&h.held.type==='pistol')gun=h.held}if(!WDH.VR.on){const L=[WDH.PL.held,WDH.PL.off];for(const it of L)if(it&&it.type==='pistol')gun=it}
  WPN[0].nogun=!gun;PLG.gun=!!gun;if(gun){try{gun.g.updateMatrixWorld();PLG.dir=(PLG.dir||new V3()).set(0,0,-1).transformDirection((gun.gu&&gun.gu.m||gun.g).matrixWorld)}catch(e){PLG.dir=null}}}
-// кисти в VR — тоже тела: толкают манекенов (быстро — как удар, Wince сам решает, как отреагировать)
+// кисти в VR — тоже тела: толкают манекенов (быстро — как удар, Blacktop Knuckles сам решает, как отреагировать)
 const WHB=new Map();
 function wdHands(dt){if(!WDH.VR.on){for(const b of WHB.values())b.collisionResponse=false;return}const ir=1/Math.max(dt,1e-3);
  for(const H of WDH.VR.C){if(!H.src||!H.pos)continue;let b=WHB.get(H);if(!b){b=new CANNON.Body({mass:0,type:CANNON.Body.KINEMATIC});b.addShape(new CANNON.Sphere(.042));b.collisionFilterGroup=4;b.collisionFilterMask=8;b.hcol=1;b.hv=new CANNON.Vec3();world.addBody(b);WHB.set(H,b);b.position.set(H.pos.x,H.pos.y,H.pos.z)}
@@ -7302,7 +7302,7 @@ function wdAdd(){const E=cam.position;cam.getWorldDirection(WTV);const f=Math.at
   let ok=true;for(const d of DOLLS){const p=d.P.pelvis.b.position;if(Math.hypot(p.x-x,p.z-z)<.7){ok=false;break}}if(!ok)continue;return wdSpawnLk(x,z,Math.atan2(E.x-x,E.z-z))}
  const s=freeSpot(1.5);return wdSpawnLk(s.x,s.z,rnd(0,TAU))}
 function wdClear(){for(const it of ITEMS)if(it.wdP)wdUnpark(it,true);if(KN.s)knifeOut('drop');grabEnd();for(const c of VR.C)if(c.g)wdDropC(c);for(const d of DOLLS.slice())removeDoll(d);try{clearGibs()}catch(e){}}
-// ---- пуля (bullet из Wince): манекены по лучу; навылет — летит дальше ----
+// ---- пуля (bullet из Blacktop Knuckles): манекены по лучу; навылет — летит дальше ----
 const WRC=new THREE.Raycaster(),WTV=new V3(),WTV2=new V3();
 function wdRay(o,dir,far,ign){WRC.set(o,dir);WRC.far=far;for(const h0 of WRC.intersectObjects(DMESH,false)){const d=h0.object.userData.d;if(d===ign)continue;const h=slRayFix(d,h0,WRC.ray);if(h)return h}return null}
 // far — где пуля упрётся в стену/вещь; вернёт true, если пуля застряла в теле
@@ -7354,7 +7354,7 @@ function wd2DGrab(){if(grab){grabEnd();return 'end'}cam.updateMatrixWorld();cam.
  grab={d,con,dist:clamp(h.distance,.9,2),soft:gst};sel=d;return 'start'}
 function wd2DGrabUpd(){if(!grab)return;if(grab.soft){const dd=grab.d,st=dd.st;if(dd.rag||!(st==='grabbed'||st==='gsit'||st==='getup')){conForce(grab.con,1400,1400);grab.soft=false;if(dd.rag&&dd.alive&&dd.conc>25&&st!=='unconscious'&&st!=='dead')dd.st='held'}}
  cam.getWorldDirection(WTV);hand.position.set(cam.position.x+WTV.x*grab.dist,Math.max(.12,cam.position.y+WTV.y*grab.dist),cam.position.z+WTV.z*grab.dist);wakeDoll(grab.d)}
-// ---- нож и вилка дома — как нож Wince: кольнул — вошёл, держишь — тело на клинке (тянешь — тащится), рванул — вышел; отпустил — остался в теле ----
+// ---- нож и вилка дома — как нож Blacktop Knuckles: кольнул — вошёл, держишь — тело на клинке (тянешь — тащится), рванул — вышел; отпустил — остался в теле ----
 const KT=[],KT2=new V3(),KM1=new THREE.Matrix4(),KPP=new V3(),KQQ=new Q4(),KSS=new V3(1,1,1);
 function wdKnifeTimers(rdt,dt){for(let i=KN.td.length-1;i>=0;i--){const o=KN.td[i];o.t-=dt;if(!DOLLS.includes(o.d)||!o.d.alive){KN.td.splice(i,1);continue}o.d.conc=Math.min(o.d.conc,12);if(o.t<=0){die(o.d,'ножевое ранение');KN.td.splice(i,1)}}
  kGushUpd(dt);if(KN.reT>0)KN.reT-=rdt}
@@ -7408,7 +7408,7 @@ function wd2DLeave(it){return wdPark(it)}
 function wdParkedNear(p,r){let best=null,bd=r;for(const it of ITEMS){if(!it.wdP)continue;const dd=it.g.position.distanceTo(p);if(dd<bd){bd=dd;best=it}}return best}
 function wd2DTake(it){if(!it.wdP)return;wdResume(it);it.held=WDH.PL}
 // ---- одежда: футболка/рубашка, штаны/шорты, обувь; кровь впитывается в ткань, как в одежду игрока ----
-// покрой — по атласу кожи Wince: для каждой области — где ткань (по высоте t в позе привязки)
+// покрой — по атласу кожи Blacktop Knuckles: для каждой области — где ткань (по высоте t в позе привязки)
 const CLC={top:['#2f4f7a','#7a2f34','#d9d6cf','#3d6b45','#2a2a2e','#c9a23a','#6b4a7a','#a3a8ad','#1f5f6b'],pants:['#2e3f5c','#22252b','#6e6353','#4a4f57','#1d3557','#5a4630'],shoe:['#151515','#e6e4df','#4a3324','#2b2b33']};
 let RKEY=null;function rkey(R){if(!RKEY){RKEY=new Map();for(const k in REG)RKEY.set(REG[k],k)}return RKEY.get(R)}
 function wdDress(d,o){const G=rng(o.seed||ri(1e9)),pick=a=>a[Math.floor(G()*a.length)];
@@ -7543,7 +7543,7 @@ function wdFlushInt(d){let t=.09;try{const p=d.P.chest.b.position,E=AV.E,dd=Math
   if(ZC.vis.size&&d.Z&&!ZC.vis.has(d.Z))t=.9;if(d.slp)t*=1.6;if(VR.on)t*=1.3}catch(e){}return t}
 // ================= жильцы: внешность — кожа, волосы, брови, уши, борода, очки, украшения, узор одежды =================
 // Всё крепится к частям тела (голова, грудь, предплечья): двигается вместе с ними, свет — комнаты, где манекен.
-// Координаты головы — как у кожи Wince: поза привязки, центр головы на высоте 1,6 м, лицо смотрит в +z.
+// Координаты головы — как у кожи Blacktop Knuckles: поза привязки, центр головы на высоте 1,6 м, лицо смотрит в +z.
 const LKX={tex:null,curl:null,v:new V3(),n:new V3()};
 function lkTex(curl){const k=curl?'curl':'tex';if(LKX[k])return LKX[k];const c=mkCanvas(128,128),g=c.getContext('2d');g.fillStyle='rgb(206,206,206)';g.fillRect(0,0,128,128);const R=rng(curl?91:77);
  if(curl){for(let i=0;i<700;i++){const x=R()*128,y=R()*128,r=2+R()*4;g.strokeStyle=R()<.5?'rgba(255,255,255,'+(.08+R()*.14)+')':'rgba(0,0,0,'+(.12+R()*.2)+')';g.lineWidth=.7+R()*.8;g.beginPath();g.arc(x,y,r,R()*TAU,R()*TAU+3.5);g.stroke()}}
@@ -7682,9 +7682,9 @@ function lkFaceGen(seed){const R=rng(seed>>>0),rn=(a,b)=>a+(b-a)*R();return{nw:r
 // новый человек («Добавить человека», случайные люди): своя внешность, ни на кого не похож
 function wdSpawnLk(x,z,h){const G=lkUnique();const d=wdSpawn(x,z,h,G.dress);lkApply(d,G.look);lkFace(d,G.face);d.lkSig=G.sig;d.lkG=G;return d}
 
-// ================= жильцы Wince City: у каждого свой дом, кровать и распорядок дня =================
+// ================= жильцы Blacktop Knuckles City: у каждого свой дом, кровать и распорядок дня =================
 // Состояния жильца: lgo — идёт к месту дела (двери открывает сам), lact — дело стоя (готовит, моет руки), lpose — сидит/лежит
-// (диван, стул, кровать, унитаз), lget — встаёт, потому что что-то случилось (дальше — обычный ИИ Wince: страх, бегство, укрытие).
+// (диван, стул, кровать, унитаз), lget — встаёт, потому что что-то случилось (дальше — обычный ИИ Blacktop Knuckles: страх, бегство, укрытие).
 // Дела идут по часам игры (DNT.min). Далёкие и невидимые жильцы «замирают» (физика спит, позу ставим раз в 0,3 с) — так город не тормозит.
 const LF={on:true,res:[],init:false,t:0,lodT:0,st:0,hz:[],blank:[],steam:[],fx:0};
 const LFQ=new Q4(),LFY=new V3(0,1,0),LFV=new V3(),LFV2=new V3();
@@ -7698,7 +7698,7 @@ const lfE=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 function lfAng(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 function lfNow(){try{return DNT.min}catch(e){return 600}}
 function lfHM(s){const[a,b]=s.split(':').map(Number);return a*60+b}
-// ---- позы жильца (к позам Wince: roll — поворот тела вокруг его оси, для лёжа на боку) ----
+// ---- позы жильца (к позам Blacktop Knuckles: roll — поворот тела вокруг его оси, для лёжа на боку) ----
 const LPOSE={stand:Object.assign({roll:0},POSE.stand),
  sitChair:{y:.53,pitch:-.05,hipL:1.52,hipR:1.52,knL:1.48,knR:1.48,shL:.34,shR:.34,elL:1,elR:1,abL:.14,abR:.14,lean:.06,head:.1,roll:0},
  sitSofa:{y:.5,pitch:-.22,hipL:1.42,hipR:1.42,knL:1.32,knR:1.32,shL:.22,shR:.22,elL:.8,elR:.8,abL:.2,abR:.2,lean:.04,head:.16,roll:0},
@@ -7965,10 +7965,10 @@ function lfCleanup(d){const L=d.lf;lfDropAll(d);L.gq=null;if(L.seatUse){if(L.sea
  const hs=L.hs;if(hs&&hs.stove&&hs.stove.cook===d){for(const b of hs.stove.burners)b.on=0;hs.stove.cook=null;if(hs.stove.pan)hs.stove.pan.userData.food.visible=false}
  if(L.prop){lfDel(L.prop);L.prop=null}if(L.plate){hs.dirty=(hs.dirty||[]);hs.dirty.push(L.plate);L.plate=null}}
 function lfCancel(d){const L=d.lf;if(!L)return;lfCleanup(d);L.q=[];L.step=null;L.cur=null;L.posed=false;if(d.away)lfHide(d,false)}
-// главное: жилец в своём состоянии (lgo/lact/lpose/lget) — вызывается из think() Wince
+// главное: жилец в своём состоянии (lgo/lact/lpose/lget) — вызывается из think() Blacktop Knuckles
 function lfThink(d,dt,fit){const L=d.lf;if(!L){d.st='wander';d.path=null;return}
  if(d.st==='lget'){lfGetUp(d,dt);return}
- // испугался, пока сидит/лежит/стоит у плиты: встать и дальше — ИИ Wince
+ // испугался, пока сидит/лежит/стоит у плиты: встать и дальше — ИИ Blacktop Knuckles
  if(d.seesPl&&d.knowsGun){L.seenT=TNOW;const dd=Math.hypot(cam.position.x-d.x,cam.position.z-d.z);if(dd<12&&L.mode!=='threat')d.fear=Math.min(1,d.fear+dt*(.22+.4*(1-d.pers.brave))*(dd<5?2:1))}
  if(L.mode==='threat'){if(d.seesPl&&d.knowsGun&&Math.hypot(cam.position.x-d.x,cam.position.z-d.z)<4.5&&!d.kinForce&&TNOW-(L.fleeT||-9)>2.5&&!(L.step&&L.step.k==='cover')){L.mode=null;lfAlarm(d);return}}
  else if(d.fear>.42&&(d.knowsGun||d.seesPl||d.knowsShot)){lfAlarm(d);return}
@@ -8063,7 +8063,7 @@ function lfClip(d,s,dt,spd){const L=d.lf;d.spd=0;d.gy=FLOOR;
  // шаг ногой, когда тело сдвигается вбок (садится на стул сбоку)
  const mv=Math.hypot(T.x-F.x,T.z-F.z);if(mv>.15&&T.p===LPOSE.sitMid){const st=Math.sin(k*Math.PI);d.LP.hipL+=.35*st;d.LP.knL+=.5*st}
  d.st='lpose';return false}
-// ---- встать по тревоге (быстро), потом — что решил ИИ Wince ----
+// ---- встать по тревоге (быстро), потом — что решил ИИ Blacktop Knuckles ----
 function lfExitClip(d){const L=d.lf;for(const s of L.q||[])if(s.k==='clip'&&s.exit)return s;return null}
 function lfGetUp(d,dt){const L=d.lf;let s=L.gs;if(!s){s=L.gs=lfExitClip(d);if(s){s.k0=1}}
  if(!s||lfClip(d,s,dt,1.8)){L.gs=null;L.posed=false;lfCleanup(d);L.q=[];L.step=null;L.cur=null;const P=L.pend;L.pend=null;d.LP=null;
@@ -8078,10 +8078,10 @@ function lfAlarm(d){const L=d.lf;d.slpE=false;if(L.blk){lfBlanket(L.blk,false);L
  lfCleanup(d);L.q=[];L.step=null;L.cur=null;L.posed=false;d.LP=null;lfPanic(d)}
 function lfPanic(d){d.st='idle';d.stateT=0;const src=d.seesPl?cam.position:(d.heardP&&TNOW-d.heardT<20?d.heardP:d.threatP);d.threatP.copy(src);
  const close=d.seesPl&&d.knowsGun&&Math.hypot(cam.position.x-d.x,cam.position.z-d.z)<4.5;if(!close&&lfThreat(d))return;if(d.seesPl&&d.knowsGun)panic(d,cam.position);else{d.st='alert';d.stateT=rnd(1,2)}}
-// в начале think(): кто-то (ИИ Wince) сменил состояние, а жилец сидит/лежит — сначала встать
+// в начале think(): кто-то (ИИ Blacktop Knuckles) сменил состояние, а жилец сидит/лежит — сначала встать
 function lfGuard(d){const L=d.lf;if(!L)return;if(d.rag||!d.alive){if(L.cur||L.posed||L.blk){lfCancel(d);L.posed=false;d.LP=null}return}
  if(L.posed&&d.st!=='lpose'&&d.st!=='lget'&&d.st!=='lact'&&d.st!=='lgo'){L.pend={st:d.st,stateT:d.stateT,path:d.path,goal:d.goal,lookP:d.lookP};d.st='lget';d.slpE=false;if(L.blk){lfBlanket(L.blk,false);L.blk=null}}}
-// спокоен (Wince: idle/wander) — вернуться к своим делам; ещё страшно — стоять, слушать
+// спокоен (Blacktop Knuckles: idle/wander) — вернуться к своим делам; ещё страшно — стоять, слушать
 function lfCalm(d,dt){const L=d.lf;if(d.seesPl&&d.knowsGun)L.seenT=TNOW;const recent=TNOW-(L.seenT||-99)<25||TNOW-(d.heardT||-99)<20;
  if(recent&&d.fear<.3&&!d.seesPl&&(L.thT=(L.thT||0)-dt)<=0){L.thT=rnd(1,2);if(lfThreat(d))return true}
  if(d.fear<.3&&!d.seesPl&&!recent){L.cur=null;L.q=[];L.step=null;L.posed=false;L.rest=0;L.mode=null;d.st='lact';d.LP=null;return true}
@@ -8206,7 +8206,7 @@ function lfUI(){try{const box=document.querySelector('#cfg .box'),ref=document.g
  r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.dataset.v==='1';if(on===LF.on&&(on?LF.res.length:!LF.res.length))return;LF.on=on;try{localStorage.setItem('wcity_res',on?'1':'0')}catch(er){}if(on)lfSpawnAll();else lfRemoveAll();upd()})}catch(e){bugLog('lfui',e)}}
 
 // ================= жильцы в опасности: запереться, спрятаться, тихо вылезти в окно, бежать к соседям или по улице =================
-// План — те же шаги, что и у дел (идти/клип/…), только бегом и без распорядка. Видит вооружённого рядом — дальше обычный ИИ Wince.
+// План — те же шаги, что и у дел (идти/клип/…), только бегом и без распорядка. Видит вооружённого рядом — дальше обычный ИИ Blacktop Knuckles.
 LPOSE.cower=Object.assign({roll:0,fw:0},POSE.cower);
 LPOSE.reach2={y:.9,pitch:0,hipL:.15,hipR:.08,knL:.22,knR:.15,shL:1.08,shR:1.08,elL:.35,elR:.35,abL:-.1,abR:-.1,lean:.45,head:-.05,roll:0,fw:0};
 LPOSE.sill={y:1.36,pitch:.22,hipL:1.78,hipR:1.6,knL:2.3,knR:2.2,shL:.95,shR:.95,elL:.5,elR:.5,abL:.12,abR:.12,lean:.55,head:-.2,roll:0,fw:0};
