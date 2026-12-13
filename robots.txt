@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /beta.html
 
-Sitemap: https://wincegame.github.io/sitemap.xml
+Sitemap: https://blknuckle.github.io/sitemap.xml

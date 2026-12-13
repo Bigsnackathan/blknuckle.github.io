@@ -1,254 +1,33 @@
 <!doctype html>
-<html lang="en" data-l="en">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wince game — free ragdoll sandbox in your browser and in VR</title>
-<link rel="canonical" href="https://wincegame.github.io/">
-<meta name="description" content="Wince is a free ragdoll sandbox game for the browser and VR on Meta Quest. Weapons, realistic blood and X-ray — and a first aid kit: bandage, stitch, revive. No download.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://wincegame.github.io/">
-<meta property="og:site_name" content="Wince">
-<meta property="og:title" content="Wince game — ragdoll sandbox in your browser and VR">
-<meta property="og:description" content="Free ragdoll sandbox in a physics test chamber: weapons, realistic blood, X-ray and a first aid kit. Play in the browser or in VR on Meta Quest.">
-<meta property="og:image" content="https://wincegame.github.io/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mannequins in the tiled Wince test chamber">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="application-name" content="Wince">
-<meta name="theme-color" content="#DCE1E6">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1F252B">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Roboto+Flex:wdth,wght@25..151,100..1000&display=swap" rel="stylesheet">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://wincegame.github.io/#website","name":"Wince","alternateName":["Wince game","wincegame"],"url":"https://wincegame.github.io/"},{"@type":"VideoGame","name":"Wince","alternateName":"Wince game","url":"https://wincegame.github.io/","description":"Free ragdoll sandbox game in a physics test chamber: mannequins, knife, machete, hammer, pistol, rifle and shotgun, realistic blood and X-ray, and a first aid kit to bandage, stitch and revive them. Runs in the browser and in VR on Meta Quest.","genre":["Sandbox","Simulation","Physics"],"gamePlatform":["Web browser","Android","PC","Meta Quest"],"image":["https://wincegame.github.io/og.jpg","https://wincegame.github.io/wince-test-chamber.jpg"],"inLanguage":["en","ru","pl"],"sameAs":["https://discord.gg/ZphpKdUadg"],"playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"screenshot":"https://wincegame.github.io/wince-test-chamber.jpg","@id":"https://wincegame.github.io/#game"}]}
-</script>
-<style>
-:root{--wall:#DCE1E6;--panel:#F1F3F5;--floor:#AEB9C6;--grout:#EEF2F5;--ink:#232A31;--mute:#4F5A65;--stripe:#E8622C;--bg:#E7EBEF;--line:#C4CBD2}
-@media (prefers-color-scheme:dark){:root{--wall:#1F252B;--panel:#2A3239;--floor:#2B333B;--grout:#3B4651;--ink:#E9EDF0;--mute:#A8B2BC;--bg:#171C21;--line:#38424B}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.55;font-variation-settings:"wdth" 100}
-html[data-l="en"] [lang="ru"],html[data-l="ru"] [lang="en"]{display:none!important}
-/* у Archivo нет кириллицы: русский текст набран Roboto Flex */
-:lang(ru){font-family:"Roboto Flex",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:inherit}
-#vr{scroll-margin-top:24px}
-:focus-visible{outline:3px solid var(--stripe);outline-offset:3px}
-
-/* стена с вывеской, как в игре */
-.wall{background:var(--wall);padding:20px 20px 0;position:relative}
-.top{max-width:1100px;margin:0 auto;display:flex;justify-content:flex-end}
-.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.lang button{font:600 14px Archivo,system-ui,sans-serif;background:transparent;color:var(--mute);border:0;padding:7px 12px;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--ink);color:var(--wall)}
-.sign{max-width:1100px;margin:clamp(28px,6vw,64px) auto 0}
-h1.word{font-family:Archivo,system-ui,sans-serif;margin:0;font-weight:850;font-variation-settings:"wdth" 125;font-size:clamp(60px,20.5vw,232px);line-height:.82;letter-spacing:-.015em}
-.mark{display:inline-block}
-.under{display:flex;gap:1.5em;justify-content:space-between;margin-top:clamp(8px,1.2vw,14px);padding:0 .2em}
-.under span{font-size:clamp(11px,1.45vw,16px);font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-variation-settings:"wdth" 110}
-.lede{max-width:33em;margin:clamp(22px,3vw,34px) 0 0;font-size:clamp(19px,2.1vw,23px);line-height:1.45}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
-.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:18px;padding:14px 22px;border-radius:10px;border:2px solid var(--ink)}
-.btn.go{background:var(--stripe);border-color:var(--stripe);color:#1E2329}
-.btn.go:hover{background:#F07240;border-color:#F07240}
-.btn.vr{color:var(--ink)}
-.btn.vr:hover{background:var(--panel)}
-
-/* пол камеры: плитка в перспективе и оранжевая линия */
-.floor{position:relative;height:clamp(150px,20vw,240px);margin:clamp(30px,5vw,52px) -20px 0;overflow:hidden}
-.tiles{display:block;width:100%;height:100%}
-.t-bg{fill:var(--floor)}
-.t-gr{fill:none;stroke:var(--grout);stroke-width:3}
-.t-st{fill:var(--stripe)}
-
-.shot{max-width:1100px;margin:clamp(-150px,-12vw,-80px) auto 0;padding:0 20px;position:relative;z-index:1}
-.shot img{display:block;width:100%;height:auto;border:10px solid var(--panel);border-radius:4px;box-shadow:0 18px 40px rgba(20,26,32,.28)}
-.shot figcaption{font-size:15px;color:var(--mute);margin-top:10px}
-
-main{max-width:1100px;margin:0 auto;padding:clamp(40px,6vw,72px) 20px 40px}
-h2{font-weight:800;font-variation-settings:"wdth" 118;font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 18px}
-h2 :lang(ru){font-weight:850;font-variation-settings:"wdth" 151}
-section+section{margin-top:clamp(44px,6vw,68px)}
-.inside{list-style:none;margin:0;padding:0;max-width:40em}
-.inside li{padding:12px 0 12px 22px;border-top:1px solid var(--line);position:relative}
-.inside li::before{content:"";position:absolute;left:0;top:23px;width:10px;height:3px;background:var(--stripe)}
-.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:clamp(20px,4vw,44px)}
-.ctrls h3{font-size:21px;font-weight:750;margin:0 0 8px}
-.ctrls p{margin:0 0 10px;max-width:34em}
-.note{border-left:6px solid var(--stripe);background:var(--panel);padding:16px 20px;border-radius:0 8px 8px 0;max-width:40em}
-.note p{margin:0}
-footer{max-width:1100px;margin:0 auto;padding:28px 20px 48px;color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
-.comm p{margin:0 0 18px;max-width:40em}
-.faq{max-width:40em}
-.faq h3{font-size:19px;font-weight:750;margin:22px 0 4px}
-.faq h3:first-child{margin-top:0}
-.faq p{margin:0}
-.link{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:12px 0 4px}
-.link code{flex:none;display:block;align-items:center;font-family:Archivo,system-ui,sans-serif;font-weight:750;font-variation-settings:"wdth" 108;font-size:clamp(18px,2.3vw,22px);padding:12px 14px;background:var(--bg);border:2px solid var(--line);border-radius:10px;user-select:all;-webkit-user-select:all;align-self:stretch}
-.link .btn{cursor:pointer;font-family:inherit}
-.link .btn.done{background:var(--ink);border-color:var(--ink);color:var(--wall)}
-#vrd{border:0;border-radius:14px;padding:0;width:min(560px,calc(100% - 32px));background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(10,14,18,.45)}
-#vrd::backdrop{background:rgba(14,18,22,.55)}
-#vrd .in{padding:26px 24px 24px;border-top:6px solid var(--stripe)}
-#vrd h2{font-size:clamp(24px,3vw,30px);margin:0 44px 14px 0}
-#vrd ol{margin:0;padding-left:1.3em}
-#vrd li{margin:0 0 12px}
-#vrd li:last-child{margin-bottom:0}
-#vrd .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:20px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 22px/1 Archivo,system-ui,sans-serif;cursor:pointer}
-#vrd .onq{display:none;margin:0 0 16px}
-html.quest #vrd .onq{display:block}
-@media (max-width:760px){body{font-size:17px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Wince - Open Source Ragdoll Sandbox</title>
+  <meta name="description" content="Play Wince, an open-source browser and VR ragdoll sandbox.">
+  <link rel="canonical" href="https://blknuckle.github.io/">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#30353b}
+    iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+    .source-link{
+      position:fixed;right:10px;bottom:10px;z-index:10000;
+      padding:7px 10px;border:1px solid rgba(255,255,255,.18);
+      border-radius:8px;background:rgba(15,17,21,.82);
+      color:#eef1f4;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+      text-decoration:none
+    }
+    .source-link:hover,.source-link:focus-visible{background:#e2622d;color:#16191e}
+  </style>
 </head>
 <body>
-<header class="wall">
- <div class="top"><div class="lang" role="group" aria-label="Language"><button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="ru" aria-pressed="false">RU</button></div></div>
- <div class="sign">
-  <div class="mark"><h1 class="word">WINCE</h1>
-  <div class="under" aria-hidden="true"><span lang="en">Physics tests</span><span lang="en">Test chamber 01</span><span lang="ru">Физические испытания</span><span lang="ru">Тест-камера 01</span></div></div>
-  <p class="lede" lang="en">A ragdoll sandbox that runs right in your browser. The mannequins flinch, scream, bleed and run — and you have a knife, a machete, a hammer, a pistol, a rifle and a shotgun. Play on a tablet or in VR on Meta Quest. Free, nothing to install.</p>
-  <p class="lede" lang="ru">Песочница с рэгдоллами прямо в браузере. Манекены вздрагивают, кричат, истекают кровью и убегают — а у тебя нож, мачете, молоток, пистолет, автомат и дробовик. Играй на планшете или в VR на Meta Quest. Бесплатно и без установки.</p>
-  <div class="cta">
-   <a class="btn go" href="wince.html"><span lang="en">Play in the browser</span><span lang="ru">Играть в браузере</span></a>
-   <a class="btn vr" href="#vr" id="vrOpen"><span lang="en">Play in VR</span><span lang="ru">Играть в VR</span></a>
-   <a class="btn vr" href="https://discord.gg/ZphpKdUadg" target="_blank" rel="noopener"><span lang="en">Join the Discord</span><span lang="ru">Наш Discord</span></a>
-  </div>
- </div>
- <div class="floor" aria-hidden="true"><svg class="tiles" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMin slice" focusable="false"><rect class="t-bg" width="1600" height="300"/><path class="t-gr" d="M0 33.3 H1600 M0 75 H1600 M0 128.6 H1600 M0 200 H1600 M80 0 L-460 300 M170 0 L-280 300 M260 0 L-100 300 M350 0 L80 300 M440 0 L260 300 M530 0 L440 300 M620 0 L620 300 M710 0 L800 300 M800 0 L980 300 M890 0 L1160 300 M980 0 L1340 300 M1070 0 L1520 300 M1160 0 L1700 300 M1250 0 L1880 300 M1340 0 L2060 300 M1430 0 L2240 300 M1520 0 L2420 300"/><path class="t-st" d="M992.6 0 L1007 0 L1764.8 300 L1736 300 Z"/></svg></div>
-</header>
-
-<figure class="shot">
- <img src="/wince-test-chamber.jpg" width="1280" height="576" alt="Mannequins standing in the tiled physics test chamber, seen from the player's eyes with a hand in view">
- <figcaption><span lang="en">The test chamber: tiled floor, cover blocks and the mannequins.</span><span lang="ru">Испытательная камера: плиточный пол, укрытия и манекены.</span></figcaption>
-</figure>
-
-<main>
- <section>
-  <h2><span lang="en">What's in the chamber</span><span lang="ru">Что есть в камере</span></h2>
-  <ul class="inside" lang="en">
-   <li>Knife, machete, hammer, pistol, rifle and shotgun — and your bare hands for punches, slaps and grabs.</li>
-   <li>Cut anywhere: limbs come off, a head splits in two, you can carve a wedge out.</li>
-   <li>Blood pools on the tile, drips and leaves footprints — yours and the mannequins'.</li>
-   <li>X-ray shows the bones, the organs and the fractures.</li>
-   <li>The mannequins react: they flinch, fall, crawl and run away.</li>
-   <li>A first aid kit: wrap bandages by hand, give shots and blood, do CPR, pull bullets out with tweezers, stitch wounds — even sew a cut-off arm back on.</li>
-  </ul>
-  <ul class="inside" lang="ru">
-   <li>Нож, мачете, молоток, пистолет, автомат и дробовик — и руки: удары, пощёчины, захваты.</li>
-   <li>Режь где угодно: отрубаются руки и ноги, голова раскалывается надвое, можно вырезать клин.</li>
-   <li>Кровь растекается по плитке, капает и оставляет следы — твои и манекенов.</li>
-   <li>Рентген показывает кости, органы и переломы.</li>
-   <li>Манекены реагируют: вздрагивают, падают, ползут и убегают.</li>
-   <li>Аптечка: бинт наматываешь сам, уколы, переливание крови, массаж сердца, пинцет — достать пулю, швы и даже пришить отрубленную руку.</li>
-  </ul>
- </section>
-
- <section>
-  <h2><span lang="en">How to play</span><span lang="ru">Как играть</span></h2>
-  <div class="ctrls">
-   <div>
-    <h3><span lang="en">On a tablet or phone</span><span lang="ru">На планшете или телефоне</span></h3>
-    <p lang="en">Tap “Play in the browser”. The left circle walks, push it all the way to run. Drag on the screen to look around, drag on “Fire” to aim. Hold “Grab” to drag a mannequin. You can move the buttons wherever you like.</p>
-    <p lang="ru">Нажми «Играть в браузере». Левый круг — ходьба, до упора — бег. Води пальцем по экрану, чтобы осматриваться, по кнопке «Огонь» — чтобы целиться. Держи «Схватить», чтобы тащить манекен. Кнопки можно перетащить куда удобно.</p>
-   </div>
-   <div id="vr">
-    <h3><span lang="en">In VR on Meta Quest</span><span lang="ru">В VR на Meta Quest</span></h3>
-    <p lang="en">Open the browser in the Quest and paste this link into the address bar:</p>
-    <p lang="ru">Открой браузер в Quest и вставь в адресную строку эту ссылку:</p>
-    <div class="link"><code>wincegame.github.io/<wbr>wince.html</code><button type="button" class="btn go cp"><span lang="en">Copy</span><span lang="ru">Копировать</span></button></div>
-    <p lang="en">When the game loads, press VR. The left stick walks, the right one turns. The trigger fires, the grip grabs — even from a distance. A switches weapons, B is slow motion, Y opens the panel on your left wrist: point the beam at a button and pull the trigger. Press the left stick for X-ray.</p>
-    <p lang="ru">Когда игра загрузится, нажми VR. Левый стик — ходьба, правый — повороты. Курок — выстрел, кнопка хвата — схватить, даже издалека. A — смена оружия, B — замедление, Y — панель на левом запястье: наведи луч на кнопку и нажми курок. Нажми левый стик — рентген.</p>
-   </div>
-   <div>
-    <h3><span lang="en">On a computer</span><span lang="ru">На компьютере</span></h3>
-    <p lang="en">Click the game to capture the mouse. WASD or the arrow keys walk, the mouse looks around, the left button fires, the right button grabs.</p>
-    <p lang="ru">Кликни по игре, чтобы захватить мышь. WASD или стрелки — ходьба, мышь — обзор, левая кнопка — выстрел, правая — схватить.</p>
-   </div>
-  </div>
- </section>
-
- <section>
-  <h2><span lang="en">Questions and answers</span><span lang="ru">Вопросы и ответы</span></h2>
-  <div class="faq" lang="en">
-   <h3>Is Wince free?</h3>
-   <p>Yes. It is a free browser game: nothing to download or install, and no account.</p>
-   <h3>What is a ragdoll sandbox?</h3>
-   <p>A physics toy with no goals or levels. The bodies go limp and react to every hit, cut and shot the way real bodies would — you set things up and watch the physics play out.</p>
-   <h3>Which devices does it run on?</h3>
-   <p>A modern browser on an Android tablet or phone or on a computer, and Meta Quest in VR through WebXR.</p>
-   <h3>How do I play it in VR?</h3>
-   <p>Open the Meta Quest browser, go to wincegame.github.io/wince.html and press VR.</p>
-  </div>
-  <div class="faq" lang="ru">
-   <h3>Wince бесплатный?</h3>
-   <p>Да. Это бесплатная браузерная игра: ничего не нужно скачивать и устанавливать, регистрация не нужна.</p>
-   <h3>Что такое рэгдолл-песочница?</h3>
-   <p>Физическая игрушка без целей и уровней. Тела обмякают и реагируют на каждый удар, порез и выстрел так, как реагировали бы настоящие, — ты сам всё устраиваешь и смотришь, как работает физика.</p>
-   <h3>На чём работает игра?</h3>
-   <p>В современном браузере на Android-планшете, телефоне или компьютере, а в VR — на Meta Quest через WebXR.</p>
-   <h3>Как играть в VR?</h3>
-   <p>Открой браузер в Quest, перейди по ссылке wincegame.github.io/wince.html и нажми VR.</p>
-  </div>
- </section>
-
- <section id="community" class="comm">
-  <h2><span lang="en">Community</span><span lang="ru">Сообщество</span></h2>
-  <p lang="en">Share your clips, report bugs and suggest ideas on the Wince Discord server.</p>
-  <p lang="ru">Делись клипами, сообщай о багах и предлагай идеи на Discord-сервере Wince.</p>
-  <a class="btn go" href="https://discord.gg/ZphpKdUadg" target="_blank" rel="noopener"><span lang="en">Join the Discord</span><span lang="ru">Зайти в Discord</span></a>
- </section>
-
- <section>
-  <div class="note"><p lang="en">Wince has graphic blood and violence against mannequins.</p><p lang="ru">В Wince есть кровь и насилие над манекенами.</p></div>
- </section>
-</main>
-
-<dialog id="vrd" aria-labelledby="vrdT">
- <div class="in">
-  <button type="button" class="x" aria-label="Close">×</button>
-  <h2 id="vrdT"><span lang="en">Play in VR on Meta Quest</span><span lang="ru">Играть в VR на Meta Quest</span></h2>
-  <div class="onq"><a class="btn go" href="wince.html"><span lang="en">Start the game</span><span lang="ru">Запустить игру</span></a></div>
-  <ol lang="en">
-   <li>Put on the headset and open the Browser.</li>
-   <li>Paste this link into the address bar — or type it:
-    <div class="link"><code>wincegame.github.io/<wbr>wince.html</code><button type="button" class="btn go cp">Copy</button></div></li>
-   <li>When the game loads, press VR.</li>
-  </ol>
-  <ol lang="ru">
-   <li>Надень шлем и открой Браузер.</li>
-   <li>Вставь эту ссылку в адресную строку — или набери её:
-    <div class="link"><code>wincegame.github.io/<wbr>wince.html</code><button type="button" class="btn go cp">Копировать</button></div></li>
-   <li>Когда игра загрузится, нажми VR.</li>
-  </ol>
- </div>
-</dialog>
-
-<footer><span lang="en">Wince runs entirely in your browser — free, no install, no account. The game speaks English, Russian and Polish.</span><span lang="ru">Wince работает прямо в браузере — бесплатно, без установки и регистрации. Языки игры: русский, английский и польский.</span></footer>
-
-<script>
-(function(){var h=document.documentElement,b=document.querySelectorAll('.lang button');
- function set(l){h.setAttribute('data-l',l);h.setAttribute('lang',l);for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].getAttribute('data-set')===l?'true':'false');try{localStorage.setItem('wince-lang',l)}catch(e){}}
- var l=null;try{l=localStorage.getItem('wince-lang')}catch(e){}
- if(l!=='en'&&l!=='ru')l=(navigator.language||'').toLowerCase().indexOf('ru')===0?'ru':'en';set(l);
- for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){set(this.getAttribute('data-set'))});
- var URL='https://wincegame.github.io/wince.html',d=document.getElementById('vrd'),o=document.getElementById('vrOpen');
- if(/OculusBrowser|Quest/i.test(navigator.userAgent))h.classList.add('quest');
- function txt(e,ru,en){var s=e.querySelector('[lang]');if(s){var q=e.querySelectorAll('[lang]');for(var k=0;k<q.length;k++)q[k].textContent=q[k].getAttribute('lang')==='ru'?ru:en}else e.textContent=h.getAttribute('data-l')==='ru'?ru:en}
- function copy(e){var btn=e.currentTarget,done=function(){btn.classList.add('done');txt(btn,'Скопировано ✓','Copied ✓');setTimeout(function(){btn.classList.remove('done');txt(btn,'Копировать','Copy')},2200)};
-  var old=function(){var t=document.createElement('textarea');t.value=URL;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='0';t.style.opacity='0';document.body.appendChild(t);t.select();try{if(document.execCommand('copy'))done()}catch(er){}document.body.removeChild(t)};
-  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(URL).then(done,old);else old()}
- var c=document.querySelectorAll('.cp');for(var j=0;j<c.length;j++)c[j].addEventListener('click',copy);
- if(d&&o&&d.showModal){o.addEventListener('click',function(e){e.preventDefault();d.showModal()});
-  d.querySelector('.x').addEventListener('click',function(){d.close()});
-  d.addEventListener('click',function(e){if(e.target===d)d.close()})}
-})();
-</script>
+  <iframe
+    src="wince.html"
+    title="Play Wince"
+    allow="fullscreen; xr-spatial-tracking">
+  </iframe>
+  <a class="source-link" href="https://github.com/Bigsnackathan/blknuckle.github.io" target="_blank" rel="noopener">
+    View source - MIT License
+  </a>
 </body>
 </html>
