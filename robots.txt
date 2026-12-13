@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /beta.html
 
-Sitemap: https://blknuckle.github.io/sitemap.xml
+Sitemap: https://bigsnackathan.github.io/blknuckle.github.io/sitemap.xml
