@@ -2,7 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const source = await readFile(path.join(root, 'scripts/backyard-mode.js'), 'utf8');
+const sources = ['ragdoll-overhaul.js', 'backyard-scene.js', 'backyard-mode.js'];
+const source = (await Promise.all(sources.map(name => readFile(path.join(root, 'scripts', name), 'utf8')))).join('\n');
 const files = ['index.html', 'blacktop-knuckles.html'];
 const begin = '/* BACKYARD_MODE_BEGIN */';
 const end = '/* BACKYARD_MODE_END */';

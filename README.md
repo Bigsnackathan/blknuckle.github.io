@@ -6,4 +6,8 @@ Play at <https://bigsnackathan.github.io/blknuckle.github.io/>.
 
 Source code is published under the [MIT License](LICENSE).
 
-The settings menu includes Backyard Fight in boxing-only and weapon-enabled free-play modes. Its embedded runtime feature is maintained in `scripts/backyard-mode.js`; run `node scripts/embed-backyard-mode.mjs` to update both game pages.
+**Backyard Fight** (button at the top of the menu column) is a three-round boxing match in a fenced backyard, with knockdowns, a 10-count, blocking and three difficulty levels. A free-fight variant allows weapons.
+
+Controls: Strike to punch, hold Block (or right mouse / V) to guard, Crouch to duck. In VR, keep your hands up by your face to block.
+
+The mode and the ragdoll/animation changes are maintained in `scripts/` (`ragdoll-overhaul.js`, `backyard-scene.js`, `backyard-mode.js`); run `node scripts/embed-backyard-mode.mjs` to update both game pages.
