@@ -246,6 +246,14 @@ const DRACO = (() => {
   const DR_wpnKey = wpnKey;
   wpnKey = function (i) { return i === index ? 'ak' : DR_wpnKey(i); };
 
-  return { index, use, build, get on() { return cur === 'draco'; }, get state() { const A = AMO[1]; return { mag: !!A.mag, rounds: A.mag ? A.mag.n : 0, chamber: A.ch }; } };
+  /* ---------- hooks for the armory ---------- */
+  const baseMuz = { rifle: rifleData.muz.clone(), draco: V.draco.data.muz.clone() };
+  const model = name => V[name].data.akg;
+  const forget = name => { V[name].ammo = null; V[name].proto = null; };
+  const cap = (name, n) => { V[name].cap = n; if (cur === name) AM73.cap[1] = n; };
+  // a muzzle device moves the flash and the bullet origin forward
+  const muzzle = (name, len) => { V[name].data.muz.copy(baseMuz[name]); V[name].data.muz.z -= len * V[name].data.akg.scale.z; };
+
+  return { index, use, build, model, forget, cap, muzzle, get on() { return cur === 'draco'; }, get state() { const A = AMO[1]; return { mag: !!A.mag, rounds: A.mag ? A.mag.n : 0, chamber: A.ch }; } };
 })();
 window.__DRACO = DRACO;

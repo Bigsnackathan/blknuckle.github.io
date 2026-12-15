@@ -1,38 +1,54 @@
-// Gore tuned for headsets: every flesh, bone and brain fragment lives in one instanced mesh (one draw call),
+// Gore tuned for headsets: flesh, bone and brain fragments are three instanced meshes (three draw calls),
 // with no physics-engine bodies. Embedded by scripts/embed-backyard-mode.mjs.
 const GORE = (() => {
   const MAX = 160;
-  const geo = new THREE.IcosahedronGeometry(1, 0);
-  {
-    // knock the corners about so the pieces read as torn, not as gems
-    const p = geo.attributes.position, seen = new Map();
+  const rand = (a, b) => a + Math.random() * (b - a);
+  // Three kinds of fragment, each one instanced mesh: soft torn tissue, splintered bone, folded brain.
+  // Vertex colours give marbling (fat, clot, membrane) without any textures.
+  function shape(geo, bump, paint) {
+    const p = geo.attributes.position, seen = new Map(), col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
-      const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join();
-      let k = seen.get(key);
-      if (!k) seen.set(key, k = .62 + Math.random() * .75);
-      p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
+      const v = [p.getX(i), p.getY(i), p.getZ(i)];
+      const key = v.map(n => n.toFixed(3)).join();
+      let got = seen.get(key);
+      if (!got) seen.set(key, got = { k: bump(v), c: paint(v) });
+      p.setXYZ(i, v[0] * got.k, v[1] * got.k, v[2] * got.k);
+      col.set(got.c, i * 3);
     }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geo.computeVertexNormals();
+    return geo;
   }
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 55, specular: 0x444444, flatShading: true }), MAX);
-  mesh.frustumCulled = false;
-  mesh.raycast = () => {};
+  const mottle = list => () => { const c = list[Math.random() * list.length | 0], k = rand(.8, 1.15); return [c[0] * k, c[1] * k, c[2] * k]; };
+  const tissueGeo = shape(new THREE.IcosahedronGeometry(1, 1), () => rand(.55, 1.3),
+    mottle([[1, 1, 1], [1, 1, 1], [.55, .4, .4], [.55, .4, .4], [1.55, 2.6, 1.8]]));
+  const boneGeo = shape(new THREE.TetrahedronGeometry(1, 1), () => rand(.55, 1.35),
+    mottle([[1, 1, 1], [1, 1, 1], [.92, .86, .7], [.62, .2, .18]]));
+  const brainGeo = shape(new THREE.IcosahedronGeometry(1, 2),
+    v => 1 + .13 * Math.sin(v[0] * 11 + Math.sin(v[1] * 7) * 2) * Math.sin(v[2] * 9 + v[0] * 4) + rand(-.03, .03),
+    mottle([[1, 1, 1], [1, 1, 1], [.86, .72, .72], [.6, .22, .2]]));
+  const mat = (shininess, specular, flat) => new THREE.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess, specular, flatShading: flat });
+  const meshes = [
+    new THREE.InstancedMesh(tissueGeo, mat(90, 0x665555, false), MAX),
+    new THREE.InstancedMesh(boneGeo, mat(35, 0x333333, true), MAX),
+    new THREE.InstancedMesh(brainGeo, mat(70, 0x554444, false), MAX)
+  ];
   const KIND = {
-    meat: { col: [0x6e0409, 0x8c0f14, 0x55030a], s: [.011, .026], sh: [1.25, .6, .85], bleed: true },
-    bone: { col: [0xded3bd, 0xcbbd9f], s: [.008, .019], sh: [1.5, .3, .8] },
-    brain: { col: [0xb9837e, 0xa56a68, 0xc79992], s: [.009, .019], sh: [1.1, .75, .95], bleed: true },
-    skin: { col: [0xa98f76, 0x8f7560], s: [.01, .022], sh: [1.35, .22, 1], bleed: true }
+    meat: { m: 0, col: [0x6e0409, 0x85100f, 0x4c0308], s: [.008, .022], sh: [1.45, .55, .85], bleed: true },
+    bone: { m: 1, col: [0xe2d8c2, 0xd0c2a4], s: [.007, .018], sh: [1.6, .28, .75] },
+    brain: { m: 2, col: [0xb9837e, 0xa56a68, 0xbd8d88], s: [.008, .019], sh: [1.2, .7, .95], bleed: true },
+    skin: { m: 0, col: [0xa98f76, 0x8f7560], s: [.009, .02], sh: [1.5, .16, 1.05], bleed: true }
   };
   const colour = new THREE.Color(), M = new THREE.Matrix4(), Q = new Q4(), S = new V3(), DQ = new Q4(), AX2 = new V3();
   const P = [];
+  const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < MAX; i++) {
-    mesh.setColorAt(i, colour.setHex(0x6e0409));
-    P.push({ p: new V3(), v: new V3(), q: new Q4(), w: new V3(), s: new V3(), t: 0, on: false, rest: false, bleed: false, hits: 0 });
+    for (const m of meshes) { m.setColorAt(i, colour.setHex(0x6e0409)); m.setMatrixAt(i, ZERO); }
+    P.push({ p: new V3(), v: new V3(), q: new Q4(), w: new V3(), s: new V3(), m: 0, t: 0, on: false, rest: false, bleed: false, hits: 0 });
   }
-  mesh.count = 0;
-  scene.add(mesh);
+  for (const m of meshes) { m.count = 0; m.frustumCulled = false; m.raycast = () => {}; scene.add(m); }
   let cursor = 0, used = 0;
-  const R = (a, b) => a + Math.random() * (b - a);
+  const R = rand;
   const enabled = () => GFX.gore !== false && GFX.blood > 0;
   const budget = n => Math.ceil(n * (VR.on ? .65 : 1));
 
@@ -41,13 +57,16 @@ const GORE = (() => {
     const fade = c.on ? clamp((40 - c.t) / 2, 0, 1) : 0;
     S.copy(c.s).multiplyScalar(fade);
     M.compose(c.p, c.q, S);
-    mesh.setMatrixAt(i, M);
+    meshes[c.m].setMatrixAt(i, M);
   }
 
   function chunk(kind, pos, dir, speed, spread) {
     const K = KIND[kind], i = cursor, c = P[i];
     cursor = (cursor + 1) % (VR.on ? 110 : MAX);
     used = Math.max(used, i + 1);
+    meshes[c.m].setMatrixAt(i, ZERO); // the slot may be reused by a different kind of fragment
+    meshes[c.m].instanceMatrix.needsUpdate = true;
+    c.m = K.m;
     const size = R(K.s[0], K.s[1]);
     c.s.set(size * K.sh[0], size * K.sh[1], size * K.sh[2]);
     c.p.copy(pos);
@@ -58,8 +77,8 @@ const GORE = (() => {
     c.w.copy(RU).multiplyScalar(R(4, 18));
     c.q.setFromAxisAngle(RU, R(0, 6));
     c.t = 0; c.on = true; c.rest = false; c.bleed = !!K.bleed; c.hits = 0;
-    mesh.setColorAt(i, colour.setHex(K.col[Math.random() * K.col.length | 0]));
-    mesh.instanceColor.needsUpdate = true;
+    meshes[c.m].setColorAt(i, colour.setHex(K.col[Math.random() * K.col.length | 0]));
+    meshes[c.m].instanceColor.needsUpdate = true;
   }
 
   function spatter(pos, vx, vy, vz, r) {
@@ -103,8 +122,60 @@ const GORE = (() => {
       put(i);
       changed = true;
     }
-    mesh.count = used;
-    if (changed) mesh.instanceMatrix.needsUpdate = true;
+    for (const m of meshes) { m.count = used; if (changed) m.instanceMatrix.needsUpdate = true; }
+  }
+
+  /* ---------- what a wound keeps doing: pulsing jets, then a pool that creeps out ---------- */
+  const JETS = [], POOLS = [];
+  const NECK = new V3(), OUT = new V3(), LP = new CV();
+  function jet(d, part, lp, dir, strength, dur) {
+    const b = d.P[part] && d.P[part].b;
+    if (!b || JETS.length >= (VR.on ? 4 : 8)) return;
+    const local = new CV(), ld = new CV();
+    b.pointToLocalFrame(new CV(lp.x, lp.y, lp.z), local);
+    b.vectorToLocalFrame(new CV(dir.x, dir.y, dir.z), ld);
+    JETS.push({ d, b, local, ld, strength, dur, t: 0, next: 0, beat: R(.42, .55) });
+  }
+  function seep(d, part, ml, dur) {
+    if (POOLS.length >= 10) POOLS.shift();
+    POOLS.push({ d, part, rate: ml / dur, t: 0, dur, next: .3, pool: null, at: new V3() });
+  }
+  function wounds(dt) {
+    for (let i = JETS.length - 1; i >= 0; i--) {
+      const J = JETS[i];
+      J.t += dt;
+      if (J.t > J.dur || !DOLLS.includes(J.d)) { JETS.splice(i, 1); continue; }
+      J.next -= dt;
+      if (J.next > 0) continue;
+      // each heartbeat is weaker and later than the one before
+      const fade = 1 - J.t / J.dur;
+      J.next = J.beat * (1 + J.t * .12);
+      J.b.pointToWorldFrame(J.local, LP);
+      NECK.set(LP.x, LP.y, LP.z);
+      J.b.vectorToWorldFrame(J.ld, LP);
+      OUT.set(LP.x, LP.y + .35, LP.z).normalize();
+      spray(NECK, OUT, budget(Math.round(6 + 16 * J.strength * fade)), .6 * J.strength, (.9 + 2.6 * J.strength) * (.35 + .65 * fade), .14, .0012, .0031, 2);
+    }
+    for (let i = POOLS.length - 1; i >= 0; i--) {
+      const S = POOLS[i];
+      S.t += dt;
+      if (S.t > S.dur || !DOLLS.includes(S.d)) { POOLS.splice(i, 1); continue; }
+      S.next -= dt;
+      if (S.next > 0) continue;
+      S.next = .25;
+      const part = S.d.P[S.part];
+      if (!part) continue;
+      const b = part.b, x = b.position.x, z = b.position.z, gy = groundY(x, z, b.position.y);
+      if (b.position.y - gy > .32 || b.velocity.lengthSquared() > .25) continue;
+      if (!S.pool || Math.hypot(x - S.at.x, z - S.at.z) > .14) {
+        const surf = flatSurf(x, gy, z);
+        if (!surf) continue;
+        S.at.set(x, gy, z);
+        const [px, py] = toPx(surf, S.at);
+        S.pool = poolAt(surf, px, py) || newPool(surf, px, py);
+      }
+      feedPool(S.pool, S.rate * .25 * GFX.blood / 1000); // the engine counts litres
+    }
   }
 
   const DIR2 = new V3();
@@ -120,6 +191,10 @@ const GORE = (() => {
     spray(pt, DIR2, budget(10), .8, 3, .8, .0003, .0012, 1);
     mist(from, heavy ? .16 : .1, false, dir, 1.6);
     MECH.play('splat', from, heavy ? .85 : .55, { ref: 2.5 });
+    if (!d.alive) {
+      jet(d, 'head', from, dir, heavy ? .9 : .6, heavy ? 3.5 : 5);
+      seep(d, 'head', heavy ? 900 : 550, 24);
+    } else seep(d, 'head', 60, 8);
   }
 
   // a body that lands hard bursts open a ring of blood; the highest drops also shed pieces
@@ -163,23 +238,30 @@ const GORE = (() => {
     for (let i = 0, n = budget(7); i < n; i++) chunk(i % 3 ? 'meat' : 'bone', at, DIR2.set(R(-1, 1), R(0, 1), R(-1, 1)).normalize(), 2, .6);
     MECH.play('crunch', at, .9, { ref: 3 });
     MECH.play('splat', at, .8, { ref: 3 });
+    // the stump on the body keeps pumping
+    const def = PDM[name], body = def && def.p && d.P[def.p];
+    if (body) {
+      DIR2.set(at.x - body.b.position.x, at.y - body.b.position.y, at.z - body.b.position.z).normalize();
+      jet(d, def.p, at, DIR2, 1.1, 7);
+      seep(d, def.p, 380, 20);
+    }
   };
 
   const G_frame = frame;
   frame = function (rdt, dt) {
     G_frame(rdt, dt);
-    if (dt > 0) try { update(Math.min(dt, 1 / 30)); } catch (e) { bugLog('gorefx', e); }
+    if (dt > 0) try { update(Math.min(dt, 1 / 30)); if (enabled()) wounds(Math.min(dt, 1 / 20)); } catch (e) { bugLog('gorefx', e); }
   };
 
   function clear() {
     for (let i = 0; i < used; i++) { P[i].on = false; put(i); }
     used = cursor = 0;
-    mesh.count = 0;
-    mesh.instanceMatrix.needsUpdate = true;
+    for (const m of meshes) { m.count = 0; m.instanceMatrix.needsUpdate = true; }
+    JETS.length = POOLS.length = 0;
   }
   const G_clean = cleanBlood;
   cleanBlood = function () { G_clean(); clear(); };
 
-  return { chunk, splat, headshot, clear, get live() { return P.filter(c => c.on).length; } };
+  return { chunk, splat, headshot, clear, jet, seep, get live() { return P.filter(c => c.on).length; }, get wounds() { return [JETS.length, POOLS.length]; } };
 })();
 window.GORE = GORE;

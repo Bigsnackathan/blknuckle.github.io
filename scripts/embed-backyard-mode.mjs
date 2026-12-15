@@ -3,10 +3,15 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'backyard-scene.js', 'backyard-mode.js'];
+const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
+  // markings on the slide follow the new name
+  ["g.fillText('GLOCK',", "g.fillText('GLOX',"],
+  ["g.fillText('19',X(99)", "g.fillText('X1',X(99)"],
+  ["g.fillText('Gen5',", "g.fillText('MK2',"],
+  ["g.fillText('AUSTRIA',", "g.fillText('BLACKTOP',"],
   // bigger, taller test chamber
   ['const ROOM=14,RXO=ROOM-9.8,HGT=5,', 'const ROOM=22,RXO=ROOM-9.8,HGT=16,'],
   ['for(let m=-13;m<=13;m++){', 'for(let m=-21;m<=21;m++){'],

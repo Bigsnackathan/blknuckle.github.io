@@ -97,16 +97,27 @@
   }
 
   /* ---------- decorticate posturing ---------- */
+  // Only the arms act: they curl up onto the chest against gravity on soft springs, while the head,
+  // trunk and legs stay completely limp.
   Object.assign(BRXN, { fat: 'decorticate posturing' });
+  BRXP.fat = {};
 
   function posture(d) {
     if (!d.P.head || d.P.head.loose || d.headBurst || d.para === 'всё тело') return;
-    d.brx = { type: 'fat', t: 0, I: 0, E: null, q: [], hits: d.hits || 0, t0: TNOW, cur: 'dec',
-      ws: { '-1': pick(.86, 1), 1: pick(.86, 1) }, attack: pick(.13, .2), hold: pick(1.7, 3.1), release: pick(1.7, 2.6) };
+    d.brx = { type: 'fat', t: 0, I: 0, E: null, q: [], hits: d.hits || 0, t0: TNOW, cur: 'fat',
+      // ws stays zero so the engine's stiff whole-body pose never applies
+      ws: { '-1': 0, 1: 0 }, side: [pick(.78, 1), pick(.78, 1)], attack: pick(.3, .45), hold: pick(1.8, 3.2), release: pick(2, 3) };
     d.tw = null;
     d.rest = false; d.restT = 0;
     wakeDoll(d);
   }
+
+  const HR_brxStart = brxStart;
+  brxStart = function (d, type) {
+    if (type === 'dec') return posture(d);
+    HR_brxStart(d, type);
+    if (d.brx) for (const k in d.brx.ws) d.brx.ws[k] *= .55;
+  };
 
   const HR_brxStep = brxStep;
   brxStep = function (d, dt) {
@@ -116,7 +127,7 @@
     const h = B.attack + B.hold;
     let I;
     if (B.t < B.attack) I = smt(B.t / B.attack);
-    else if (B.t < h) I = .95 + .05 * Math.sin(B.t * 47) * Math.sin(B.t * 13);
+    else if (B.t < h) I = .93 + .07 * Math.sin(B.t * 31) * Math.sin(B.t * 11);
     else I = 1 - smt(clamp((B.t - h) / B.release, 0, 1));
     B.I = I;
     if (B.t > h + B.release * .6 && !d.relax) d.relax = 2.2;
@@ -124,8 +135,7 @@
     return B;
   };
 
-  // extra flexor drive so the arms visibly snap up onto the chest, wrists last
-  const FLEX = { uaL: [-.35, .9, .25], laL: [-2.3, .25, 0], uaR: [-.35, -.9, -.25], laR: [-2.3, -.25, 0] };
+  const FLEX = { uaL: [-.4, .8, .2], laL: [-2.3, .25, 0], uaR: [-.4, -.8, -.2], laR: [-2.3, -.25, 0] };
   function driveFlexors(d, dt) {
     const B = d.brx;
     if (!B || B.type !== 'fat' || B.I < .04) return;
@@ -134,7 +144,8 @@
       if (!t) continue;
       const i = def.side > 0 ? 1 : 0;
       if (d.P[def.n].loose || !d.arms[i]) continue;
-      jpdP(d, def, t, 22 * B.I, 30 * B.I, dt);
+      const w = B.I * B.side[i];
+      jpdP(d, def, t, 13 * w, 17 * w, dt);
     }
   }
 
