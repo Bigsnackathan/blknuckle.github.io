@@ -7,7 +7,8 @@ const TEAMS = (() => {
   const WEAPONS = ['Fists', 'Glox', 'Draco', 'Shotgun'];
   const MODES = ['Aggressive', 'Wander', 'AI off'];
   const COLORS = { Red: 0xc8322a, Blue: 0x2a62d0 };
-  const S = { player: 'Neutral', t1: 'Red', w1: 'Glox', w2: 'Draco', m1: 'Aggressive', m2: 'Aggressive', n1: 4, n2: 4 };
+  const S = { player: 'Neutral', t1: 'Red', w1: 'Glox', w2: 'Draco', m1: 'Aggressive', m2: 'Aggressive', n1: 4, n2: 4, o1: 'Uniform', o2: 'Uniform' };
+  const OUTFITS = () => ['Uniform', ...(window.__WARDROBE ? Object.keys(__WARDROBE.PRESETS).filter(n => n !== 'Push classic') : []), 'Random', 'Push shorts'];
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   const colorOf = t => t === 1 ? S.t1 : t === 2 ? (S.t1 === 'Red' ? 'Blue' : 'Red') : null;
@@ -551,11 +552,16 @@ const TEAMS = (() => {
   };
   // other Pushes on a team don't run from gunfire: they take it as a call to fight
   const T_hearShot = hearShot;
+  // a suppressed shot from the player carries only a few metres: Pushes further away never hear it
+  const QUIET_R = 6;
   hearShot = function (p) {
-    const keep = [];
+    const keep = [], quiet = window.__QUIET === TNOW && !SHOOTER;
+    const R = quiet ? QUIET_R : 45;
     for (const d of DOLLS) {
+      const far = p.distanceTo(d.P.head.b.position) > R;
+      if (quiet && far) { keep.push([d, d.deafT]); d.deafT = TNOW + 1e-3; continue; }
       if (!d.team || modeOf(d.team) === 'AI off' || !d.alive) continue;
-      if (p.distanceTo(d.P.head.b.position) < 45) brain(d).alert = Math.max(brain(d).alert, 25);
+      if (!far) brain(d).alert = Math.max(brain(d).alert, 25);
       keep.push([d, d.deafT]);
       d.deafT = TNOW + 1e-3;
     }
@@ -627,7 +633,7 @@ const TEAMS = (() => {
     S[k] = v;
     if (k === 'n1' || k === 'n2') S[k] = clamp(+v | 0, 1, 12);
     save();
-    if (k === 't1' || k === 'w1' || k === 'w2') restyle();
+    if (k === 't1' || k === 'w1' || k === 'w2' || k === 'o1' || k === 'o2') restyle();
   }
   LOADOUT.registerTab('Teams', ({ body, el, sel, rebuild, close }) => {
     body.append(sel('You', ['Neutral', 'Red', 'Blue'], S.player, v => { setOpt('player', v); rebuild(); }));
@@ -636,6 +642,7 @@ const TEAMS = (() => {
       body.append(el('h4', { textContent: 'Team ' + t + ' · ' + colorOf(t), style: 'margin:12px 0 4px;color:' + (colorOf(t) === 'Red' ? '#ff6b5e' : '#6fa0ff') }));
       body.append(sel('Weapon', WEAPONS, S['w' + t], v => setOpt('w' + t, v)));
       body.append(sel('Behaviour', MODES, S['m' + t], v => setOpt('m' + t, v)));
+      body.append(sel('Outfit', OUTFITS(), S['o' + t], v => setOpt('o' + t, v)));
       body.append(sel('Pushes', ['1', '2', '3', '4', '6', '8', '10', '12'], String(S['n' + t]), v => setOpt('n' + t, v)));
     }
     body.append(el('p', { textContent: 'No friendly fire. Wanderers join in when they hear a shot, get shot at or see a gun pointed at them.', style: 'color:#9aa5b1;font-size:13px' }));
@@ -655,7 +662,8 @@ const TEAMS = (() => {
     for (const t of [1, 2]) {
       add(colorOf(t) + ' weapon: ' + S['w' + t], 18, y, half, cyc('w' + t, WEAPONS));
       add(S['m' + t], 28 + half, y, half, cyc('m' + t, MODES));
-      add(colorOf(t) + ' pushes: ' + S['n' + t], 18, y + 52, W, cyc('n' + t, ['1', '2', '3', '4', '6', '8', '10', '12']));
+      add(colorOf(t) + ' pushes: ' + S['n' + t], 18, y + 52, half, cyc('n' + t, ['1', '2', '3', '4', '6', '8', '10', '12']));
+      add('Wear: ' + S['o' + t], 28 + half, y + 52, half, () => { const L = OUTFITS(); setOpt('o' + t, L[(L.indexOf(S['o' + t]) + 1) % L.length]); vrPanel(); });
       y += 112;
     }
     add('Start battle', 18, y + 6, half, () => { spawnTeams(); VR.page = 'main'; vrPanel(); }, () => true);
