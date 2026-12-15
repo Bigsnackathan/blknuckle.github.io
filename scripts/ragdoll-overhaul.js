@@ -301,6 +301,8 @@
     if (d.alive && airborne(d)) { d.downT = Math.max(d.downT, .35); return; }
     return RG_decide(d);
   };
+  const RG_writhe = writhe;
+  writhe = function (d, dt) { if (airborne(d)) return; return RG_writhe(d, dt); };
   const RG_crawl = crawl;
   crawl = function (d, dt) {
     if (airborne(d)) return;

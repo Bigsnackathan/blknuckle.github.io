@@ -210,6 +210,96 @@
     return r;
   };
 
+
+  /* ---------- knockout: a hard punch to the head switches the Push off like a light ---------- */
+  // The body goes rigid on the way down, the arms lock into the fencing posture (one extended, one flexed),
+  // and it lands like a plank. After a few seconds the tone lets go and everything goes slack.
+  const KO = {
+    rigid: { belly: [0, 0, 0], chest: [0, 0, 0], head: [.12, 0, 0], ul: [0, 0, 0], ll: [0, 0, 0] },
+    // [upper arm, forearm] for the extended side and the flexed side
+    ext: { ua: [-1.2, .15, .3], la: [-.12, 0, 0] },
+    flex: { ua: [-.75, .25, .95], la: [-1.95, 0, 0] }
+  };
+  window.__KO = KO;
+
+  function stiffKO(d, dir, E, standing) {
+    if (!d.rag || d.headBurst) return;
+    d.brx = null; d.tw = null; d.frx = null;
+    const flexSide = Math.random() < .5 ? 0 : 1;
+    d.ko = { t: 0, landed: -1, flexSide, hold: pick(2.6, 4.2), dir: [dir.x, dir.z], E };
+    d.rest = false; d.restT = 0;
+    if (standing) {
+      // topple about the feet: every part starts moving along the fall direction in proportion to its height
+      const w = clamp(.45 + E / 150, .5, 1.3);
+      for (const k in d.P) {
+        const P = d.P[k]; if (P.loose) continue;
+        const v = P.b.velocity, y = Math.max(0, P.b.position.y - groundY(P.b.position.x, P.b.position.z, P.b.position.y));
+        v.x += dir.x * w * y; v.z += dir.z * w * y;
+        P.b.wakeUp();
+      }
+    }
+    wakeDoll(d);
+  }
+
+  function driveKO(d, dt) {
+    const K = d.ko;
+    K.t += dt;
+    const ch = d.P.chest.b, ground = groundY(ch.position.x, ch.position.z, ch.position.y);
+    const low = ch.position.y - ground < .32 && ch.velocity.length() < 2.5;
+    if (K.landed < 0 && low) K.landed = K.t;
+    const since = K.landed < 0 ? 0 : K.t - K.landed;
+    // rigid until it lands, then the tone fades while the arms hold their posture
+    const stiff = K.landed < 0 ? 1 : clamp(1 - (since - K.hold * .6) / (K.hold * .5), 0, 1);
+    const armW = K.landed < 0 ? 1 : clamp(1 - (since - K.hold) / 1.4, 0, 1);
+    for (const def of PD) {
+      if (!def.p) continue;
+      const n = def.n, key = n.slice(0, 2), P = d.P[n];
+      if (P.loose) continue;
+      if (key === 'ua' || key === 'la') {
+        const i = def.side > 0 ? 1 : 0, T = (i === K.flexSide ? KO.flex : KO.ext)[key];
+        const m = def.side > 0 ? -1 : 1, t = [T[0], T[1] * m, T[2] * m];
+        // a faint tremor while the arms are held up
+        const tr = since > 0 ? Math.sin(K.t * 38 + i) * .03 : 0;
+        jpdP(d, def, [t[0] + tr, t[1], t[2]], 30 * armW, 26 * armW, dt);
+      } else {
+        const R = KO.rigid[key] || KO.rigid[n];
+        if (R && stiff > 0) jpdP(d, def, R, 45 * stiff, 34 * stiff, dt);
+      }
+    }
+    if (K.landed >= 0 && since > K.hold + 1.4) { d.ko = null; d.relax = 1.8; }
+    else if (K.t > 7) d.ko = null;
+  }
+  const KO_ragMuscles = ragMuscles;
+  ragMuscles = function (d, dt) {
+    KO_ragMuscles(d, dt);
+    if (d.rag && d.ko) driveKO(d, dt);
+    else if (d.ko) d.ko = null;
+  };
+
+  // hits: the harder the punch, the surer and stiffer the knockout
+  const KO_bluntHit = bluntHit;
+  bluntHit = function (d, k, P, N, V, o) {
+    const wasAlive = d.alive, standing = !d.rag, conc0 = d.conc;
+    const r = KO_bluntHit(d, k, P, N, V, o);
+    if (!r || !wasAlive || o.fall || k !== 'head' || d.headBurst) return r;
+    const K = o.K || BKIND[o.kind];
+    if (!K) return r;
+    const vn = Math.max(0, -V.dot(N)), E = .5 * K.m * vn * vn;
+    const out = d.conc <= 6 && conc0 > 6;
+    KO.lastE = Math.round(E);
+    // a clean, very hard shot always puts the lights out
+    if (!out && E > 52 && K.ko >= .9) {
+      d.conc = Math.min(d.conc, 6); d.headInj = Math.max(d.headInj, 70 + E * .3);
+      if (!d.rag) toRag(d, 0, 0, .3);
+      d.st = 'unconscious';
+    } else if (!out) return r;
+    BV2.set(V.x, 0, V.z);
+    if (BV2.lengthSq() < 1e-4) BV2.set(-N.x, 0, -N.z);
+    BV2.normalize();
+    stiffKO(d, { x: BV2.x, z: BV2.z }, E, standing);
+    return r;
+  };
+
   /* ---------- falls ---------- */
   const HR_simStep = simStep;
   simStep = function (rdt, dt, gdt, W) {
@@ -239,5 +329,5 @@
     }
   };
 
-  window.__REACT = { jerk, posture, FLEX, SLACK };
+  window.__REACT = { jerk, posture, FLEX, SLACK, stiffKO };
 })();
