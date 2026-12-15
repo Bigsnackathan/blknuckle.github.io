@@ -289,8 +289,47 @@
     d.root.p.y = d.gy + d.sy;
   };
 
+  // a body that is still flying or tumbling must not start crawling, sitting up or heading for a wall
+  function airborne(d) {
+    if (!d.rag) return false;
+    const pe = d.P.pelvis.b, ch = d.P.chest.b;
+    const h = Math.min(pe.position.y, ch.position.y) - groundY(pe.position.x, pe.position.z, pe.position.y);
+    return h > .45 || pe.velocity.length() > 2.6;
+  }
+  const RG_decide = decide;
+  decide = function (d) {
+    if (d.alive && airborne(d)) { d.downT = Math.max(d.downT, .35); return; }
+    return RG_decide(d);
+  };
+  const RG_crawl = crawl;
+  crawl = function (d, dt) {
+    if (airborne(d)) return;
+    return RG_crawl(d, dt);
+  };
+
+  // throwing: the release speed cap was far too low, so a hard throw barely left the hand
+  throwCap = function (d, two) {
+    let m = 0, vx = 0, vy = 0, vz = 0;
+    for (const k in d.P) { const P = d.P[k]; if (P.loose) continue; const b = P.b; m += b.mass; vx += b.velocity.x * b.mass; vy += b.velocity.y * b.mass; vz += b.velocity.z * b.mass; }
+    if (!m) return;
+    vx /= m; vy /= m; vz /= m;
+    const H = two ? 10 : 7.5, U = two ? 6.5 : 5, hs = Math.hypot(vx, vz), kh = hs > H ? H / hs : 1, ny = Math.min(vy, U), cx = vx * kh, cz = vz * kh;
+    for (const k in d.P) {
+      const P = d.P[k]; if (P.loose) continue;
+      const b = P.b, v = b.velocity;
+      let rx = v.x - vx, ry = v.y - vy, rz = v.z - vz;
+      const rl = Math.sqrt(rx * rx + ry * ry + rz * rz);
+      if (rl > 4) { const q = 4 / rl; rx *= q; ry *= q; rz *= q; }
+      v.x = cx + rx; v.y = ny + ry; v.z = cz + rz;
+      const w = b.angularVelocity, wl = w.length();
+      if (wl > 9) w.scale(9 / wl, w);
+    }
+    d.thrown = 1.5;
+  };
+
   const RG_startGetup = startGetup;
   startGetup = function (d, kind, wall) {
+    if (airborne(d)) return;
     d.sj = null;
     d.weak = null;
     return RG_startGetup(d, kind, wall);
