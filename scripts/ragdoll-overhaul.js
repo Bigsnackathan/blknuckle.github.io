@@ -156,11 +156,78 @@
     }
   };
 
+  /* ---------- a body, not a puppet: anatomical joint limits, soft-tissue friction, dead weight ---------- */
+  // [x min, x max, y min, y max, z min, z max] relative to the parent. Elbows and knees are hinges.
+  const LIMIT = {
+    belly: [-.22, .45, -.3, .3, -.22, .22], chest: [-.22, .42, -.32, .32, -.24, .24], head: [-.65, .7, -.95, .95, -.42, .42],
+    laL: [-2.45, .03, -.55, .55, -.12, .12], laR: [-2.45, .03, -.55, .55, -.12, .12],
+    llL: [-.03, 2.4, -.1, .1, -.08, .08], llR: [-.03, 2.4, -.1, .1, -.08, .08],
+    ulL: [-1.9, .42, -.45, .45, -.3, .75], ulR: [-1.9, .42, -.45, .45, -.75, .3]
+  };
+  const RQP = new Q4(), RQC = new Q4(), EU = new THREE.Euler(), goal = [0, 0, 0];
+  function realism(d, dt) {
+    const still = !d.alive || d.conc < 30, active = d.myo;
+    const friction = Math.min(.5, dt * (!d.alive ? 5 : still ? 4 : 2));
+    for (const def of PD) {
+      if (!def.p) continue;
+      const P = d.P[def.n], Q = d.P[def.p];
+      if (P.loose || !Q || Q.loose) continue;
+      const c = P.b, par = Q.b;
+      // joints resist being swung: kills the wet-noodle flop and the jitter on the floor
+      if (!active) {
+        const sc = Q.m / (P.m + Q.m), sp = 1 - sc, w = c.angularVelocity, wp = par.angularVelocity;
+        const x = (w.x - wp.x) * friction, y = (w.y - wp.y) * friction, z = (w.z - wp.z) * friction;
+        w.x -= x * sc; w.y -= y * sc; w.z -= z * sc;
+        wp.x += x * sp; wp.y += y * sp; wp.z += z * sp;
+      }
+      const L = LIMIT[def.n];
+      if (!L) continue;
+      RQP.set(par.quaternion.x, par.quaternion.y, par.quaternion.z, par.quaternion.w).invert();
+      RQC.set(c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w).premultiply(RQP);
+      EU.setFromQuaternion(RQC, 'XYZ');
+      const at = [EU.x, EU.y, EU.z];
+      let worst = 0;
+      for (let i = 0; i < 3; i++) {
+        goal[i] = clamp(at[i], L[i * 2], L[i * 2 + 1]);
+        worst = Math.max(worst, Math.abs(goal[i] - at[i]));
+      }
+      // small overshoots are just flesh giving; past that the joint pushes back
+      if (worst > .08 && worst < 2.2) jpdP(d, def, goal, 5 + 9 * Math.min(1, worst), 14, dt);
+    }
+    if (!still || active) return;
+    // nobody who has gone limp stays balanced on their knees: tip them the way they already lean
+    const ch = d.P.chest, pe = d.P.pelvis.b;
+    if (!ch.loose && !(d.brx && d.brx.t < .5)) {
+      const up = ch.b.position.y - groundY(ch.b.position.x, ch.b.position.z, ch.b.position.y);
+      if (up > .5 && Math.abs(ch.b.velocity.y) < .7) {
+        d.tipT = (d.tipT || 0) + dt;
+        let x = ch.b.position.x - pe.position.x, z = ch.b.position.z - pe.position.z;
+        if (Math.hypot(x, z) < .05) { x = Math.sin(d.h); z = Math.cos(d.h); }
+        const l = Math.hypot(x, z), a = Math.min(1, d.tipT) * 3.5 * dt;
+        if (d.tipT > .25) { ch.b.velocity.x += x / l * a; ch.b.velocity.z += z / l * a; ch.b.wakeUp(); d.rest = false; d.restT = 0; }
+      } else d.tipT = 0;
+    }
+    // flesh does not bounce, and a body that has nearly stopped settles instead of creeping
+    const pv = d.P.pelvis.b.velocity, calm = Math.hypot(pv.x, pv.y, pv.z) < .45;
+    for (const k in d.P) {
+      const P = d.P[k];
+      if (P.loose) continue;
+      const b = P.b, v = b.velocity;
+      if (v.y > .5 && b.position.y - groundY(b.position.x, b.position.z, b.position.y) < .28) v.y *= .35;
+      if (calm && v.lengthSquared() < .25) {
+        const k2 = 1 - Math.min(.3, dt * 4);
+        v.x *= k2; v.z *= k2;
+        b.angularVelocity.scale(k2, b.angularVelocity);
+      }
+    }
+  }
+
   // no helicoptering limbs: cap how fast a loose body can spin
   const RG_postRag = postRag;
   postRag = function (d, dt) {
     RG_postRag(d, dt);
     if (!d.rag) return;
+    if (dt > 0 && !isHeld(d)) realism(d, dt);
     for (const k in d.P) {
       if (d.P[k].loose) continue;
       const w = d.P[k].b.angularVelocity, s = w.length();
