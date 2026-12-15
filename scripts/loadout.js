@@ -40,18 +40,28 @@ const LOADOUT = (() => {
     floorMesh.material.color.setHex(T.floor);
     for (const m of roofMeshes) m.visible = T.roof;
   }
+  // big maps (trenches, city) are built by their own module and registered here
+  const leaveWorld = () => { if (typeof WORLD !== 'undefined' && WORLD.active) WORLD.exit(); };
   function chooseMap(name) {
     if (!(name in MAPS)) return;
     const yard = typeof YARD !== 'undefined' && YARD.active;
     if (name === 'Backyard') {
+      leaveWorld();
       P.map = name; save(); redraw();
       if (!yard) window.__BKF.start(false);
       return;
     }
     if (yard) window.__BKF.exit();
+    leaveWorld();
     P.map = name; save();
-    applyMap(name);
+    const T = MAPS[name];
+    if (T && T.world) { applyMap('Test Chamber'); WORLD.enter(T.world); }
+    else applyMap(name);
     redraw();
+    if (window.__TEAMS) __TEAMS.mapChanged();
+  }
+  function registerMap(name, def) {
+    if (!(name in MAPS)) { MAPS[name] = def; MAP_NAMES.splice(MAP_NAMES.indexOf('Backyard'), 0, name); }
   }
 
   /* ---------- gloves and name ---------- */
@@ -127,7 +137,8 @@ const LOADOUT = (() => {
   const menu = el('div', { id: 'loMenu' }), box = el('div', { className: 'box' }), body = el('div');
   let tab = 'Player', gunTab = 'glox';
   const tabs = el('div', { className: 'tabs' });
-  const TABS = ['Player', 'Guns', 'Maps', 'Body'];
+  const TABS = ['Player', 'Guns', 'Maps', 'Body'], EXTRA = {};
+  function registerTab(name, fn) { if (!EXTRA[name]) { TABS.splice(TABS.length - 1, 0, name); EXTRA[name] = fn; } }
   function sel(label, options, value, on) {
     const s = el('select');
     for (const o of options) s.append(el('option', { value: o, textContent: o, selected: o === value }));
@@ -146,9 +157,12 @@ const LOADOUT = (() => {
     } else if (tab === 'Guns') {
       const gs = el('div', { className: 'tabs' }, ...Object.keys(A.OPTIONS).map(g => el('button', { className: 'btn' + (g === gunTab ? ' on' : ''), textContent: A.GUNS[g], onclick: () => { gunTab = g; build(); } })));
       body.append(gs);
+      if (window.__BENCH) __BENCH.mount(body, gunTab, () => { redraw(); build(); });
       for (const slot in A.OPTIONS[gunTab]) body.append(sel(slot, A.OPTIONS[gunTab][slot], A.load[gunTab][slot], v => { A.set(gunTab, slot, v); redraw(); build(); }));
     } else if (tab === 'Maps') {
       body.append(el('div', { className: 'sw' }, ...MAP_NAMES.map(m => el('button', { className: 'btn' + (m === P.map ? ' on' : ''), textContent: m, onclick: () => { chooseMap(m); close(); } }))));
+    } else if (EXTRA[tab]) {
+      EXTRA[tab]({ body, el, sel, rebuild: build, close });
     } else {
       body.append(el('p', { textContent: 'Your whole character is coming later in the game.', style: 'color:#9aa5b1' }),
         el('div', { className: 'soon' }, ...['Shirts', 'Skin tones', 'Pants', 'Accessories'].map(t => el('span', { textContent: t + ' · soon' }))));
@@ -187,7 +201,7 @@ const LOADOUT = (() => {
       const half = (W - 10) / 2;
       B.push({ t: '◀ Prev', x: 18, y: 560, w: half, h: 46, fn: () => { VL.off = Math.max(0, VL.off - 5); vrPanel(); } });
       B.push({ t: 'More ▶', x: 28 + half, y: 560, w: half, h: 46, fn: () => { if (VL.off + 5 < slots.length) VL.off += 5; vrPanel(); } });
-      add('Body (shirts, skin tones, pants, accessories): coming later', 616, () => { }, 46);
+      add('Teams and battles ▶', 616, () => { VR.page = 'teams'; vrPanel(); }, 46);
       add('Back', 672, () => { VR.page = 'main'; vrPanel(); }, 50);
       return B;
     }
@@ -233,6 +247,6 @@ body.vr #jump{display:none}`;
   g73Skin(P.glove);
   if (P.map !== 'Backyard') applyMap(P.map);
   redraw();
-  return { P, MAPS, open, close, chooseMap, setGlove, setName, redraw, board };
+  return { P, MAPS, MAP_NAMES, open, close, chooseMap, setGlove, setName, redraw, board, registerTab, registerMap };
 })();
 window.__LOADOUT = LOADOUT;

@@ -31,12 +31,16 @@ The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Pus
 - **Loadout board** stands near the spawn point. Open the menu with the Loadout button or the B key (VR: wrist menu, Loadout). Choose name, glove colour, gun parts and map. Body options (shirts, skin tones, pants, accessories) are listed as coming later.
 - **Glox** pistol family: Glox 17, 19, 34 and 40. Slide, frame and magazine base colours; extended (33) and drum (50) magazines; red dot sight, compensator or suppressor, flashlight, laser, and a full-auto switch. Each part has its own mount point, so any combination fits without overlapping.
 - Red dot, muzzle devices, light and laser also fit the Draco, rifle and shotgun where they have a mount. Draco gets furniture colours and a 75-round drum.
-- Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard and Backyard.
+- Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard, Trenches, City and Backyard. Trenches is a battlefield with two trench lines, bunkers, wire and craters. City has streets, cars, shops, a warehouse and two-storey apartments you can walk into and climb.
+- Teams (Loadout → Teams, or VR menu → Loadout → Teams and battles): pick your side (Neutral, Red or Blue), team colours, each team's weapon (Fists, Glox, Draco, Shotgun), behaviour (Aggressive, Wander, AI off) and size, then Start battle. No friendly fire. Wanderers join in when they hear a shot, get shot or see a gun pointed at them. If you wear a colour the other side shoots at you; you respawn after being taken out.
+- Time: ◀ ▶ arrows next to the Time button (or [ and ]) step from ×0.2 to ×10.
+- Gun bench: the Guns tab shows the gun in 3D; drag to turn it, tap a dot to change that part.
+- Fast machete swings cut straight through limbs; a running chainsaw cuts quickly. Deep belly cuts can spill bowel. Standing Pushes press a hand onto their worst wound.
 - Choices are saved in the browser (`blk.loadout.v1`, `blk.profile.v1`).
 - Mods live in `scripts/`. After editing, run `node scripts/embed-backyard-mode.mjs` to embed them in both HTML files.
 
 ## Controls
 
-**Keyboard and mouse:** W A S D move, Shift run, mouse look (click the game to capture the mouse), left click or Space fire/strike, hold E or right click to grab, C crouch, G jump, Q next weapon, 1-6 pick a weapon, R reload, X X-ray, T slow motion, B loadout, F fire mode on the medical/special tools.
+**Keyboard and mouse:** W A S D move, Shift run, mouse look (click the game to capture the mouse), left click or Space fire/strike, hold E or right click to grab, C crouch, G jump, [ ] time slower / faster, Q next weapon, 1-6 pick a weapon, R reload, X X-ray, T slow motion, B loadout, F fire mode on the medical/special tools.
 **Phone and touch:** left circle walks, drag the screen to look, Strike fires, hold Grab to drag a push, Crouch and Jump buttons beside them, Loadout in the right-hand column.
 **VR:** left stick walks, right stick turns and changes height, grip makes a fist or grabs, trigger fires, A drops the magazine, B works the slide (hold to reset), X spawns a dummy, Y opens the panel (hold to clean blood), pressing the left stick toggles X-ray and the right stick opens the weapon wheel. Point the beam and pull the trigger to press menu buttons.

@@ -370,6 +370,8 @@ const ARMORY = (() => {
   for (const g in OPTIONS) apply(g);
   setW(curW());
 
-  return { OPTIONS, COLORS, VARIANTS, GUNS, load, set, cycle, equipped };
+  // the model a gun's attachments hang on, for the 3D bench
+  const rootOf = gun => { if (!rigs[gun]) try { mountGun(gun); } catch (e) { } return rigs[gun] && rigs[gun].root; };
+  return { OPTIONS, COLORS, VARIANTS, GUNS, MOUNT, load, set, cycle, equipped, rootOf };
 })();
 window.__ARMORY = ARMORY;
