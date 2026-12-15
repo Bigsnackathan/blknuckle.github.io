@@ -33,11 +33,13 @@ const AVATAR = (() => {
     for (const k in M) {
       const m = M[k], hidden = !prev && hide.has(k);
       m.layers.set(hidden ? LAYER : 0);
-      m.userData.noLine = hidden;
+      // in VR the arms carry no black outline: their hands are cut away (see flushOne) and the outline would still draw them
+      m.userData.noLine = hidden || (VR.on && !prev && /^arm/.test(k));
       m.castShadow = true;
     }
     if (d.face && d.face.root) d.face.root.traverse(o => o.layers.set(prev ? 0 : LAYER));
     if (d.wear) for (const w of d.wear) w.g.traverse(o => o.layers.set(!prev && (w.k === 'head') ? LAYER : 0));
+    try { flushOne(); } catch (e) { }
     try { __PSKIN.outline(d); } catch (e) { }
     mode = (VR.on ? 'vr' : '2d') + (prev ? 'p' : '');
   }
@@ -50,8 +52,16 @@ const AVATAR = (() => {
     try { LOADOUT.redraw(); } catch (e) { }
   }
   function flushOne() {
-    const S = d.skin;
-    S.cg.drawImage(d.outfit || SKINBASE, 0, 0);
+    const S = d.skin, g = S.cg;
+    g.clearRect(0, 0, ATL, ATL);
+    g.drawImage(d.outfit || SKINBASE, 0, 0);
+    // VR: your real hands are the gloves on the controllers, so the body's own hands are cut out of its skin
+    if (VR.on && !prev) for (const R of [REG.armL, REG.armR]) {
+      const r = R.rect, y = t => r[1] + clamp((t - R.t0) / (R.t1 - R.t0), 0, 1) * r[3];
+      g.clearRect(r[0], y(.875), r[2], y(.76) - y(.875) + 2);
+    }
+    S.mat.alphaTest = .5;
+    S.mat.needsUpdate = true;
     if (S.bc) S.cg.drawImage(S.bc, 0, 0);
     S.tex.needsUpdate = true;
     S.dirty = false; S.full = false;
@@ -59,7 +69,7 @@ const AVATAR = (() => {
 
   /* ---------- following the player ---------- */
   const HP = new V3(), HD = new V3(), last = { x: 0, z: 0, ok: false };
-  let bodyYaw = 0, spd = 0;
+  let bodyYaw = 0, spd = 0, tallest = 1.6;
   const ARM = { L: null, R: null };
   function update(dt) {
     if (!d) return;
@@ -77,9 +87,13 @@ const AVATAR = (() => {
       let dy = yaw - bodyYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       // the body turns with the head once the head has turned well past the shoulders, or while walking
       if (Math.abs(dy) > .7 || spd > .3) bodyYaw += dy * Math.min(1, dt * (spd > .3 ? 6 : 3));
-      x = HP.x - Math.sin(bodyYaw) * .13; z = HP.z - Math.cos(bodyYaw) * .13;
+      // the body hangs back further as you look down, so you see your chest and legs instead of the inside of your collar
+      const back = .1 + Math.max(0, -HD.y - .5) * .3;
+      x = HP.x - Math.sin(bodyYaw) * back; z = HP.z - Math.cos(bodyYaw) * back;
       d.h = bodyYaw;
-      const stand = PL.feet + 1.6, crouch = HP.y < stand - .38;
+      // crouching is judged against your own standing height, learned as you play
+      tallest = Math.max(tallest * .9995, HP.y - PL.feet, 1.2);
+      const crouch = HP.y - PL.feet < tallest * .76;
       d.st = crouch ? 'avCrouch' : 'idle';
     } else {
       yaw = PL.yaw;
@@ -98,46 +112,63 @@ const AVATAR = (() => {
     d.x = x; d.z = z; d.spd = spd; d.gy = PL.feet;
     d.alive = true; d.conc = 100; d.pain = 0; d.fear = 0;
     animate(d, dt);
-    if (VR.on) reach();
+    fk(d);
+    // VR: never let the body's eyes sit above yours (crouching, a short player): sink it so the shoulders stay below the view
+    let sink = 0;
+    const shift = { x: 0, z: 0 };
+    if (VR.on) {
+      const eye = d.P.head.pose.p.y + .03, want = HP.y - .06;
+      if (eye > want) sink = want - eye;
+      // keep the chest at least a hand's width behind your eyes, whatever the pose leans
+      const fx = Math.sin(d.h), fz = Math.cos(d.h), c = d.P.chest.pose.p, ahead = (c.x - HP.x) * fx + (c.z - HP.z) * fz;
+      if (ahead > -.16) { shift.x = -fx * (ahead + .16); shift.z = -fz * (ahead + .16); }
+    }
+    if (VR.on) reach(sink, shift);
     else relaxArms();
     fk(d);
-    for (const def of PD) { const P = d.P[def.n], T = P.pose; P.b.position.set(T.p.x, T.p.y, T.p.z); P.b.quaternion.set(T.q.x, T.q.y, T.q.z, T.q.w); }
+    // VR: never let the body's eyes sit above yours (crouching, a short player): sink it so the shoulders stay below the view
+    for (const def of PD) { const P = d.P[def.n], T = P.pose; P.b.position.set(T.p.x + shift.x, T.p.y + sink, T.p.z + shift.z); P.b.quaternion.set(T.q.x, T.q.y, T.q.z, T.q.w); }
     syncMeshes(d);
     try { __WARDROBE.sync(d); } catch (e) { }
   }
 
   // VR: shoulder and elbow angles that put each wrist on its controller
   const CQ = new Q4(), CQI = new Q4(), TG = new V3(), CP = new V3(), RQ = new Q4(), E1 = new THREE.Euler();
-  function reach() {
-    const W = window.__WGRAB;
-    if (!W) return;
+  function reach(sink, shift) {
     fk(d);
     const ch = d.P.chest.pose;
     CQ.copy(ch.q); CQI.copy(CQ).invert();
     for (const c of VR.C) {
       if (!c.grip || !c.hand) continue;
-      const side = c.hand === 'right' ? 1 : -1, n = side > 0 ? 'R' : 'L';
+      // the rig's 'R' limbs sit on its local +x, which is the body's left: the right controller drives the other arm
+      const side = c.hand === 'right' ? -1 : 1, n = side > 0 ? 'R' : 'L';
       c.grip.getWorldPosition(TG);
-      CP.copy(TG).sub(ch.p).applyQuaternion(CQI);
-      let A = ARM[n];
-      if (!A) A = ARM[n] = W.solve(side, CP).p;
-      else {
-        // follow the hand by nudging last frame's answer
-        let best = W.hand(side, A[0], A[1], A[2], A[3], TG.clone()).distanceToSquared(CP), st = .12;
-        for (let it = 0; it < 3; it++, st *= .5) for (let k = 0; k < 4; k++) for (const sg of [-1, 1]) {
-          const p = A.slice(); p[k] += sg * st;
-          const e = W.hand(side, p[0], p[1], p[2], p[3], TG.clone()).distanceToSquared(CP);
-          if (e < best) { best = e; A = p; }
-        }
-        if (best > .04) A = W.solve(side, CP).p;
-        A[3] = clamp(A[3], 0, 2.5);
-        ARM[n] = A;
-      }
-      const [sh, ab, ry, el] = A;
-      d.J['ua' + n].setFromEuler(E1.set(-sh, 0, side * ab)).premultiply(RQ.setFromAxisAngle(UPV, -side * ry));
-      d.J['la' + n].setFromEuler(E1.set(-el, 0, 0));
+      CP.copy(TG).sub(ch.p); CP.y -= sink; CP.x -= shift.x; CP.z -= shift.z; CP.applyQuaternion(CQI);
+      twoBone(side, CP, d.J['ua' + n], d.J['la' + n]);
     }
   }
+  // two-bone arm: the elbow bends by the law of cosines and points down, out and back, like a real elbow
+  const SH = new V3(), AX = new V3(), PO = new V3(), UU = new V3(), EL = new V3(), FF = new V3(), DN = new V3(0, -1, 0), QU = new Q4(), QF = new Q4();
+  const LU2 = .28, LF2 = .36;
+  function twoBone(side, T, Jua, Jla) {
+    SH.set(side * .235, .095, 0);
+    AX.subVectors(T, SH);
+    const dist = clamp(AX.length(), .08, LU2 + LF2 - .002);
+    AX.normalize();
+    const ca = clamp((LU2 * LU2 + dist * dist - LF2 * LF2) / (2 * LU2 * dist), -1, 1), sa = Math.sqrt(1 - ca * ca);
+    PO.set(side * .45, -1, -.35).normalize();
+    PO.addScaledVector(AX, -PO.dot(AX));
+    if (PO.lengthSq() < 1e-6) PO.set(0, 0, -1).addScaledVector(AX, -AX.z);
+    PO.normalize();
+    UU.copy(AX).multiplyScalar(ca).addScaledVector(PO, sa).normalize();
+    EL.copy(SH).addScaledVector(UU, LU2);
+    FF.copy(SH).addScaledVector(AX, dist).sub(EL).normalize();
+    QU.setFromUnitVectors(DN, UU);
+    QF.setFromUnitVectors(DN, FF);
+    Jua.copy(QU);
+    Jla.copy(QU).invert().multiply(QF);
+  }
+
 
   // on a flat screen the arms hang naturally (you see them in your shadow and in the Body preview)
   const RA = new Q4();
