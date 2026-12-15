@@ -358,10 +358,11 @@ const YARD = (() => {
   }
 
   function sky() {
-    const g = new THREE.SphereGeometry(68, 24, 16), p = g.attributes.position, col = [];
+    // the camera's far plane is 80 m: a bigger dome gets a hole cut in it as you walk off centre
+    const g = new THREE.SphereGeometry(55, 24, 16), p = g.attributes.position, col = [];
     const top = new THREE.Color(0x3f6fb5), mid = new THREE.Color(0x9cc3e8), low = new THREE.Color(0xf6c99a), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) {
-      const h = clamp(p.getY(i) / 68, 0, 1);
+      const h = clamp(p.getY(i) / 55, 0, 1);
       if (h < .18) c.copy(low).lerp(mid, h / .18);
       else c.copy(mid).lerp(top, clamp((h - .18) / .6, 0, 1));
       col.push(c.r, c.g, c.b);

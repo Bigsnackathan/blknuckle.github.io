@@ -3,6 +3,12 @@
   /* ---------- physics: finer steps and stiffer joints while the scene is small ---------- */
   const RG_step = world.step.bind(world);
   world.step = function (h, dt, max) {
+    // headsets get a lighter version: the frame budget matters more there
+    if (VR.on) {
+      if (DOLLS.length > 3) return RG_step(h, dt, max);
+      world.solver.iterations += 2;
+      return RG_step(1 / 90, dt, 3);
+    }
     if (DOLLS.length <= 3) {
       world.solver.iterations += 4;
       return RG_step(1 / 120, dt, 5);

@@ -2,7 +2,23 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const sources = ['ragdoll-overhaul.js', 'backyard-scene.js', 'backyard-mode.js'];
+// order matters: each module wraps functions that the ones before it may already have wrapped
+const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'backyard-scene.js', 'backyard-mode.js'];
+
+// small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
+const patches = [
+  // bigger, taller test chamber
+  ['const ROOM=14,RXO=ROOM-9.8,HGT=5,', 'const ROOM=22,RXO=ROOM-9.8,HGT=16,'],
+  ['for(let m=-13;m<=13;m++){', 'for(let m=-21;m<=21;m++){'],
+  ['for(const x of[-11,-6.6,-2.2,2.2,6.6,11]){', 'for(const x of[-17.6,-11,-4.4,4.4,11,17.6]){'],
+  // the weapon menus can show a gun that shares another gun's slot
+  ['function setW0(i){', 'function curW(){return window.__curW?window.__curW():wi}\nfunction setW0(i){'],
+  ['cur=i===wi,po=pp*16', 'cur=i===curW(),po=pp*16'],
+  ['on:()=>wi===i,ic:i', 'on:()=>curW()===i,ic:i'],
+  ["b.className='btn'+(i===wi?' on':'')", "b.className='btn'+(i===curW()?' on':'')"],
+  ['setW(wi+1)', 'setW(curW()+1)'],
+  ['setW(wi+(e.deltaY>0?1:-1))', 'setW(curW()+(e.deltaY>0?1:-1))']
+];
 const source = (await Promise.all(sources.map(name => readFile(path.join(root, 'scripts', name), 'utf8')))).join('\n');
 const files = ['index.html', 'blacktop-knuckles.html'];
 const begin = '/* BACKYARD_MODE_BEGIN */';
@@ -23,6 +39,12 @@ for (const file of files) {
     let blockEnd = oldEnd + end.length;
     if (runtime[blockEnd] === '\n') blockEnd++;
     runtime = runtime.slice(0, blockStart) + '\n' + runtime.slice(blockEnd);
+  }
+
+  for (const [from, to] of patches) {
+    if (runtime.includes(to)) continue;
+    if (!runtime.includes(from)) throw new Error(`Patch target not found in ${file}: ${from}`);
+    runtime = runtime.replaceAll(from, to);
   }
 
   const anchor = /applyLang\(\);\s*\nrd\.setAnimationLoop\(loop\)/;
