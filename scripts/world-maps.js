@@ -493,6 +493,6 @@ const WORLD = (() => {
     const last = JSON.parse(localStorage.getItem('blk.profile.v1') || '{}').map;
     if (last === 'Trenches' || last === 'City') setTimeout(() => LOADOUT.chooseMap(last), 0);
   } catch (e) { }
-  return { get active() { return !!cur; }, get name() { return cur && cur.name; }, enter, exit, spawn, zone };
+  return { get active() { return !!cur; }, get name() { return cur && cur.name; }, get bounds() { return cur && cur.bounds; }, enter, exit, spawn, zone };
 })();
 window.__WORLD = WORLD;
