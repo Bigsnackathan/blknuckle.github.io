@@ -325,22 +325,17 @@ const ARENA = (() => {
     }
   }
 
-  // Stairs and decks are one walkable surface: you step up or down it, and the outer edges hold you
-  // so nobody strolls off a tower by accident (the pad or the stairs are the ways down).
+  // Stairs and decks are one walkable surface: you step up or down it. Edges are open: walk off and you fall.
   const AR_plBlocked = plBlocked;
   plBlocked = function (x, z, feet) {
     if (away()) return AR_plBlocked(x, z, feet);
-    const next = stairAt(x, z), now = stairAt(PL.x, PL.z);
+    const next = stairAt(x, z);
     if (next && next.top <= feet + .45 && next.top >= feet - .6) {
       const t = next.t, reach = Math.max(Math.abs(x - t.x), Math.abs(z - t.z));
       // keep the head out of the tower wall and off the very lip of the steps
       if (!next.deck && next.top < t.h - .3 && reach < t.s / 2 + .18) return true;
-      if (feet > .7 && !next.deck && reach > t.s / 2 + W - .14) return true;
-      if (feet > .7 && next.deck && (Math.abs(x - t.x) > t.s / 2 - .16 || Math.abs(z - t.z) > t.s / 2 - .16) &&
-        !(z < t.z - t.s / 2 + .2 && Math.abs(x - t.x) < .5)) return true;
       return false;
     }
-    if (feet > .7 && now && Math.abs(now.top - feet) < .6) return true;
     return AR_plBlocked(x, z, feet);
   };
 

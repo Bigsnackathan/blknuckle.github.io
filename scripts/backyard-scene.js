@@ -177,11 +177,12 @@ const YARD = (() => {
     fenceRun(-X, Z1, X, Z1, h, true);
     fenceRun(-X, Z0, -5.3, Z0, h, true);
     fenceRun(5.3, Z0, X, Z0, h, true);
-    // the walls are taller than the fence looks so nothing gets punched out of the yard
-    collide(.2, 3, Z1 - Z0 + .2, -X - .06, (Z0 + Z1) / 2);
-    collide(.2, 3, Z1 - Z0 + .2, X + .06, (Z0 + Z1) / 2);
-    collide(X * 2 + .2, 3, .2, 0, Z1 + .06);
-    for (const s of [-1, 1]) collide(.7, 3, .2, s * 5.65, Z0 - .06);
+    // colliders match the fence height, so nothing can come to rest on thin air above it
+    const fh = h + .14;
+    collide(.2, fh, Z1 - Z0 + .2, -X - .06, (Z0 + Z1) / 2);
+    collide(.2, fh, Z1 - Z0 + .2, X + .06, (Z0 + Z1) / 2);
+    collide(X * 2 + .2, fh, .2, 0, Z1 + .06);
+    for (const s of [-1, 1]) collide(.7, fh, .2, s * 5.65, Z0 - .06);
     collide(10.6, 5, .3, 0, Z0 - .15);
     // back gate
     box(mat(0x2b2b2e), .08, .3, .05, 2.45, 1, Z1 - .05);
@@ -214,6 +215,8 @@ const YARD = (() => {
       box(white, .42, .05, .42, x, .58, Z0 + .72, S);
       box(white, .05, .5, .42, x + s * .19, .85, Z0 + .72, S);
       for (const a of [-.17, .17]) for (const b of [-.17, .17]) box(white, .04, .43, .04, x + a, .35, Z0 + .72 + b, S);
+      collide(.42, .6, .42, x, Z0 + .72);
+      collide(.06, 1.1, .42, x + s * .19, Z0 + .72);
     }
     // shed
     const red = mat(0x8f3f34), dark = mat(0x3c3a3a, { side: THREE.DoubleSide });

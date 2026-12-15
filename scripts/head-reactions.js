@@ -324,7 +324,7 @@
       d.landT = TNOW;
       if (window.GORE && f.vn > 6) GORE.splat(d, f.P, f.vn);
       // a long drop onto the head or chest is not survived
-      if (d.alive && f.vn > 9 && (f.k === 'head' || f.k === 'chest')) { d.headHit = f.k === 'head' ? TNOW : d.headHit; die(d, 'падение с высоты'); }
+      if (d.alive && f.vn > 9 && (f.k === 'head' || f.k === 'chest')) { d.headHit = f.k === 'head' ? TNOW : d.headHit; die(d, f.k === 'head' ? 'тяжёлая черепно-мозговая травма' : 'остановка сердца'); }
       else if (!d.myo && d.rag) jerk(d, clamp((f.vn - 4) / 7, .35, .8));
     }
   };

@@ -3,10 +3,12 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js'];
+const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
+  // VR: walking off an edge is a real fall, not a slow glide down
+  ["if(Math.abs(g-fy)>.003)vrMove(0,(g-fy)*Math.min(1,dt*9),0);", "if(g<fy-.25||VR.fvy<0){VR.fvy=(VR.fvy||0)-9.8*dt;const s=Math.max(g-fy,VR.fvy*dt);vrMove(0,s,0);if(fy+s<=g+.001)VR.fvy=0}else if(Math.abs(g-fy)>.003)vrMove(0,(g-fy)*Math.min(1,dt*9),0);"],
   // markings on the slide follow the new name
   ["g.fillText('GLOCK',", "g.fillText('GLOX',"],
   ["g.fillText('19',X(99)", "g.fillText('X1',X(99)"],
