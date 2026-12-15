@@ -196,12 +196,32 @@ const LOADOUT = (() => {
     return buttons;
   };
 
+  /* ---------- jump: G key, Jump button, gamepad A is left alone ---------- */
+  css.textContent += `
+#jump{position:fixed;width:calc(64px*var(--bs,1));height:calc(64px*var(--bs,1));border-radius:50%;right:calc(env(safe-area-inset-right,0px) + 142px + 68px*var(--bs,1));bottom:calc(env(safe-area-inset-bottom,0px) + 46px + 72px*var(--bs,1));font-size:12px;padding:0;opacity:var(--op,.85);z-index:3}
+body.vr #jump{display:none}`;
+  function jump() {
+    if (VR.on || (typeof paused !== 'undefined' && paused)) return;
+    const g = groundY(PL.x, PL.z, PL.feet);
+    if (PL.feet - g > .06 || PL.crouch) return;
+    PL.vy = 4.3;
+    PL.feet += .03;
+  }
+  const jumpBtn = el('button', { className: 'btn', id: 'jump', textContent: 'Jump' });
+  jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+  document.body.append(jumpBtn);
+  addEventListener('keydown', e => {
+    if (e.code !== 'KeyG' || e.repeat || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
+    jump();
+  });
+
   /* ---------- walk up to the board ---------- */
   let hinted = 0;
   const AR_frame2 = frame;
   frame = function (rdt, dt) {
     AR_frame2(rdt, dt);
     try {
+      jumpBtn.style.display = VR.on ? 'none' : '';
       if (board.visible = !(typeof YARD !== 'undefined' && YARD.active)) {
         const dx = PL.x - board.position.x, dz = PL.z - board.position.z;
         if (dx * dx + dz * dz < 6 && hinted <= 0) { hinted = 20; toast('Loadout board: press B'); }

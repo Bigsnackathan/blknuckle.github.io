@@ -34,3 +34,9 @@ The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Pus
 - Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard and Backyard.
 - Choices are saved in the browser (`blk.loadout.v1`, `blk.profile.v1`).
 - Mods live in `scripts/`. After editing, run `node scripts/embed-backyard-mode.mjs` to embed them in both HTML files.
+
+## Controls
+
+**Keyboard and mouse:** W A S D move, Shift run, mouse look (click the game to capture the mouse), left click or Space fire/strike, hold E or right click to grab, C crouch, G jump, Q next weapon, 1-6 pick a weapon, R reload, X X-ray, T slow motion, B loadout, F fire mode on the medical/special tools.
+**Phone and touch:** left circle walks, drag the screen to look, Strike fires, hold Grab to drag a push, Crouch and Jump buttons beside them, Loadout in the right-hand column.
+**VR:** left stick walks, right stick turns and changes height, grip makes a fist or grabs, trigger fires, A drops the magazine, B works the slide (hold to reset), X spawns a dummy, Y opens the panel (hold to clean blood), pressing the left stick toggles X-ray and the right stick opens the weapon wheel. Point the beam and pull the trigger to press menu buttons.

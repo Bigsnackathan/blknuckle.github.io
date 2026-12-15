@@ -65,6 +65,8 @@ const YARD = (() => {
     body.addShape(new CANNON.Box(new CV(w / 2, h / 2, d / 2)));
     body.position.set(x, h / 2, z);
     body.material = GROUNDM;
+    // ragdoll parts live in collision group 2; without this mask they pass straight through
+    body.collisionFilterMask = -1;
     world.addBody(body);
     bodies.push(body);
     OB.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top: top === undefined ? h : top });
