@@ -1,0 +1,551 @@
+// Teams and battles: two coloured teams of Pushes with their own weapon and behaviour.
+//  - Aggressive: hunts the nearest enemy.  Wander: strolls until it hears a shot, is shot at or has a gun pointed at it.
+//  - AI off: stands still.  No friendly fire.  The player picks a colour (or stays neutral) and is a target for the other side.
+// Embedded by scripts/embed-backyard-mode.mjs after loadout.js.
+const TEAMS = (() => {
+  const KEY = 'blk.teams.v1';
+  const WEAPONS = ['Fists', 'Glox', 'Draco', 'Shotgun'];
+  const MODES = ['Aggressive', 'Wander', 'AI off'];
+  const COLORS = { Red: 0xc8322a, Blue: 0x2a62d0 };
+  const S = { player: 'Neutral', t1: 'Red', w1: 'Glox', w2: 'Draco', m1: 'Aggressive', m2: 'Aggressive', n1: 4, n2: 4 };
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  const colorOf = t => t === 1 ? S.t1 : t === 2 ? (S.t1 === 'Red' ? 'Blue' : 'Red') : null;
+  const playerTeam = () => S.player === 'Neutral' ? 0 : (S.player === S.t1 ? 1 : 2);
+  const weaponOf = t => S['w' + t], modeOf = t => S['m' + t];
+
+  // weapon handling for Pushes: which player weapon it fires, how far it likes to fight, cadence, magazine
+  const GUN = {
+    Glox: { wi: 0, range: 10, cd: [.32, .55], mag: 17, reload: 1.9, spread: .03, muzzle: [0, .05, .13], two: false },
+    Draco: { wi: 1, range: 17, cd: [.09, .12], burst: [3, 6], rest: [.35, .8], mag: 30, reload: 2.6, spread: .04, muzzle: [0, .05, .46], two: true },
+    Shotgun: { wi: 2, range: 8, cd: [.85, 1.15], mag: 6, reload: 3.2, spread: .02, muzzle: [0, .06, .64], two: true }
+  };
+
+  /* ---------- simple gun models for Pushes (shared geometry and material) ---------- */
+  const gunMat = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: .5, metalness: .4 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4022, roughness: .75 });
+  const boxG = new THREE.BoxGeometry(1, 1, 1);
+  function part(g, m, sx, sy, sz, x, y, z, rx) {
+    const o = new THREE.Mesh(boxG, m);
+    o.scale.set(sx, sy, sz); o.position.set(x, y, z); if (rx) o.rotation.x = rx;
+    o.castShadow = true; g.add(o);
+  }
+  const TEMPLATE = {
+    Glox: () => { const g = new THREE.Group(); part(g, gunMat, .03, .034, .19, 0, .045, .035); part(g, gunMat, .028, .1, .045, 0, -.01, -.025, .25); return g; },
+    Draco: () => {
+      const g = new THREE.Group();
+      part(g, gunMat, .042, .06, .3, 0, .04, .09); part(g, gunMat, .018, .018, .2, 0, .052, .34);
+      part(g, woodMat, .048, .048, .15, 0, .045, .2); part(g, gunMat, .03, .16, .06, 0, -.045, .14, .38);
+      part(g, gunMat, .03, .09, .04, 0, -.02, -.02, .3); return g;
+    },
+    Shotgun: () => {
+      const g = new THREE.Group();
+      part(g, gunMat, .045, .06, .28, 0, .04, .07); part(g, gunMat, .022, .022, .46, 0, .062, .41);
+      part(g, woodMat, .042, .042, .15, 0, .028, .33); part(g, woodMat, .04, .09, .3, 0, .0, -.2, -.12);
+      part(g, gunMat, .03, .085, .04, 0, -.02, -.02, .3); return g;
+    }
+  };
+
+  /* ---------- team marks: headband and armbands ---------- */
+  const markMat = { Red: new THREE.MeshStandardMaterial({ color: COLORS.Red, roughness: .7 }), Blue: new THREE.MeshStandardMaterial({ color: COLORS.Blue, roughness: .7 }) };
+  const bandG = new THREE.TorusGeometry(.104, .018, 5, 16), armG = new THREE.TorusGeometry(.054, .02, 5, 12);
+  bandG.rotateX(Math.PI / 2); armG.rotateX(Math.PI / 2);
+  function dress(d) {
+    undress(d);
+    const c = colorOf(d.team);
+    if (!c) return;
+    const m = markMat[c];
+    const marks = [['head', new THREE.Mesh(bandG, m), [0, .035, 0]], ['uaL', new THREE.Mesh(armG, m), [0, .06, 0]], ['uaR', new THREE.Mesh(armG, m), [0, .06, 0]]];
+    for (const [, o] of marks) scene.add(o);
+    d.tmMarks = marks;
+    const w = weaponOf(d.team);
+    if (GUN[w]) { d.tmGun = TEMPLATE[w](); scene.add(d.tmGun); }
+  }
+  function undress(d) {
+    if (d.tmMarks) for (const [, o] of d.tmMarks) scene.remove(o);
+    if (d.tmGun) scene.remove(d.tmGun);
+    d.tmMarks = d.tmGun = null;
+  }
+  const TV = new V3(), TQ = new Q4();
+  function syncMarks(d) {
+    if (!d.tmMarks) return;
+    for (const [k, o, off] of d.tmMarks) {
+      const P = d.P[k];
+      if (!P || P.loose) { o.visible = false; continue; }
+      const b = P.b;
+      o.visible = true;
+      TQ.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
+      o.position.set(off[0], off[1], off[2]).applyQuaternion(TQ).add(TV.set(b.position.x, b.position.y, b.position.z));
+      o.quaternion.copy(TQ);
+    }
+  }
+
+  /* ---------- brain ---------- */
+  const brain = d => d.tm || (d.tm = { alert: 0, target: null, seeT: 0, sees: false, cool: .5, burst: 0, mag: 0, reload: 0, pitch: 0, aim: 0, punch: 0, strafe: Math.random() < .5 ? 1 : -1, strafeT: 0, lastSeen: null, ff: 0 });
+  const RCT = new THREE.Raycaster(), RO = new V3(), RD = new V3(), HEADP = new V3();
+  function headOf(d, out) { const p = d.P.head.b.position; return out.set(p.x, p.y, p.z); }
+  function chestOf(d, out) { const p = d.P.chest.b.position; return out.set(p.x, p.y, p.z); }
+  const playerAlive = () => PH.hp > 0 && !GHOST;
+  function enemyOk(e) { return e.alive && e.conc >= 30 && e.st !== 'unconscious' && !(e.rag && e.st !== 'crawl' && e.st !== 'down'); }
+  function los(from, to) {
+    RD.subVectors(to, from);
+    const L = RD.length();
+    if (L < .01) return true;
+    RCT.set(from, RD.divideScalar(L)); RCT.far = L - .25;
+    return RCT.intersectObjects(ENV, false).length === 0;
+  }
+  // nearest enemy: other team's Pushes, and the player when they wear the other colour
+  function pickTarget(d, B) {
+    let best = null, bd = 1e9;
+    headOf(d, HEADP);
+    for (const e of DOLLS) {
+      if (e === d || !e.team || e.team === d.team || !enemyOk(e)) continue;
+      const dist = Math.hypot(e.x - d.x, e.z - d.z);
+      if (dist > 70 || dist >= bd) continue;
+      bd = dist; best = e;
+    }
+    const pt = playerTeam();
+    if (pt && pt !== d.team && playerAlive()) {
+      const dist = Math.hypot(PL.x - d.x, PL.z - d.z);
+      if (dist < bd) { bd = dist; best = 'player'; }
+    }
+    B.target = best;
+    B.dist = bd;
+    if (best) {
+      const tp = targetPoint(best, new V3());
+      B.sees = los(HEADP, tp);
+      if (B.sees) B.lastSeen = tp.clone();
+    } else B.sees = false;
+  }
+  function targetPoint(t, out) {
+    if (t === 'player') return out.set(cam.position.x, cam.position.y - .3, cam.position.z);
+    return chestOf(t, out);
+  }
+
+  /* ---------- player health (only matters when someone is shooting at you) ---------- */
+  const PH = { hp: 100, lastHit: -9, down: 0 };
+  const vign = document.createElement('div');
+  vign.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(150,0,0,0) 45%,rgba(150,0,0,.75) 100%)';
+  document.body.append(vign);
+  const hpBar = document.createElement('div');
+  hpBar.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);width:160px;height:8px;border-radius:4px;background:rgba(0,0,0,.45);z-index:8;display:none;overflow:hidden';
+  const hpFill = document.createElement('div');
+  hpFill.style.cssText = 'height:100%;width:100%;background:#e14a3b';
+  hpBar.append(hpFill); document.body.append(hpBar);
+  const vrRed = new THREE.Mesh(new THREE.SphereGeometry(.3, 12, 8), new THREE.MeshBasicMaterial({ color: 0x8a0000, transparent: true, opacity: 0, side: THREE.BackSide, depthTest: false }));
+  vrRed.renderOrder = 999; vrRed.visible = false;
+  cam.add(vrRed);
+  let redA = 0;
+  function hurtPlayer(n, from) {
+    if (PH.hp <= 0) return;
+    PH.hp -= n; PH.lastHit = TNOW;
+    redA = Math.min(1, redA + n / 35);
+    try { if (VR.on) { if (VR.R) vrPulse(VR.R, .6, 60); if (VR.L) vrPulse(VR.L, .6, 60); } } catch (e) { }
+    if (PH.hp <= 0) {
+      PH.hp = 0; PH.down = 3;
+      toast('You were taken out');
+    }
+  }
+  function playerTick(dt) {
+    if (PH.down > 0) {
+      PH.down -= dt;
+      redA = Math.max(redA, .9);
+      if (PH.down <= 0) respawn();
+    } else if (TNOW - PH.lastHit > 5 && PH.hp < 100) PH.hp = Math.min(100, PH.hp + dt * 6);
+    redA = Math.max(0, redA - dt * .8);
+    vign.style.opacity = redA.toFixed(2);
+    vrRed.visible = VR.on && redA > .02;
+    vrRed.material.opacity = redA * .45;
+    const show = playerTeam() && active();
+    hpBar.style.display = show && !VR.on ? '' : 'none';
+    if (show) hpFill.style.width = PH.hp.toFixed(0) + '%';
+  }
+  function respawn() {
+    PH.hp = 100; PH.lastHit = TNOW;
+    const s = spawnPoint();
+    PL.x = s.x; PL.z = s.z; PL.feet = s.y || 0; PL.vy = 0;
+    if (VR.on) try { vrRecenter(s.x, s.z, s.yaw || 0); } catch (e) { }
+    toast('Respawned');
+  }
+  function spawnPoint() {
+    if (typeof WORLD !== 'undefined' && WORLD.active) return WORLD.spawn(playerTeam());
+    return { x: 0, z: 10.5, yaw: 0 };
+  }
+  // closest approach of a shot to the player's body (feet to head)
+  const PA = new V3(), PB = new V3(), W0 = new V3();
+  function rayHitsPlayer(o, dir, far) {
+    if (!playerAlive()) return 0;
+    PA.set(PL.x, PL.feet + .25, PL.z); PB.set(cam.position.x, cam.position.y + .05, cam.position.z);
+    const u = dir, v = PB.clone().sub(PA), w = W0.subVectors(o, PA);
+    const a = 1, b = u.dot(v), c = v.dot(v), dd = u.dot(w), e = v.dot(w), D = a * c - b * b;
+    let sc, tc;
+    if (D < 1e-6) { sc = 0; tc = b > c ? dd / b : e / c; }
+    else { sc = (b * e - c * dd) / D; tc = (a * e - b * dd) / D; }
+    tc = clamp(tc, 0, 1);
+    if (sc < 0 || sc > far) return 0;
+    const pc = o.clone().addScaledVector(u, sc), qc = PA.clone().lerp(PB, tc);
+    if (pc.distanceTo(qc) > .24) return 0;
+    return tc > .85 ? 2 : 1;
+  }
+
+  /* ---------- shooting ---------- */
+  let SHOOTER = null, shotSnd = 0;
+  const MZ = new V3(), AIMP = new V3(), DIRV = new V3();
+  function fire(d, B, G) {
+    const W = WPN[G.wi];
+    if (!W || !d.tmGun) return;
+    d.tmGun.updateMatrixWorld();
+    MZ.set(G.muzzle[0], G.muzzle[1], G.muzzle[2]).applyMatrix4(d.tmGun.matrixWorld);
+    targetPoint(B.target, AIMP);
+    // aim a little high or low on the body, and less steady while moving or under fire
+    if (B.target !== 'player') AIMP.y += rnd(-.35, .3);
+    const spread = G.spread * (1 + d.spd * .6 + (TNOW - (d.tmHitT || -9) < 1.5 ? 1 : 0)) * (B.dist > 20 ? 1.3 : 1);
+    SHOOTER = d;
+    try {
+      for (let i = 0; i < (W.pel || 1); i++) {
+        DIRV.subVectors(AIMP, MZ).normalize();
+        const sp = W.pel > 1 ? spread + W.spr * .9 : spread;
+        DIRV.x += rnd(-1, 1) * sp; DIRV.y += rnd(-1, 1) * sp; DIRV.z += rnd(-1, 1) * sp;
+        DIRV.normalize();
+        const hit = B.target === 'player' ? rayHitsPlayer(MZ, DIRV, MZ.distanceTo(AIMP) + 2) : 0;
+        if (hit) { hurtPlayer((W.pel > 1 ? 9 : G.wi === 1 ? 26 : 22) * (hit === 2 ? 2 : 1), d); tracer(MZ, DIRV, MZ.distanceTo(AIMP)); continue; }
+        bullet(MZ.clone(), DIRV.clone(), W);
+        tracer(MZ, DIRV, 40);
+      }
+    } catch (e) { bugLog('teamFire', e); }
+    SHOOTER = null;
+    flash(d, MZ);
+    // sound and other Pushes reacting to it, a few per second at most
+    if (shotSnd <= 0) {
+      shotSnd = .06;
+      try {
+        if (W.pel > 1) { const b = SND.buf.shotgun; if (b) sndPlay(b, MZ.clone(), { g: 1, off: SND.sgShot || .765, dur: 1.15, max: 80, ref: 3, wet: .35, tag: 'shot' }); }
+        else sndRec(W.auto ? 'shotR' : 'shotP', MZ.clone(), { g: .95, max: 80, ref: 3, wet: .35, tag: 'shot' });
+      } catch (e) { }
+    }
+    try { hearShot(MZ.clone()); } catch (e) { }
+  }
+
+  // bullet tracers and muzzle flashes: one pooled line set and a few sprites
+  const TR_N = 32, trPos = new Float32Array(TR_N * 6), trAge = new Float32Array(TR_N).fill(9);
+  const trGeo = new THREE.BufferGeometry();
+  trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3));
+  const trLines = new THREE.LineSegments(trGeo, new THREE.LineBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: .55 }));
+  trLines.frustumCulled = false; scene.add(trLines);
+  let trI = 0;
+  const TE = new V3();
+  function tracer(o, dir, len) {
+    RCT.set(o, dir); RCT.far = len;
+    const h = RCT.intersectObjects(ENV, false)[0];
+    TE.copy(o).addScaledVector(dir, h ? h.distance : len);
+    const i = trI++ % TR_N;
+    trPos.set([o.x, o.y, o.z, TE.x, TE.y, TE.z], i * 6);
+    trAge[i] = 0;
+    trGeo.attributes.position.needsUpdate = true;
+  }
+  const flashMat = new THREE.SpriteMaterial({ color: 0xffc46a, transparent: true, opacity: .9, depthWrite: false });
+  const flashes = [];
+  for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(flashMat); s.scale.set(.16, .16, .16); s.visible = false; scene.add(s); flashes.push({ s, t: 0 }); }
+  let flI = 0;
+  function flash(d, p) { const f = flashes[flI++ % flashes.length]; f.s.position.copy(p); f.s.visible = true; f.t = .05; }
+  function fxTick(dt) {
+    let any = false;
+    for (let i = 0; i < TR_N; i++) {
+      if (trAge[i] > 5) continue;
+      trAge[i] += dt;
+      if (trAge[i] > .06) { trAge[i] = 9; for (let k = 0; k < 6; k++) trPos[i * 6 + k] = 0; any = true; }
+    }
+    if (any) trGeo.attributes.position.needsUpdate = true;
+    for (const f of flashes) if (f.s.visible && (f.t -= dt) <= 0) f.s.visible = false;
+    shotSnd -= dt;
+  }
+
+  /* ---------- fists ---------- */
+  const NV = new V3(), VV = new V3(), PP = new V3();
+  function punch(d, B) {
+    if (B.target === 'player') { hurtPlayer(rnd(8, 14), d); try { sfxBlunt && sfxBlunt(cam.position, 6); } catch (e) { } return; }
+    const t = B.target, k = Math.random() < .6 ? 'head' : 'chest', b = t.P[k] && t.P[k].b;
+    if (!b || t.P[k].loose) return;
+    PP.set(b.position.x, b.position.y, b.position.z);
+    VV.set(PP.x - d.x, 0, PP.z - d.z).normalize();
+    NV.copy(VV).negate();
+    VV.multiplyScalar(rnd(5.5, 8.5));
+    PP.addScaledVector(NV, .09);
+    try { bluntHit(t, k, PP, NV, VV, { kind: 'fist' }); } catch (e) { bugLog('teamPunch', e); }
+  }
+
+  /* ---------- thinking ---------- */
+  const active = () => DOLLS.some(d => d.team);
+  function canControl(d) {
+    return d.team && d.alive && !d.rag && !d.hold && !d.stag && !d.fst && d.conc >= 35 && d.st !== 'getup' && d.st !== 'grabbed' && d.st !== 'gsit' && !isHeld(d) && !(typeof YARD !== 'undefined' && YARD.active);
+  }
+  function move(d, mx, mz, dt) {
+    const x = d.x, z = d.z;
+    let moved = false;
+    if (!dollBlocked(d.x + mx, d.z, d.gy)) { d.x += mx; moved = true; }
+    if (!dollBlocked(d.x, d.z + mz, d.gy)) { d.z += mz; moved = true; }
+    if (!moved && (mx || mz)) {
+      // slide around whatever is in the way
+      const s = d.tm.strafe;
+      if (!dollBlocked(d.x - mz * s, d.z + mx * s, d.gy)) { d.x -= mz * s; d.z += mx * s; } else d.tm.strafe = -s;
+    }
+    d.vx = dt > 0 ? (d.x - x) / dt : 0; d.vz = dt > 0 ? (d.z - z) / dt : 0;
+    d.spd = Math.hypot(d.vx, d.vz);
+    d.gy = groundY(d.x, d.z, d.gy);
+  }
+  const TP = new V3();
+  function teamThink(d, dt) {
+    const B = brain(d), mode = modeOf(d.team), w = weaponOf(d.team), G = GUN[w];
+    d.fear = 0; d.path = null; d.knowsGun = false;
+    if (mode === 'AI off') { d.st = 'idle'; d.spd = d.vx = d.vz = 0; B.target = null; return true; }
+    if (d.aimed && playerTeam() !== d.team) B.alert = Math.max(B.alert, 20);
+    B.alert = Math.max(0, B.alert - dt);
+    const hunting = mode === 'Aggressive' || B.alert > 0;
+    if (!hunting) { B.target = null; return false; }
+    B.seeT -= dt;
+    if (B.seeT <= 0 || (B.target && B.target !== 'player' && !enemyOk(B.target))) { B.seeT = rnd(.3, .5); pickTarget(d, B); }
+    if (!B.target) {
+      if (mode === 'Aggressive') return false;
+      return false;
+    }
+    targetPoint(B.target, TP);
+    const dx = TP.x - d.x, dz = TP.z - d.z, dist = Math.hypot(dx, dz) || .01, nx = dx / dist, nz = dz / dist;
+    B.dist = dist;
+    face(d, TP, dt, 7);
+    d.lookP = TP.clone();
+    headOf(d, HEADP);
+    B.pitch = Math.atan2(TP.y - (HEADP.y - .15), dist);
+    if (!G) {
+      // fists: close in and swing
+      d.st = 'tmMove';
+      B.punch = Math.max(0, B.punch - dt);
+      if (dist > .85) move(d, nx * dt * 2.6, nz * dt * 2.6, dt);
+      else { move(d, 0, 0, dt); d.st = 'tmAim'; if (B.punch <= 0) { B.punch = rnd(.7, 1.2); B.swing = .22; punch(d, B); } }
+      B.swing = Math.max(0, (B.swing || 0) - dt);
+      return true;
+    }
+    if (B.mag <= 0 && B.reload <= 0) B.reload = G.reload;
+    if (B.reload > 0) { B.reload -= dt; if (B.reload <= 0) B.mag = G.mag; }
+    // close the distance until it has a clear shot within its range; back off if far too close
+    let mx = 0, mz = 0, spd = 0;
+    if (!B.sees || dist > G.range) { mx = nx; mz = nz; spd = B.sees ? 1.6 : 2.9; }
+    else if (dist < G.range * .35) { mx = -nx; mz = -nz; spd = 1.2; }
+    else {
+      B.strafeT -= dt;
+      if (B.strafeT <= 0) { B.strafeT = rnd(1, 2.6); B.strafe = Math.random() < .5 ? -1 : 1; B.stand = Math.random() < .55; }
+      if (!B.stand) { mx = -nz * B.strafe; mz = nx * B.strafe; spd = .8; }
+    }
+    if (!B.sees && B.lastSeen && dist > 60) { B.target = null; }
+    move(d, mx * spd * dt, mz * spd * dt, dt);
+    d.st = d.spd > .15 ? 'tmMove' : 'tmAim';
+    // turn to face before shooting; fire in its rhythm
+    let da = Math.atan2(dx, dz) - d.h; da = Math.atan2(Math.sin(da), Math.cos(da));
+    B.aim = Math.abs(da) < .25 ? Math.min(1, B.aim + dt * 2.5) : Math.max(0, B.aim - dt * 4);
+    B.cool -= dt;
+    if (B.sees && B.aim > .6 && B.reload <= 0 && B.mag > 0 && B.cool <= 0 && dist < G.range * 1.6) {
+      fire(d, B, G);
+      B.mag--;
+      if (G.burst) {
+        if (B.burst <= 0) B.burst = ri(G.burst[1] - G.burst[0] + 1) + G.burst[0];
+        B.burst--;
+        B.cool = B.burst > 0 ? rnd(G.cd[0], G.cd[1]) : rnd(G.rest[0], G.rest[1]);
+      } else B.cool = rnd(G.cd[0], G.cd[1]);
+    }
+    return true;
+  }
+
+  /* ---------- aiming pose ---------- */
+  const RYQ = new Q4();
+  function armPose(d, sh, el, ab, ry, side) {
+    if (side > 0) { jq(d, 'uaR', -sh, 0, ab); d.J.uaR.premultiply(RYQ.setFromAxisAngle(UPV, -ry)); jq(d, 'laR', -el, 0, 0); }
+    else { jq(d, 'uaL', -sh, 0, -ab); d.J.uaL.premultiply(RYQ.setFromAxisAngle(UPV, ry)); jq(d, 'laL', -el, 0, 0); }
+  }
+  function teamPose(d) {
+    const B = d.tm, G = GUN[weaponOf(d.team)];
+    const up = clamp(B.pitch || 0, -.8, .8), ready = B.target ? 1 : 0;
+    if (!G) {
+      const sw = B.swing > 0 ? Math.sin(Math.PI * (1 - B.swing / .22)) : 0;
+      armPose(d, .7 + sw * .9, 1.9 - sw * 1.8, .12, .25, 1);
+      armPose(d, .65, 2.05, .12, .25, -1);
+      d.boost = { uaR: 5, laR: 6, uaL: 3, laL: 3 };
+      return;
+    }
+    if (!ready) {
+      armPose(d, .35, .9, .1, .2, 1);
+      if (G.two) armPose(d, .55, 1.1, .05, .55, -1);
+      d.boost = { uaR: 2.5, laR: 2.5, uaL: 2, laL: 2 };
+      return;
+    }
+    if (G.two) { armPose(d, .7 + up * .7, 1.45, .4, .1, 1); armPose(d, 1.3 + up, .4, 0, .6, -1); }
+    else { armPose(d, 1.5 + up, .05, 0, .28, 1); armPose(d, 1.42 + up, .35, 0, .55, -1); }
+    jq(d, 'head', -up * .7, 0, 0);
+    d.boost = { uaR: 6, laR: 7, uaL: 5, laL: 6, chest: 1.5 };
+  }
+
+  // the arms are eased onto the aim directly as well, so they hold steady instead of sagging
+  const FOLLOW = new Q4();
+  function holdArms(d, dt) {
+    for (const n of ['uaR', 'laR', 'uaL', 'laL']) {
+      const P = d.P[n];
+      if (!P || P.loose || !P.pose) continue;
+      const w = 1 - Math.exp(-16 * dt), b = P.b, T = P.pose, q = b.quaternion;
+      b.position.x += (T.p.x - b.position.x) * w; b.position.y += (T.p.y - b.position.y) * w; b.position.z += (T.p.z - b.position.z) * w;
+      FOLLOW.set(q.x, q.y, q.z, q.w).slerp(T.q, w);
+      q.set(FOLLOW.x, FOLLOW.y, FOLLOW.z, FOLLOW.w);
+    }
+  }
+  const GQ = new Q4(), GE = new THREE.Euler(0, 0, 0, 'YXZ'), HV = new V3();
+  function syncGun(d) {
+    const g = d.tmGun;
+    if (!g) return;
+    const P = d.P.laR;
+    if (!P || P.loose) { g.visible = false; return; }
+    const b = P.b, q = b.quaternion;
+    GQ.set(q.x, q.y, q.z, q.w);
+    HV.set(0, -.2, 0).applyQuaternion(GQ).add(TV.set(b.position.x, b.position.y, b.position.z));
+    g.position.copy(HV);
+    if (!d.rag && d.tm && d.tm.target) { GE.set(-(d.tm.pitch || 0), d.h, 0); g.quaternion.setFromEuler(GE); }
+    else {
+      // lowered or limp: the gun follows the hand
+      g.quaternion.copy(GQ).multiply(RYQ.setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2));
+    }
+    g.visible = true;
+  }
+
+  /* ---------- hooks ---------- */
+  WALKST.tmMove = 1;
+  try { ST.tmMove = 'Advancing'; ST.tmAim = 'Fighting'; } catch (e) { }
+  const T_think = think;
+  think = function (d, dt) {
+    if (canControl(d)) { try { if (teamThink(d, dt)) return; } catch (e) { bugLog('teamThink', e); } }
+    else if (d.tm) d.tm.target = null;
+    return T_think(d, dt);
+  };
+  const T_animate = animate;
+  animate = function (d, dt) {
+    T_animate(d, dt);
+    if (d.tm && canControl(d) && (d.st === 'tmMove' || d.st === 'tmAim' || d.tm.target)) teamPose(d);
+  };
+  const T_postRag = postRag;
+  postRag = function (d, dt) {
+    T_postRag(d, dt);
+    if (d.tm && d.tm.target && canControl(d) && GUN[weaponOf(d.team)]) holdArms(d, dt);
+  };
+  // other Pushes on a team don't run from gunfire: they take it as a call to fight
+  const T_hearShot = hearShot;
+  hearShot = function (p) {
+    const keep = [];
+    for (const d of DOLLS) {
+      if (!d.team || modeOf(d.team) === 'AI off' || !d.alive) continue;
+      if (p.distanceTo(d.P.head.b.position) < 45) brain(d).alert = Math.max(brain(d).alert, 25);
+      keep.push([d, d.deafT]);
+      d.deafT = TNOW + 1e-3;
+    }
+    try { T_hearShot(p); } finally { for (const [d, v] of keep) d.deafT = v; }
+  };
+  // no friendly fire, from Pushes or from the player
+  const T_hitDoll = hitDoll;
+  hitDoll = function (d, obj, pt, nrm, dir, W, dist, budget) {
+    if (d.team && (SHOOTER ? (SHOOTER === d || SHOOTER.team === d.team) : playerTeam() === d.team)) return { left: budget, p: pt };
+    if (d.team) { const B = brain(d); B.alert = Math.max(B.alert, 30); d.tmHitT = TNOW; }
+    return T_hitDoll(d, obj, pt, nrm, dir, W, dist, budget);
+  };
+  const T_removeDoll = removeDoll;
+  removeDoll = function (d) { undress(d); return T_removeDoll(d); };
+  const T_frame = frame;
+  frame = function (rdt, dt) {
+    T_frame(rdt, dt);
+    try {
+      for (const d of DOLLS) { if (d.team) { syncMarks(d); syncGun(d); } }
+      fxTick(dt);
+      playerTick(dt);
+      hud();
+    } catch (e) { bugLog('teams', e); }
+  };
+
+  /* ---------- spawning ---------- */
+  function zone(t) {
+    if (typeof WORLD !== 'undefined' && WORLD.active) return WORLD.zone(t);
+    return t === 1 ? { x: -15, z: 2, w: 6, d: 16, face: Math.PI / 2 } : { x: 15, z: 2, w: 6, d: 16, face: -Math.PI / 2 };
+  }
+  function spawnTeams() {
+    if (typeof YARD !== 'undefined' && YARD.active) { toast('Teams fight on the other maps'); return; }
+    for (const d of DOLLS.slice()) if (d.team) removeDoll(d);
+    const cap = VR.on ? 20 : 32;
+    for (const t of [1, 2]) {
+      const Z = zone(t), n = Math.min(S['n' + t], cap / 2);
+      for (let i = 0; i < n; i++) {
+        let x = 0, z = 0;
+        for (let k = 0; k < 30; k++) { x = Z.x + rnd(-Z.w / 2, Z.w / 2); z = Z.z + rnd(-Z.d / 2, Z.d / 2); if (!dollBlocked(x, z, 0)) break; }
+        const d = makeDoll(x, z, Z.face + rnd(-.3, .3));
+        if (!d) continue;
+        d.team = t; brain(d).mag = (GUN[weaponOf(t)] || {}).mag || 0;
+        dress(d);
+      }
+    }
+    toast(colorOf(1) + ' vs ' + colorOf(2));
+  }
+  function clearAll() { while (DOLLS.length) removeDoll(DOLLS[0]); }
+  function restyle() { for (const d of DOLLS) if (d.team) { dress(d); const B = brain(d); B.mag = (GUN[weaponOf(d.team)] || {}).mag || 0; } }
+
+  /* ---------- small score line ---------- */
+  const score = document.createElement('div');
+  score.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:8;font:800 14px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:8px;display:none;letter-spacing:.04em';
+  document.body.append(score);
+  let hudT = 0;
+  function hud() {
+    hudT -= 1 / 60;
+    if (hudT > 0) return;
+    hudT = .25;
+    if (!active() || VR.on) { score.style.display = 'none'; return; }
+    const up = t => DOLLS.filter(d => d.team === t && enemyOk(d)).length;
+    const c1 = colorOf(1), c2 = colorOf(2);
+    score.style.display = '';
+    score.innerHTML = `<span style="color:${c1 === 'Red' ? '#ff6b5e' : '#6fa0ff'}">${c1} ${up(1)}</span> · <span style="color:${c2 === 'Red' ? '#ff6b5e' : '#6fa0ff'}">${c2} ${up(2)}</span>` + (S.player !== 'Neutral' ? ` · you: ${S.player}` : '');
+  }
+
+  /* ---------- menus ---------- */
+  function setOpt(k, v) {
+    S[k] = v;
+    if (k === 'n1' || k === 'n2') S[k] = clamp(+v | 0, 1, 12);
+    save();
+    if (k === 't1' || k === 'w1' || k === 'w2') restyle();
+  }
+  LOADOUT.registerTab('Teams', ({ body, el, sel, rebuild, close }) => {
+    body.append(sel('You', ['Neutral', 'Red', 'Blue'], S.player, v => { setOpt('player', v); rebuild(); }));
+    body.append(sel('Team 1 colour', ['Red', 'Blue'], S.t1, v => { setOpt('t1', v); rebuild(); }));
+    for (const t of [1, 2]) {
+      body.append(el('h4', { textContent: 'Team ' + t + ' · ' + colorOf(t), style: 'margin:12px 0 4px;color:' + (colorOf(t) === 'Red' ? '#ff6b5e' : '#6fa0ff') }));
+      body.append(sel('Weapon', WEAPONS, S['w' + t], v => setOpt('w' + t, v)));
+      body.append(sel('Behaviour', MODES, S['m' + t], v => setOpt('m' + t, v)));
+      body.append(sel('Pushes', ['1', '2', '3', '4', '6', '8', '10', '12'], String(S['n' + t]), v => setOpt('n' + t, v)));
+    }
+    body.append(el('p', { textContent: 'No friendly fire. Wanderers join in when they hear a shot, get shot at or see a gun pointed at them.', style: 'color:#9aa5b1;font-size:13px' }));
+    body.append(el('div', { className: 'sw' },
+      el('button', { className: 'btn on', textContent: 'Start battle', onclick: () => { spawnTeams(); close(); } }),
+      el('button', { className: 'btn', textContent: 'Clear pushes', onclick: () => { clearAll(); } })));
+  });
+  try { UIPT.teams = 'Teams'; } catch (e) { }
+  const T_vrBtns = vrBtns;
+  vrBtns = function () {
+    if (VR.page !== 'teams') return T_vrBtns();
+    const B = [], W = VPW - 36, half = (W - 10) / 2, add = (t, x, y, w, fn, on) => B.push({ t, x, y, w, h: 46, fn, on });
+    const cyc = (k, list) => () => { setOpt(k, list[(list.indexOf(String(S[k])) + 1) % list.length]); vrPanel(); };
+    add('You: ' + S.player, 18, 110, W, cyc('player', ['Neutral', 'Red', 'Blue']));
+    add('Team 1 colour: ' + S.t1, 18, 162, W, cyc('t1', ['Red', 'Blue']));
+    let y = 220;
+    for (const t of [1, 2]) {
+      add(colorOf(t) + ' weapon: ' + S['w' + t], 18, y, half, cyc('w' + t, WEAPONS));
+      add(S['m' + t], 28 + half, y, half, cyc('m' + t, MODES));
+      add(colorOf(t) + ' pushes: ' + S['n' + t], 18, y + 52, W, cyc('n' + t, ['1', '2', '3', '4', '6', '8', '10', '12']));
+      y += 112;
+    }
+    add('Start battle', 18, y + 6, half, () => { spawnTeams(); VR.page = 'main'; vrPanel(); }, () => true);
+    add('Clear pushes', 28 + half, y + 6, half, () => { clearAll(); vrPanel(); });
+    add('Back', 18, 672, W, () => { VR.page = 'loadout'; vrPanel(); });
+    return B;
+  };
+
+  return { S, spawnTeams, clearAll, colorOf, playerTeam, PH, GUN, mapChanged() { if (active()) spawnTeams(); }, hurtPlayer, respawn };
+})();
+window.__TEAMS = TEAMS;
