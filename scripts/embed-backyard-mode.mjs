@@ -3,10 +3,14 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'slicing.js', 'gore-organs.js', 'wound-grab.js', 'gun-bench.js'];
+const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'slicing.js', 'gore-organs.js', 'wound-grab.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
+  // outfits: a Push can have its own clothed base texture instead of the shared bare skin
+  ["cg.drawImage(d.dec?d.dec.c:SKINBASE,x,y,w,h,x,y,w,h)", "cg.drawImage(d.dec?d.dec.c:(d.outfit||SKINBASE),x,y,w,h,x,y,w,h)"],
+  ["else{cg.drawImage(d.dec?d.dec.c:SKINBASE,0,0);", "else{cg.drawImage(d.dec?d.dec.c:(d.outfit||SKINBASE),0,0);"],
+  ["D.g.drawImage(SKINBASE,0,0);D.n2=", "D.g.drawImage(d.outfit||SKINBASE,0,0);D.n2="],
   // slicing: check every point along the blade for a fast swing, and a fast chop or a running chainsaw goes straight through
   ["for(let i=0;i<N;i+=2){const L=vel[i].length()*dt;if(L<.012)continue;const n=Math.min(24,", "for(let i=0;i<N;i++){const L=vel[i].length()*dt;if(L<.008)continue;const n=Math.min(40,"],
   ["if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve));", "if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve))*(ve>MCUT.v?MCUT.k*(MCUT.part[C.k]||1):1);"],

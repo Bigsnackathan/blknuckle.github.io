@@ -16,9 +16,9 @@ const TEAMS = (() => {
 
   // weapon handling for Pushes: which player weapon it fires, how far it likes to fight, cadence, magazine
   const GUN = {
-    Glox: { wi: 0, range: 10, far: 30, cd: [.32, .55], mag: 17, reload: 1.9, spread: .03, muzzle: [0, .05, .13], two: false },
-    Draco: { wi: 1, range: 17, far: 55, cd: [.09, .12], burst: [3, 6], rest: [.35, .8], mag: 30, reload: 2.6, spread: .04, muzzle: [0, .05, .46], two: true },
-    Shotgun: { wi: 2, range: 8, far: 18, cd: [.85, 1.15], mag: 6, reload: 3.2, spread: .02, muzzle: [0, .06, .64], two: true }
+    Glox: { wi: 0, range: 10, far: 30, cd: [.32, .55], mag: 17, reload: 1.9, spread: .011, muzzle: [0, .05, .13], two: false },
+    Draco: { wi: 1, range: 17, far: 55, cd: [.09, .12], burst: [3, 6], rest: [.35, .8], mag: 30, reload: 2.6, spread: .014, muzzle: [0, .05, .46], two: true },
+    Shotgun: { wi: 2, range: 8, far: 18, cd: [.85, 1.15], mag: 6, reload: 3.2, spread: .01, muzzle: [0, .06, .64], two: true }
   };
 
   /* ---------- simple gun models for Pushes (shared geometry and material) ---------- */
@@ -84,6 +84,7 @@ const TEAMS = (() => {
     d.tmMarks = marks;
     const w = weaponOf(d.team);
     if (GUN[w]) { d.tmGun = merged[w] ? bake(w) : bake(w, TEMPLATE[w]()); scene.add(d.tmGun); }
+    try { if (window.__WARDROBE) __WARDROBE.npcDress(d); } catch (e) { }
   }
   function undress(d) {
     if (d.tmMarks) for (const [, o] of d.tmMarks) scene.remove(o);
@@ -223,7 +224,7 @@ const TEAMS = (() => {
     targetPoint(B.target, AIMP);
     // aim a little high or low on the body, and less steady while moving or under fire
     if (B.target !== 'player') AIMP.y += rnd(-.35, .3);
-    const spread = G.spread * (1 + d.spd * .6 + (TNOW - (d.tmHitT || -9) < 1.5 ? 1 : 0)) * (1 + Math.max(0, B.dist - G.range) / 25);
+    const spread = G.spread * (1 + d.spd * .4 + (TNOW - (d.tmHitT || -9) < 1.5 ? .8 : 0)) * (1 + Math.max(0, B.dist - G.range) / 45);
     SHOOTER = d;
     try {
       for (let i = 0; i < (W.pel || 1); i++) {
@@ -298,6 +299,96 @@ const TEAMS = (() => {
     try { bluntHit(t, k, PP, NV, VV, { kind: 'fist' }); } catch (e) { bugLog('teamPunch', e); }
   }
 
+
+  /* ---------- pathfinding: a walk grid per map, A* with straight-line shortcuts ---------- */
+  const NAV = { key: '', cs: .5, w: 0, h: 0, x0: 0, z0: 0, free: null, obN: -1 };
+  function navKey() { return (typeof WORLD !== 'undefined' && WORLD.active ? WORLD.name : 'arena') + ':' + OB.length; }
+  function navBuild() {
+    const k = navKey();
+    if (NAV.key === k) return;
+    NAV.key = k;
+    const b = typeof WORLD !== 'undefined' && WORLD.active ? WORLD.bounds : [-21.6, 21.6, -21.6, 21.6];
+    NAV.x0 = b[0]; NAV.z0 = b[2];
+    NAV.w = Math.ceil((b[1] - b[0]) / NAV.cs); NAV.h = Math.ceil((b[3] - b[2]) / NAV.cs);
+    NAV.free = new Uint8Array(NAV.w * NAV.h);
+    for (let j = 0; j < NAV.h; j++) for (let i = 0; i < NAV.w; i++)
+      NAV.free[j * NAV.w + i] = dollBlocked(NAV.x0 + (i + .5) * NAV.cs, NAV.z0 + (j + .5) * NAV.cs, 0) ? 0 : 1;
+    NAV.g = new Float32Array(NAV.w * NAV.h); NAV.from = new Int32Array(NAV.w * NAV.h); NAV.seen = new Uint32Array(NAV.w * NAV.h); NAV.stamp = 0;
+  }
+  const cellOf = (x, z) => [clamp(Math.floor((x - NAV.x0) / NAV.cs), 0, NAV.w - 1), clamp(Math.floor((z - NAV.z0) / NAV.cs), 0, NAV.h - 1)];
+  function nearFree(i, j) {
+    if (NAV.free[j * NAV.w + i]) return [i, j];
+    for (let r = 1; r < 6; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      const a = i + di, b = j + dj;
+      if (a >= 0 && b >= 0 && a < NAV.w && b < NAV.h && NAV.free[b * NAV.w + a]) return [a, b];
+    }
+    return null;
+  }
+  function clearLine(ax, az, bx, bz, gy) {
+    const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / .35);
+    for (let i = 1; i <= n; i++) { const t = i / n; if (dollBlocked(ax + (bx - ax) * t, az + (bz - az) * t, gy)) return false; }
+    return true;
+  }
+  const HEAP = [];
+  function findPath(ax, az, bx, bz) {
+    navBuild();
+    const s = nearFree(...cellOf(ax, az)), e = nearFree(...cellOf(bx, bz));
+    if (!s || !e) return null;
+    const W = NAV.w, st = ++NAV.stamp, si = s[1] * W + s[0], ei = e[1] * W + e[0];
+    const hf = i => { const dx = Math.abs(i % W - e[0]), dz = Math.abs((i / W | 0) - e[1]); return Math.max(dx, dz) + .414 * Math.min(dx, dz); };
+    HEAP.length = 0;
+    const push = (f, i) => { HEAP.push([f, i]); let c = HEAP.length - 1; while (c) { const p = (c - 1) >> 1; if (HEAP[p][0] <= HEAP[c][0]) break; [HEAP[p], HEAP[c]] = [HEAP[c], HEAP[p]]; c = p; } };
+    const pop = () => { const top = HEAP[0], last = HEAP.pop(); if (HEAP.length) { HEAP[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, r = l + 1; let m = c; if (l < HEAP.length && HEAP[l][0] < HEAP[m][0]) m = l; if (r < HEAP.length && HEAP[r][0] < HEAP[m][0]) m = r; if (m === c) break; [HEAP[m], HEAP[c]] = [HEAP[c], HEAP[m]]; c = m; } } return top; };
+    NAV.seen[si] = st; NAV.g[si] = 0; NAV.from[si] = -1;
+    push(hf(si), si);
+    let found = false, n = 0;
+    while (HEAP.length && n++ < 9000) {
+      const [, i] = pop();
+      if (i === ei) { found = true; break; }
+      const x = i % W, z = i / W | 0, g0 = NAV.g[i];
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dz) continue;
+        const nx = x + dx, nz = z + dz;
+        if (nx < 0 || nz < 0 || nx >= W || nz >= NAV.h) continue;
+        const j = nz * W + nx;
+        if (!NAV.free[j]) continue;
+        if (dx && dz && (!NAV.free[z * W + nx] || !NAV.free[nz * W + x])) continue;
+        const g = g0 + (dx && dz ? 1.414 : 1);
+        if (NAV.seen[j] === st && NAV.g[j] <= g) continue;
+        NAV.seen[j] = st; NAV.g[j] = g; NAV.from[j] = i;
+        push(g + hf(j), j);
+      }
+    }
+    if (!found) return null;
+    const pts = [];
+    for (let i = ei; i !== -1; i = NAV.from[i]) pts.push([NAV.x0 + (i % W + .5) * NAV.cs, NAV.z0 + ((i / W | 0) + .5) * NAV.cs]);
+    pts.reverse();
+    // shortcut: keep only the corners we cannot see past
+    const out = [];
+    let cx = ax, cz = az, k = 0;
+    while (k < pts.length - 1) {
+      let far = k + 1;
+      for (let m = pts.length - 1; m > k + 1; m--) if (clearLine(cx, cz, pts[m][0], pts[m][1], 0)) { far = m; break; }
+      out.push(pts[far]); cx = pts[far][0]; cz = pts[far][1]; k = far;
+    }
+    out.push([bx, bz]);
+    return out;
+  }
+  // direction to walk toward (tx, tz): straight when the way is clear, otherwise along a path
+  function steer(d, B, tx, tz, dt) {
+    if (clearLine(d.x, d.z, tx, tz, d.gy)) { B.path = null; const L = Math.hypot(tx - d.x, tz - d.z) || 1; return [(tx - d.x) / L, (tz - d.z) / L]; }
+    B.pathT = (B.pathT || 0) - dt;
+    if (!B.path || B.pathT <= 0 || Math.hypot(B.goal[0] - tx, B.goal[1] - tz) > 2.5) {
+      B.pathT = rnd(1, 1.6); B.goal = [tx, tz];
+      B.path = findPath(d.x, d.z, tx, tz);
+    }
+    const P = B.path;
+    if (!P || !P.length) { const L = Math.hypot(tx - d.x, tz - d.z) || 1; return [(tx - d.x) / L, (tz - d.z) / L]; }
+    while (P.length > 1 && Math.hypot(P[0][0] - d.x, P[0][1] - d.z) < .45) P.shift();
+    const L = Math.hypot(P[0][0] - d.x, P[0][1] - d.z) || 1;
+    return [(P[0][0] - d.x) / L, (P[0][1] - d.z) / L];
+  }
+
   /* ---------- thinking ---------- */
   const active = () => DOLLS.some(d => d.team);
   function canControl(d) {
@@ -343,7 +434,7 @@ const TEAMS = (() => {
       // fists: close in and swing
       d.st = 'tmMove';
       B.punch = Math.max(0, B.punch - dt);
-      if (dist > .85) move(d, nx * dt * 2.6, nz * dt * 2.6, dt);
+      if (dist > .85) { const [sx, sz] = steer(d, B, TP.x, TP.z, dt); move(d, sx * dt * 2.6, sz * dt * 2.6, dt); }
       else { move(d, 0, 0, dt); d.st = 'tmAim'; if (B.punch <= 0) { B.punch = rnd(.7, 1.2); B.swing = .22; punch(d, B); } }
       B.swing = Math.max(0, (B.swing || 0) - dt);
       return true;
@@ -353,7 +444,7 @@ const TEAMS = (() => {
     // close the distance until it has a clear shot within its range; back off if far too close
     let mx = 0, mz = 0, spd = 0;
     // with a clear shot inside its reach it holds ground and fights; otherwise it moves up
-    if (!B.sees || dist > G.far || (dist > G.range && B.pushT > 0)) { mx = nx; mz = nz; spd = B.sees ? 1.6 : 2.9; }
+    if (!B.sees || dist > G.far || (dist > G.range && B.pushT > 0)) { [mx, mz] = steer(d, B, TP.x, TP.z, dt); spd = B.sees ? 1.6 : 2.9; }
     else if (dist < G.range * .35) { mx = -nx; mz = -nz; spd = 1.2; }
     else {
       B.strafeT -= dt;

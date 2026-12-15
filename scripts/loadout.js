@@ -114,8 +114,9 @@ const LOADOUT = (() => {
     g.fillText(line, 32, y);
     g.fillStyle = '#1d2229'; g.fillRect(30, 430, 708, 56);
     g.fillStyle = '#58626d'; g.font = '700 22px system-ui,sans-serif';
-    g.fillText('BODY   Shirts · Skin tones · Pants · Accessories', 46, 465);
-    g.fillStyle = '#d8642f'; g.textAlign = 'right'; g.fillText('COMING LATER', 722, 465); g.textAlign = 'left';
+    const Wo = window.__WARDROBE && __WARDROBE.O;
+    g.fillText('BODY', 46, 465);
+    g.fillStyle = '#d8dde3'; g.fillText(Wo ? (Wo.preset === 'Custom' ? Wo.top + ' · ' + Wo.pants : Wo.preset) + ' · ' + Wo.skin : 'coming later', 130, 465);
     btex.needsUpdate = true;
   }
   const GUNS_LABEL = g => A.GUNS[g];
@@ -131,7 +132,9 @@ const LOADOUT = (() => {
 #loMenu select,#loMenu input[type=text]{flex:1;min-width:0;background:#0f1216;color:#fff;border:1px solid #38414b;border-radius:8px;padding:9px;font-size:15px}
 #loMenu .soon{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#loMenu .soon span{padding:9px 14px;border-radius:8px;background:#1d2229;color:#6b7682}
 #loMenu .sw{display:flex;gap:6px;flex-wrap:wrap}#loMenu .sw .btn{min-width:84px}
-#loOpen{white-space:nowrap}`;
+#loOpen{white-space:nowrap}
+#loMenu.side{justify-content:flex-start;padding-left:12px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+#loMenu.side .box{width:min(430px,calc(100% - 24px))}`;
   document.head.appendChild(css);
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
   const menu = el('div', { id: 'loMenu' }), box = el('div', { className: 'box' }), body = el('div');
@@ -163,17 +166,24 @@ const LOADOUT = (() => {
       body.append(el('div', { className: 'sw' }, ...MAP_NAMES.map(m => el('button', { className: 'btn' + (m === P.map ? ' on' : ''), textContent: m, onclick: () => { chooseMap(m); close(); } }))));
     } else if (EXTRA[tab]) {
       EXTRA[tab]({ body, el, sel, rebuild: build, close });
+    } else if (window.__WARDROBE) {
+      const Wd = __WARDROBE, O = Wd.O, ch = () => { redraw(); build(); };
+      body.append(el('div', { className: 'sw' }, ...Object.keys(Wd.PRESETS).map(n => el('button', { className: 'btn' + (n === O.preset ? ' on' : ''), textContent: n, onclick: () => { Wd.set('preset', n); ch(); } }))));
+      const names = { skin: 'Skin tone', top: 'Top', color: 'Colour', pants: 'Pants', shoes: 'Shoes', gloves: 'Gloves', hat: 'Hat', face: 'Face', neck: 'Neck', back: 'Back', vest: 'Vest', belt: 'Belt' };
+      for (const k in names) body.append(sel(names[k], Wd.SLOTS[k], O[k], v => { Wd.set(k, v); ch(); }));
+      body.append(sel('Pushes wear', Wd.NPC, O.npc, v => { Wd.set('npc', v); ch(); }));
     } else {
-      body.append(el('p', { textContent: 'Your whole character is coming later in the game.', style: 'color:#9aa5b1' }),
-        el('div', { className: 'soon' }, ...['Shirts', 'Skin tones', 'Pants', 'Accessories'].map(t => el('span', { textContent: t + ' · soon' }))));
+      body.append(el('p', { textContent: 'Your whole character is coming later in the game.', style: 'color:#9aa5b1' }));
     }
+    menu.classList.toggle('side', tab === 'Body');
+    if (window.__AVATAR) __AVATAR.preview(tab === 'Body' && menu.style.display === 'flex');
   }
   function open() {
     if (document.pointerLockElement) document.exitPointerLock();
-    build();
     menu.style.display = 'flex';
+    build();
   }
-  function close() { menu.style.display = 'none'; }
+  function close() { menu.style.display = 'none'; if (window.__AVATAR) __AVATAR.preview(false); }
   box.append(el('h3', { textContent: 'Loadout' }), tabs, body, el('button', { className: 'btn on', textContent: 'Done', style: 'width:100%;margin-top:10px', onclick: close }));
   menu.append(box);
   menu.addEventListener('pointerdown', e => { if (e.target === menu) close(); });
@@ -197,11 +207,12 @@ const LOADOUT = (() => {
       const guns = Object.keys(A.OPTIONS);
       add('Gun: ' + A.GUNS[VL.gun], 218, () => { VL.gun = guns[(guns.indexOf(VL.gun) + 1) % guns.length]; VL.off = 0; vrPanel(); });
       const slots = Object.keys(A.OPTIONS[VL.gun]);
-      slots.slice(VL.off, VL.off + 5).forEach((s, i) => add(s + ': ' + A.load[VL.gun][s], 280 + i * 54, () => { A.cycle(VL.gun, s, 1); redraw(); vrPanel(); }));
+      slots.slice(VL.off, VL.off + 4).forEach((s, i) => add(s + ': ' + A.load[VL.gun][s], 276 + i * 54, () => { A.cycle(VL.gun, s, 1); redraw(); vrPanel(); }));
       const half = (W - 10) / 2;
-      B.push({ t: '◀ Prev', x: 18, y: 560, w: half, h: 46, fn: () => { VL.off = Math.max(0, VL.off - 5); vrPanel(); } });
-      B.push({ t: 'More ▶', x: 28 + half, y: 560, w: half, h: 46, fn: () => { if (VL.off + 5 < slots.length) VL.off += 5; vrPanel(); } });
-      add('Teams and battles ▶', 616, () => { VR.page = 'teams'; vrPanel(); }, 46);
+      B.push({ t: '◀ Prev', x: 18, y: 496, w: half, h: 46, fn: () => { VL.off = Math.max(0, VL.off - 4); vrPanel(); } });
+      B.push({ t: 'More ▶', x: 28 + half, y: 496, w: half, h: 46, fn: () => { if (VL.off + 4 < slots.length) VL.off += 4; vrPanel(); } });
+      add('Teams and battles ▶', 556, () => { VR.page = 'teams'; vrPanel(); }, 46);
+      add('Body and outfit ▶', 610, () => { VR.page = 'body'; vrPanel(); }, 46);
       add('Back', 672, () => { VR.page = 'main'; vrPanel(); }, 50);
       return B;
     }

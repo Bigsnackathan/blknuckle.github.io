@@ -28,10 +28,12 @@ The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Pus
 
 ## Loadout, guns and maps
 
-- **Loadout board** stands near the spawn point. Open the menu with the Loadout button or the B key (VR: wrist menu, Loadout). Choose name, glove colour, gun parts and map. Body options (shirts, skin tones, pants, accessories) are listed as coming later.
+- **Loadout board** stands near the spawn point. Open the menu with the Loadout button or the B key (VR: wrist menu, Loadout). Choose name, glove colour, gun parts and map. The Body tab dresses your character: outfit presets (Casual, Soldier, Winter, Cowboy, Suit, Gym, Astronaut, Firefighter, Pirate) or single pieces (skin tone, top and colour, pants, shoes, gloves, hat, face, neck, back, vest, belt), with a live front view. Pushes can wear their shorts, random outfits or team uniforms.
+- You have a full body on the same rig as the Pushes. It walks with you, wears your outfit and casts your shadow; look down to see it. In VR its arms follow your controllers.
 - **Glox** pistol family: Glox 17, 19, 34 and 40. Slide, frame and magazine base colours; extended (33) and drum (50) magazines; red dot sight, compensator or suppressor, flashlight, laser, and a full-auto switch. Each part has its own mount point, so any combination fits without overlapping.
 - Red dot, muzzle devices, light and laser also fit the Draco, rifle and shotgun where they have a mount. Draco gets furniture colours and a 75-round drum.
 - Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard, Trenches, City and Backyard. Trenches is a battlefield with two trench lines, bunkers, wire and craters. City has streets, cars, shops, a warehouse and two-storey apartments you can walk into and climb.
+- Team Pushes find their way around buildings, cover and trench walls with pathfinding.
 - Teams (Loadout → Teams, or VR menu → Loadout → Teams and battles): pick your side (Neutral, Red or Blue), team colours, each team's weapon (Fists, Glox, Draco, Shotgun), behaviour (Aggressive, Wander, AI off) and size, then Start battle. No friendly fire. Wanderers join in when they hear a shot, get shot or see a gun pointed at them. If you wear a colour the other side shoots at you; you respawn after being taken out.
 - Time: ◀ ▶ arrows next to the Time button (or [ and ]) step from ×0.2 to ×10.
 - Gun bench: the Guns tab shows the gun in 3D; drag to turn it, tap a dot to change that part.
