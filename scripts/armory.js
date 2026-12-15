@@ -313,7 +313,8 @@ const ARMORY = (() => {
   const AR_sfxShot = sfxShot;
   sfxShot = function (W) {
     const g = equipped();
-    if (g && load[g].muzzle === 'Suppressor') { MECH.play('slback', null, .55); MECH.play('action', null, .5); return; }
+    // a suppressed shot is also a quiet one: hearShot (teams.js) only lets Pushes very close by hear it
+    if (g && load[g].muzzle === 'Suppressor') { window.__QUIET = TNOW; MECH.play('slback', null, .55); MECH.play('action', null, .5); return; }
     return AR_sfxShot(W);
   };
 

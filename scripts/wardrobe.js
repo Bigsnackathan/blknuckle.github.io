@@ -5,16 +5,16 @@ const WARDROBE = (() => {
   const KEY = 'blk.outfit.v1';
   const COLORS = { Red: '#c4302b', Blue: '#2f5fb8', Black: '#1d1f22', White: '#e9e9e6', Grey: '#8d9094', Green: '#3d7a45', Yellow: '#e2b62f', Purple: '#6b2cd9', Orange: '#e06a1f', Pink: '#e07aa8', Navy: '#1e2a4a', Brown: '#6b4427' };
   const SKINS = { 'Tone 1': '#f1d2b6', 'Tone 2': '#e2b897', 'Tone 3': '#b5a08a', 'Tone 4': '#c08a63', 'Tone 5': '#9a6a48', 'Tone 6': '#6e4a33', 'Tone 7': '#4a3123' };
-  const TOPS = ['None', 'T-shirt', 'Tank top', 'Hoodie', 'Flannel', 'Hawaiian shirt', 'Leather jacket', 'Varsity jacket', 'Suit jacket', 'Puffer jacket', 'Camo shirt', 'Cowboy vest', 'Firefighter coat', 'Astronaut suit', 'Pirate coat'];
-  const PANTS = ['Push shorts', 'Jeans', 'Ripped jeans', 'Dark jeans', 'Camo', 'Joggers', 'Khaki', 'Red sweats', 'Plaid', 'Overalls', 'Purple shorts', 'Green cargo', 'Orange cargo', 'Suit pants', 'Firefighter', 'Astronaut', 'Pirate stripes'];
-  const SHOES = ['Barefoot', 'Sneakers', 'Boots', 'Black boots', 'Dress shoes', 'Space boots'];
-  const GLOVES = ['None', 'Black', 'Olive', 'White', 'Brown'];
-  const HATS = ['None', 'Cap', 'Cap backwards', 'Cowboy hat', 'Beanie', 'Military helmet', 'Chef hat', 'Fire helmet', 'Pirate hat', 'Headband', 'Space helmet'];
-  const FACES = ['None', 'Sunglasses', 'Eye patch', 'Headphones'];
-  const NECKS = ['None', 'Scarf'];
-  const BACKS = ['None', 'Backpack'];
-  const VESTS = ['None', 'Plate carrier'];
-  const BELTS = ['None', 'Belt', 'Cowboy belt'];
+  const TOPS = ['None', 'T-shirt', 'Tank top', 'Hoodie', 'Flannel', 'Hawaiian shirt', 'Leather jacket', 'Varsity jacket', 'Suit jacket', 'Puffer jacket', 'Camo shirt', 'Cowboy vest', 'Firefighter coat', 'Astronaut suit', 'Pirate coat', 'Tactical jacket', 'Streetwear hoodie', 'Biker jacket', 'Viper varsity'];
+  const PANTS = ['Push shorts', 'Jeans', 'Ripped jeans', 'Dark jeans', 'Camo', 'Joggers', 'Khaki', 'Red sweats', 'Plaid', 'Overalls', 'Purple shorts', 'Green cargo', 'Orange cargo', 'Suit pants', 'Firefighter', 'Astronaut', 'Pirate stripes', 'Tactical cargo', 'Baggy jeans', 'Black ripped jeans', 'Viper joggers'];
+  const SHOES = ['Barefoot', 'Sneakers', 'Boots', 'Black boots', 'Dress shoes', 'Space boots', 'Biker boots', 'Viper sneakers'];
+  const GLOVES = ['None', 'Black', 'Olive', 'White', 'Brown', 'Fingerless'];
+  const HATS = ['None', 'Cap', 'Cap backwards', 'Cowboy hat', 'Beanie', 'Military helmet', 'Chef hat', 'Fire helmet', 'Pirate hat', 'Headband', 'Space helmet', 'Tactical hood', 'Skull bandana', 'Green cap backwards', 'Black cap backwards'];
+  const FACES = ['None', 'Sunglasses', 'Eye patch', 'Headphones', 'Balaclava', 'Viper bandana'];
+  const NECKS = ['None', 'Scarf', 'Neck headphones', 'Gold chain'];
+  const BACKS = ['None', 'Backpack', 'Crossbody bag'];
+  const VESTS = ['None', 'Plate carrier', 'Black plate carrier'];
+  const BELTS = ['None', 'Belt', 'Cowboy belt', 'Studded belt', 'Wallet chain'];
   const SLOTS = { skin: Object.keys(SKINS), top: TOPS, color: Object.keys(COLORS), pants: PANTS, shoes: SHOES, gloves: GLOVES, hat: HATS, face: FACES, neck: NECKS, back: BACKS, vest: VESTS, belt: BELTS };
   const PRESETS = {
     'Push classic': { top: 'None', pants: 'Push shorts', shoes: 'Barefoot', gloves: 'None', hat: 'None', face: 'None', neck: 'None', back: 'None', vest: 'None', belt: 'None' },
@@ -26,7 +26,11 @@ const WARDROBE = (() => {
     'Gym': { top: 'Tank top', color: 'Grey', pants: 'Joggers', shoes: 'Sneakers', gloves: 'None', hat: 'Headband', face: 'None', neck: 'None', back: 'None', vest: 'None', belt: 'None' },
     'Astronaut': { top: 'Astronaut suit', pants: 'Astronaut', shoes: 'Space boots', gloves: 'White', hat: 'Space helmet', face: 'None', neck: 'None', back: 'None', vest: 'None', belt: 'None' },
     'Firefighter': { top: 'Firefighter coat', pants: 'Firefighter', shoes: 'Black boots', gloves: 'Black', hat: 'Fire helmet', face: 'None', neck: 'None', back: 'None', vest: 'None', belt: 'None' },
-    'Pirate': { top: 'Pirate coat', pants: 'Pirate stripes', shoes: 'Boots', gloves: 'None', hat: 'Pirate hat', face: 'Eye patch', neck: 'None', back: 'None', vest: 'None', belt: 'Belt' }
+    'Pirate': { top: 'Pirate coat', pants: 'Pirate stripes', shoes: 'Boots', gloves: 'None', hat: 'Pirate hat', face: 'Eye patch', neck: 'None', back: 'None', vest: 'None', belt: 'Belt' },
+    'Tactical': { top: 'Tactical jacket', pants: 'Tactical cargo', shoes: 'Black boots', gloves: 'Black', hat: 'Tactical hood', face: 'Balaclava', neck: 'None', back: 'None', vest: 'Black plate carrier', belt: 'Belt' },
+    'Streetwear': { top: 'Streetwear hoodie', pants: 'Baggy jeans', shoes: 'Sneakers', gloves: 'None', hat: 'Green cap backwards', face: 'None', neck: 'Neck headphones', back: 'Crossbody bag', vest: 'None', belt: 'Wallet chain' },
+    'Iron Skulls': { top: 'Biker jacket', pants: 'Black ripped jeans', shoes: 'Biker boots', gloves: 'Fingerless', hat: 'Skull bandana', face: 'Sunglasses', neck: 'None', back: 'None', vest: 'None', belt: 'Studded belt' },
+    'Neon Vipers': { top: 'Viper varsity', pants: 'Viper joggers', shoes: 'Viper sneakers', gloves: 'None', hat: 'Black cap backwards', face: 'Viper bandana', neck: 'Gold chain', back: 'None', vest: 'None', belt: 'None' }
   };
   const O = Object.assign({ preset: 'Casual', skin: 'Tone 3', color: 'Red', npc: 'Push shorts' }, PRESETS.Casual);
   try { Object.assign(O, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
@@ -108,6 +112,13 @@ const WARDROBE = (() => {
       case 'Firefighter': pant('#d9b22e', () => { for (const L of legs) { P.rect(L, .46, .41, '#c9cfd4'); P.rect(L, .2, .16, '#c9cfd4'); } }); break;
       case 'Astronaut': pant('#e4e4e0', () => { for (const L of legs) { P.rect(L, .55, .5, '#b9b9b5'); P.rect(L, .7, .66, '#c64a3a', .2, .3); } }); break;
       case 'Pirate stripes': pant('#e4ddc8', () => { P.stripesV(T, .99, .795, '#e4ddc8', '#4d4a52', 8); for (const L of legs) P.stripesV(L, .95, .45, '#e4ddc8', '#4d4a52', 8); }, .45); break;
+      case 'Tactical cargo': pant('#1b1c1e', () => {
+        P.noise(T, .99, .795, ['rgba(255,255,255,.04)'], 120, 3, 41);
+        for (const L of legs) { P.noise(L, .95, .1, ['rgba(255,255,255,.04)'], 120, 3, 42); P.rect(L, .53, .4, '#0b0b0c', 0, .14); P.rect(L, .53, .4, '#0b0b0c', .86, 1); P.rect(L, .75, .58, '#141516', .2, .31); P.rect(L, .75, .58, '#141516', .69, .8); P.line(L, .75, .006, '#2a2b2e'); }
+      }); break;
+      case 'Baggy jeans': pant('#6a8fc0', () => { denim(0, 43)(); for (const L of legs) { P.rect(L, .53, .49, skin, .03, .18); P.rect(L, .47, .46, '#eef1f5', .03, .18); P.rect(L, .16, .1, '#86a6d0'); P.line(L, .16, .006, '#4a6a98'); } }); break;
+      case 'Black ripped jeans': pant('#27282b', () => { denim(0, 44)(); for (const L of legs) { P.rect(L, .54, .5, skin, .04, .15); P.rect(L, .5, .49, '#cfcfcf', .04, .15); P.rect(L, .72, .7, skin, .87, .95); } }); break;
+      case 'Viper joggers': pant('#151517', () => { for (const L of legs) { P.rect(L, .95, .1, '#8ee03a', .225, .275); P.rect(L, .95, .1, '#8ee03a', .725, .775); P.rect(L, .7, .66, '#8ee03a', .3, .4); P.rect(L, .5, .46, '#8ee03a', .62, .7); P.rect(L, .13, .1, '#2a2a2c'); } P.front(T, .99, .9, '#8ee03a', .006); }); break;
       default: // Push shorts
         P.rect(T, .975, .795, '#6b2cd9'); P.line(T, .975, .017);
         for (const L of legs) { P.rect(L, .95, .63, '#6b2cd9'); P.line(L, .63, .018); P.rect(L, .95, .63, INK, .234, .266); P.rect(L, .95, .63, INK, .734, .766); }
@@ -129,6 +140,42 @@ const WARDROBE = (() => {
       case 'Cowboy vest': shirt('#333', .96, .87, () => { for (const A of arms) P.plaid(A, 1.5, .87, col, '#2a2a2a'); P.plaid(T, 1.47, .96, col, '#2a2a2a'); P.rect(T, 1.44, .96, '#6b4427', .1, .9); P.noise(T, 1.44, .96, ['rgba(0,0,0,.15)'], 120, 3, 4, .1, .9); }); break;
       case 'Firefighter coat': shirt('#202225', .86, .87, () => { for (const t of [1.2, .95]) { P.rect(T, t + .025, t - .025, '#d9b22e'); P.line(T, t, .012, '#c9cfd4'); } for (const A of arms) { P.rect(A, 1.0, .95, '#d9b22e'); P.line(A, .975, .012, '#c9cfd4'); } P.front(T, 1.47, .86, '#111', .006); }); break;
       case 'Astronaut suit': shirt('#e4e4e0', .97, .87, () => { P.rect(T, 1.3, 1.18, '#2b56b8', .05, .14); P.rect(T, 1.3, 1.18, '#c64a3a', .86, .95); P.front(T, 1.2, 1.05, '#9aa', .05); for (const A of arms) P.rect(A, 1.36, 1.3, '#2b56b8', .2, .3); }); break;
+      case 'Tactical jacket': shirt('#18191b', .9, .87, () => {
+        P.noise(T, 1.47, .9, ['rgba(255,255,255,.035)'], 160, 3, 51);
+        for (const A of arms) { P.noise(A, 1.5, .87, ['rgba(255,255,255,.035)'], 80, 3, 52 + A.rect[0]); P.rect(A, 1.36, 1.3, '#0d0d0e', .6, .95); }
+        P.front(T, 1.47, .9, '#3a3b3e', .004); P.rect(T, 1.47, 1.38, '#0d0d0e');
+      }); break;
+      case 'Streetwear hoodie': {
+        const base = '#d8c7a4';
+        P.rect(T, .93, .87, '#f1f1ee');
+        shirt(base, .93, .87, () => {
+          P.front(T, 1.08, .94, '#c9b791', .13); P.rect(T, 1.47, 1.4, '#c4b28c'); P.front(T, 1.4, 1.25, '#f3f0e8', .006);
+          // scribbled graphic across the chest
+          const r = rng(61);
+          P.clip(T, 1.34, 1.12, (x, y, w, h) => { g.strokeStyle = '#3b3a38'; g.lineWidth = 1.4; for (let k = 0; k < 2; k++) { const cx = x + k * w; for (let i = 0; i < 14; i++) { g.beginPath(); const sx = cx - 22 + r() * 44, sy = y + r() * h; g.moveTo(sx, sy); g.bezierCurveTo(sx + r() * 10, sy - 6, sx + r() * 12, sy + 6, sx + 6 + r() * 10, sy + r() * 4); g.stroke(); } } });
+          for (const A of arms) P.rect(A, .9, .87, '#c4b28c');
+        });
+        break;
+      }
+      case 'Biker jacket': shirt('#1c1c1e', .93, .87, () => {
+        P.noise(T, 1.47, .93, ['rgba(255,255,255,.07)', 'rgba(0,0,0,.2)'], 220, 3, 71);
+        for (const A of arms) P.noise(A, 1.5, .87, ['rgba(255,255,255,.07)'], 90, 3, 72 + A.rect[0]);
+        // open front: the dark hoodie underneath, with a skull on it
+        P.front(T, 1.47, .93, '#2c2d30', .085);
+        P.clip(T, 1.36, 1.1, (x, y, w, h) => { for (const cx of [x, x + w]) { g.fillStyle = '#d9d9d5'; g.beginPath(); g.ellipse(cx, y + h * .42, 9, 10, 0, 0, TAU); g.fill(); g.fillRect(cx - 5, y + h * .55, 10, 8); g.fillStyle = '#2c2d30'; g.beginPath(); g.ellipse(cx - 3.5, y + h * .42, 2.6, 3, 0, 0, TAU); g.ellipse(cx + 3.5, y + h * .42, 2.6, 3, 0, 0, TAU); g.fill(); g.strokeStyle = '#d9d9d5'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 14, y + h * .8); g.lineTo(cx + 14, y + h * .95); g.moveTo(cx + 14, y + h * .8); g.lineTo(cx - 14, y + h * .95); g.stroke(); } });
+        P.front(T, 1.47, .93, '#9a9a9a', .089); P.front(T, 1.47, .93, '#2c2d30', .085);
+        P.rect(T, 1.47, 1.36, '#111', .08, .16); P.rect(T, 1.47, 1.36, '#111', .84, .92);
+        P.rect(T, 1.25, 1.17, '#7a2a24', .17, .23);
+      }); break;
+      case 'Viper varsity': shirt('#7a2fd0', .93, .87, () => {
+        for (const A of arms) { P.rect(A, 1.5, .87, '#8ee03a'); P.rect(A, .9, .87, '#151517'); P.line(A, .895, .006, '#7a2fd0'); P.rect(A, .97, .93, '#7a2fd0'); }
+        P.front(T, 1.47, .93, skin, .07);
+        P.front(T, 1.47, .93, '#8ee03a', .078); P.front(T, 1.47, .93, skin, .07);
+        P.rect(T, .97, .93, '#151517', .08, .92); P.line(T, .95, .008, '#8ee03a');
+        P.rect(T, 1.3, 1.2, '#8ee03a', .11, .17); P.rect(T, 1.28, 1.22, '#151517', .125, .155);
+        P.clip(T, 1.32, 1.17, (x, y, w, h) => { g.fillStyle = '#8ee03a'; g.font = '900 13px system-ui,sans-serif'; g.fillText('V', x + w * .86, y + h * .75); });
+        P.line(T, 1.215, .012, '#1d1d1f');
+      }); break;
       case 'Pirate coat': shirt('#9a1f22', .985, .87, () => {
         P.front(T, 1.47, 1.05, '#ece5d2', .08);
         P.front(T, 1.47, .985, '#d8b040', .095); P.front(T, 1.47, .985, '#ece5d2', .08); P.front(T, 1.47, 1.05, '#ece5d2', .08);
@@ -138,8 +185,8 @@ const WARDROBE = (() => {
       }); break;
     }
     /* gloves, shoes */
-    const gl = { Black: '#1a1a1c', Olive: '#5b6440', White: '#e4e4e0', Brown: '#6b4427' }[o.gloves];
-    if (gl) for (const A of arms) P.rect(A, .87, .765, gl);
+    const gl = { Black: '#1a1a1c', Olive: '#5b6440', White: '#e4e4e0', Brown: '#6b4427', Fingerless: '#1a1a1c' }[o.gloves];
+    if (gl) for (const A of arms) P.rect(A, .87, o.gloves === 'Fingerless' ? .8 : .765, gl);
     const shoe = (base, sole, top) => {
       for (const F of feet) { P.rect(F, -.05, .175, base); P.rect(F, -.05, .175, sole, 0, .12); P.rect(F, -.05, .175, sole, .88, 1); }
       for (const L of legs) { P.rect(L, top, .03, base); P.line(L, top, .01); }
@@ -150,6 +197,8 @@ const WARDROBE = (() => {
       case 'Black boots': shoe('#1b1b1d', '#0a0a0a', .3); break;
       case 'Dress shoes': shoe('#151517', '#050505', .08); break;
       case 'Space boots': shoe('#e4e4e0', '#9a9a9a', .32); break;
+      case 'Biker boots': shoe('#141416', '#050505', .34); for (const L of legs) { P.rect(L, .2, .18, '#8a8a8a', .15, .35); P.rect(L, .2, .18, '#8a8a8a', .65, .85); } break;
+      case 'Viper sneakers': shoe('#7a2fd0', '#8ee03a', .11); for (const F of feet) P.rect(F, .05, -.02, '#8ee03a', .3, .7); break;
       default: for (const F of feet) P.rect(F, -.05, .175, shade(skin, .88));
     }
     return c;
@@ -176,8 +225,8 @@ const WARDROBE = (() => {
   function accessory(kind, name, o) {
     const g = new THREE.Group(), col = COLORS[o.color] || COLORS.Red;
     if (kind === 'hat') switch (name) {
-      case 'Cap': case 'Cap backwards': {
-        const m = mat(col), b = name === 'Cap' ? 1 : -1;
+      case 'Cap': case 'Cap backwards': case 'Green cap backwards': case 'Black cap backwards': {
+        const m = mat(name[0] === 'G' ? '#2f6b3a' : name[0] === 'B' ? '#18191b' : col), b = name === 'Cap' ? 1 : -1;
         piece(g, G.sph, m, .108, .085, .113, 0, .03, 0); piece(g, G.box, m, .15, .01, .09, 0, .035, b * .14, b * -.12);
         piece(g, G.ball, m, .012, .006, .012, 0, .115, 0); break;
       }
@@ -189,26 +238,74 @@ const WARDROBE = (() => {
       case 'Pirate hat': { const m = mat('#1b1b1d'); piece(g, G.tri, m, .2, .07, .2, 0, .1, 0, 0, Math.PI); piece(g, G.tri, mat('#d8b040'), .205, .012, .205, 0, .066, 0, 0, Math.PI); piece(g, G.sph, m, .105, .06, .105, 0, .075, 0); break; }
       case 'Headband': piece(g, G.tor, mat('#e8e8e8'), .106, .108, .12, 0, .05, 0, Math.PI / 2); break;
       case 'Space helmet': { piece(g, G.ball, mat('#f0f0ee', { roughness: .45 }), .19, .2, .19, 0, .015, 0); piece(g, G.ball, mat('#20242c', { roughness: .1, metalness: .6 }), .15, .12, .1, 0, .02, .12); piece(g, G.cyl, mat('#cfcfcb'), .16, .05, .16, 0, -.17, 0); break; }
+      case 'Tactical hood': {
+        const m = mat('#141416', { roughness: .95 });
+        piece(g, G.sph, m, .142, .155, .148, 0, -.005, -.005, -Math.PI / 2);
+        piece(g, G.sph, m, .142, .12, .148, 0, -.005, -.005, -Math.PI / 2, 0, Math.PI);
+        piece(g, G.box, m, .2, .16, .13, 0, -.12, -.06);
+        break;
+      }
+      case 'Skull bandana': {
+        const m = mat('#141416');
+        piece(g, G.sph, m, .113, .075, .117, 0, .035, 0); piece(g, G.box, m, .05, .04, .03, 0, .05, -.118);
+        piece(g, G.box, m, .02, .07, .012, .015, .0, -.125, 0, 0, .3); piece(g, G.box, m, .02, .07, .012, -.015, .0, -.125, 0, 0, -.3);
+        const w = mat('#e8e8e4');
+        piece(g, G.ball, w, .024, .021, .008, 0, .085, .102, -.5); piece(g, G.box, w, .014, .012, .006, 0, .066, .108, -.4);
+        piece(g, G.ball, m, .006, .006, .004, -.008, .087, .109, -.5); piece(g, G.ball, m, .006, .006, .004, .008, .087, .109, -.5);
+        for (const [x, y] of [[-.07, .07], [.07, .07], [-.05, .1], [.05, .1]]) piece(g, G.ball, w, .006, .006, .004, x, y, .088, -.6);
+        break;
+      }
       default: return null;
     }
     if (kind === 'face') switch (name) {
       case 'Sunglasses': { const m = mat('#111', { roughness: .15, metalness: .4 }); for (const s of [-1, 1]) piece(g, G.box, m, .052, .028, .01, s * .037, .022, .104); piece(g, G.box, m, .03, .006, .008, 0, .03, .107); for (const s of [-1, 1]) piece(g, G.box, m, .006, .006, .1, s * .088, .028, .055); break; }
       case 'Eye patch': { const m = mat('#111'); piece(g, G.ball, m, .026, .022, .008, .037, .022, .103); piece(g, G.tor, m, .108, .03, .112, 0, .045, 0, Math.PI / 2 - .35, 0, .5); break; }
+      case 'Balaclava': {
+        const m = mat('#121214', { roughness: .95 });
+        piece(g, G.ball, m, .108, .062, .113, 0, -.045, .004);
+        piece(g, G.sph, m, .108, .1, .113, 0, .045, .002);
+        piece(g, G.cyl, m, .066, .09, .066, 0, -.12, 0);
+        break;
+      }
+      case 'Viper bandana': {
+        const m = mat('#8a35c8');
+        piece(g, G.ball, m, .108, .052, .116, 0, -.05, .006);
+        piece(g, G.tri, m, .07, .01, .05, 0, -.105, .1, Math.PI / 2 - .25, 0, Math.PI / 2);
+        const gl = mat('#5fe04a', { roughness: .15 });
+        for (const s of [-1, 1]) piece(g, G.box, gl, .052, .028, .01, s * .037, .022, .104);
+        piece(g, G.box, mat('#111'), .03, .006, .008, 0, .03, .107);
+        for (const s of [-1, 1]) piece(g, G.box, mat('#111'), .006, .006, .1, s * .088, .028, .055);
+        break;
+      }
       case 'Headphones': { const m = mat('#1d1f22'); piece(g, G.tor, m, .118, .118, .12, 0, .01, 0, 0, Math.PI / 2); for (const s of [-1, 1]) piece(g, G.cyl, mat('#2b2e33'), .045, .03, .045, s * .108, 0, 0, 0, 0, Math.PI / 2); break; }
       default: return null;
     }
     if (kind === 'neck' && name === 'Scarf') { const m = mat('#b33a30'); piece(g, G.tor, m, .085, .08, .26, 0, .13, .005, Math.PI / 2); piece(g, G.box, m, .055, .16, .02, .04, .02, .12, .1); }
+    if (kind === 'neck' && name === 'Neck headphones') { const m = mat('#1d1f22'); piece(g, G.tor, m, .095, .085, .2, 0, .135, .01, Math.PI / 2 - .3); for (const s of [-1, 1]) piece(g, G.cyl, mat('#2b2e33'), .045, .03, .045, s * .085, .11, .07, 0, 0, Math.PI / 2); }
+    if (kind === 'neck' && name === 'Gold chain') { const m = mat('#d8b040', { metalness: .8, roughness: .25 }); piece(g, G.tor, m, .09, .08, .1, 0, .07, .075, Math.PI / 2 - .9); piece(g, G.ball, m, .018, .022, .008, 0, .005, .115); }
+    if (kind === 'back' && name === 'Crossbody bag') {
+      const m = mat('#161618');
+      piece(g, G.box, m, .2, .085, .07, .06, -.13, .145, 0, 0, .35); piece(g, G.box, mat('#2a2a2c'), .18, .01, .072, .06, -.1, .146, 0, 0, .35);
+      piece(g, G.box, m, .03, .5, .012, 0, 0, .118, 0, 0, -.75); piece(g, G.box, m, .03, .5, .012, 0, 0, -.116, 0, 0, .75);
+    }
     if (kind === 'back' && name === 'Backpack') { const m = mat('#5b6440'); piece(g, G.box, m, .26, .32, .12, 0, -.02, -.17); piece(g, G.box, mat('#4a5234'), .2, .12, .05, 0, -.1, -.24); for (const s of [-1, 1]) piece(g, G.box, mat('#2f3424'), .035, .3, .02, s * .1, .02, .112, .05); }
-    if (kind === 'vest' && name === 'Plate carrier') {
-      const m = mat('#4f5638', { roughness: .9 });
+    if (kind === 'vest' && (name === 'Plate carrier' || name === 'Black plate carrier')) {
+      const blk = name[0] === 'B', m = mat(blk ? '#17181a' : '#4f5638', { roughness: .9 });
       piece(g, G.box, m, .34, .3, .05, 0, -.02, .125); piece(g, G.box, m, .34, .3, .05, 0, -.02, -.125);
       for (const s of [-1, 1]) piece(g, G.box, m, .06, .03, .25, s * .11, .135, 0);
-      for (let i = 0; i < 3; i++) piece(g, G.box, mat('#434a30'), .085, .1, .04, -.11 + i * .11, -.11, .16);
+      for (let i = 0; i < 3; i++) piece(g, G.box, mat(blk ? '#0e0f10' : '#434a30'), .085, .1, .04, -.11 + i * .11, -.11, .16);
+      if (blk) { for (const s of [-1, 1]) piece(g, G.box, mat('#0e0f10'), .06, .13, .05, s * .2, -.06, 0); piece(g, G.box, mat('#0e0f10'), .2, .06, .04, 0, .06, .16); piece(g, G.box, mat('#0e0f10'), .22, .14, .05, 0, -.06, -.165); }
     }
     if (kind === 'belt') {
       const m = mat('#2b1d12');
       piece(g, G.tor, m, .168, .108, .1, 0, .04, 0, Math.PI / 2);
       if (name === 'Cowboy belt') piece(g, G.box, mat('#d8b040', { metalness: .7, roughness: .3 }), .07, .05, .015, 0, .04, .112);
+      else if (name === 'Studded belt' || name === 'Wallet chain') {
+        const st = mat('#b9b9b9', { metalness: .8, roughness: .3 });
+        if (name === 'Studded belt') for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; piece(g, G.ball, st, .007, .007, .007, Math.sin(a) * .172, .04, Math.cos(a) * .112); }
+        piece(g, G.box, st, .04, .035, .012, 0, .04, .11);
+        piece(g, G.tor, st, .032, .05, .02, .15, -.02, .05, 0, -1.1);
+      }
       else piece(g, G.box, mat('#9a9a9a', { metalness: .7, roughness: .3 }), .04, .035, .012, 0, .04, .11);
     }
     return g.children.length ? g : null;
@@ -291,16 +388,20 @@ const WARDROBE = (() => {
     if (r() < .45) return Object.assign({ skin: pick(Object.keys(SKINS)), color: pick(Object.keys(COLORS)) }, PRESETS[pick(names)]);
     return { skin: pick(Object.keys(SKINS)), color: pick(Object.keys(COLORS)), top: pick(TOPS.slice(0, 11)), pants: pick(PANTS.slice(1, 13)), shoes: pick(SHOES.slice(1, 5)), gloves: r() < .8 ? 'None' : pick(GLOVES), hat: r() < .5 ? 'None' : pick(['Cap', 'Cap backwards', 'Beanie', 'Cowboy hat', 'Headband']), face: r() < .8 ? 'None' : pick(['Sunglasses', 'Headphones']), neck: 'None', back: r() < .85 ? 'None' : 'Backpack', vest: 'None', belt: 'None' };
   }
+  // each team wears what the Teams menu says: its uniform in the team colour, a preset, random, or Push shorts
   function teamOutfit(d) {
-    if (!d.team || O.npc !== 'Team uniforms') return false;
-    const c = window.__TEAMS ? __TEAMS.colorOf(d.team) : 'Red';
-    apply(d, Object.assign(randomOutfit(d.id * 13 + 5), { top: 'T-shirt', color: c, pants: 'Camo', shoes: 'Boots', vest: 'Plate carrier', hat: 'None' }));
+    if (!d.team || !window.__TEAMS) return false;
+    const pick = __TEAMS.S['o' + d.team] || 'Uniform', c = __TEAMS.colorOf(d.team), base = randomOutfit(d.id * 13 + 5);
+    if (pick === 'Push shorts') { if (d.outfit) { d.outfit = null; undress(d); d.skin.full = true; d.skin.dirty = true; } return true; }
+    if (pick === 'Random') { apply(d, base); return true; }
+    if (PRESETS[pick]) { apply(d, Object.assign({}, PRESETS[pick], { skin: base.skin, color: c })); return true; }
+    apply(d, Object.assign(base, { top: 'T-shirt', color: c, pants: 'Camo', shoes: 'Boots', vest: 'Plate carrier', hat: 'None', face: 'None', back: 'None', neck: 'None', belt: 'Belt' }));
     return true;
   }
   function npcDress(d) {
     if (!d || !d.skin || d.isAvatar) return;
     if (teamOutfit(d)) return;
-    if (O.npc === 'Random outfits' || O.npc === 'Team uniforms') apply(d, randomOutfit(d.id * 7919 + 1));
+    if (O.npc !== 'Push shorts') apply(d, randomOutfit(d.id * 7919 + 1));
     else if (d.outfit) { d.outfit = null; undress(d); d.skin.full = true; d.skin.dirty = true; }
   }
   const W_makeDoll = makeDoll;
@@ -321,7 +422,8 @@ const WARDROBE = (() => {
     if (window.__AVATAR) __AVATAR.redress();
   }
   function cycle(k, step) { const L = k === 'preset' ? Object.keys(PRESETS) : k === 'npc' ? NPC : SLOTS[k]; const i = L.indexOf(O[k]); set(k, L[(i + step + L.length) % L.length]); }
-  const NPC = ['Push shorts', 'Random outfits', 'Team uniforms'];
+  const NPC = ['Push shorts', 'Random outfits'];
+  if (!NPC.includes(O.npc)) O.npc = 'Random outfits';
   // VR wrist menu page: every slot is a button that steps to the next choice
   try { UIPT.body = 'Body'; } catch (e) { }
   const WB_vrBtns = vrBtns;
