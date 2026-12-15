@@ -431,8 +431,8 @@ const WARDROBE = (() => {
     if (VR.page !== 'body') return WB_vrBtns();
     const B = [], half = (VPW - 46) / 2;
     const rows = [['preset', 'Outfit'], ['skin', 'Skin'], ['top', 'Top'], ['color', 'Colour'], ['pants', 'Pants'], ['shoes', 'Shoes'], ['gloves', 'Gloves'], ['hat', 'Hat'], ['face', 'Face'], ['neck', 'Neck'], ['back', 'Back'], ['vest', 'Vest'], ['belt', 'Belt'], ['npc', 'Pushes']];
-    rows.forEach(([k, label], i) => B.push({ t: () => label + ': ' + O[k], x: 18 + (i % 2) * (half + 10), y: 132 + Math.floor(i / 2) * 54, w: half, h: 46, fn: () => { cycle(k, 1); vrPanel(); } }));
-    B.push({ t: 'Back', x: 18, y: 672, w: VPW - 36, h: 50, fn: () => { VR.page = 'loadout'; vrPanel(); } });
+    rows.forEach(([k, label], i) => B.push({ t: () => label + ': ' + O[k], x: 18 + (i % 2) * (half + 10), y: 172 + Math.floor(i / 2) * 52, w: half, h: 46, fn: () => { cycle(k, 1); vrPanel(); } }));
+    B.push({ t: 'Back', x: 18, y: 790, w: VPW - 36, h: 50, fn: () => { VR.page = 'loadout'; vrPanel(); } });
     return B;
   };
   return { O, PRESETS, SLOTS, SKINS, COLORS, NPC, apply, sync, undress, paintOutfit, set, cycle, npcDress, randomOutfit };

@@ -957,12 +957,12 @@ body.bkf #hint{display:none}
       const w = (VPW - 56) / 3;
       return [
         ...Object.keys(DIFF).map((name, i) => ({
-          t: (name === level ? '● ' : '') + tr(name), x: 18 + i * (w + 10), y: 110, w, h: 46,
+          t: (name === level ? '● ' : '') + tr(name), x: 18 + i * (w + 10), y: 172, w, h: 46,
           fn: () => { level = name; labels(); }
         })),
-        { t: 'Boxing only', x: 18, y: 170, w: VPW - 36, h: 54, fn: () => { VR.page = 'main'; start(true); } },
-        { t: 'Free fight (weapons)', x: 18, y: 236, w: VPW - 36, h: 54, fn: () => { VR.page = 'main'; start(false); } },
-        { t: 'Back', x: 18, y: 302, w: VPW - 36, h: 50, fn: () => { VR.page = 'main'; } }
+        { t: 'Boxing only', x: 18, y: 232, w: VPW - 36, h: 54, fn: () => { VR.page = 'main'; start(true); } },
+        { t: 'Free fight (weapons)', x: 18, y: 298, w: VPW - 36, h: 54, fn: () => { VR.page = 'main'; start(false); } },
+        { t: 'Back', x: 18, y: 790, w: VPW - 36, h: 50, fn: () => { VR.page = 'main'; } }
       ];
     }
     const buttons = orig.vrBtns();

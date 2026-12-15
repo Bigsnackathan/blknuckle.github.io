@@ -201,19 +201,22 @@ const LOADOUT = (() => {
   const AR_vrBtns = vrBtns;
   vrBtns = function () {
     if (VR.page === 'loadout') {
-      const B = [], W = VPW - 36, add = (t, y, fn, h) => B.push({ t, x: 18, y, w: W, h: h || 46, fn });
-      add('Gloves: ' + GLOVE_NAMES[P.glove], 110, () => { setGlove(P.glove + 1); vrPanel(); });
-      add('Map: ' + P.map, 164, () => { chooseMap(MAP_NAMES[(MAP_NAMES.indexOf(P.map) + 1) % MAP_NAMES.length]); vrPanel(); });
+      // rows start below the panel's header bar; two columns, the same 46 px buttons as the core pages
+      const B = [], W = VPW - 36, half = (W - 10) / 2, R = 52, top = 172;
+      const btn = (t, col, row, fn, wide, on) => B.push({ t, x: 18 + (wide ? 0 : col * (half + 10)), y: top + row * R, w: wide ? W : half, h: 46, fn, on });
+      btn(() => 'Gloves: ' + GLOVE_NAMES[P.glove], 0, 0, () => { setGlove(P.glove + 1); vrPanel(); });
+      btn(() => 'Map: ' + P.map, 1, 0, () => { chooseMap(MAP_NAMES[(MAP_NAMES.indexOf(P.map) + 1) % MAP_NAMES.length]); vrPanel(); });
       const guns = Object.keys(A.OPTIONS);
-      add('Gun: ' + A.GUNS[VL.gun], 218, () => { VL.gun = guns[(guns.indexOf(VL.gun) + 1) % guns.length]; VL.off = 0; vrPanel(); });
-      const slots = Object.keys(A.OPTIONS[VL.gun]);
-      slots.slice(VL.off, VL.off + 4).forEach((s, i) => add(s + ': ' + A.load[VL.gun][s], 276 + i * 54, () => { A.cycle(VL.gun, s, 1); redraw(); vrPanel(); }));
-      const half = (W - 10) / 2;
-      B.push({ t: '◀ Prev', x: 18, y: 496, w: half, h: 46, fn: () => { VL.off = Math.max(0, VL.off - 4); vrPanel(); } });
-      B.push({ t: 'More ▶', x: 28 + half, y: 496, w: half, h: 46, fn: () => { if (VL.off + 4 < slots.length) VL.off += 4; vrPanel(); } });
-      add('Teams and battles ▶', 556, () => { VR.page = 'teams'; vrPanel(); }, 46);
-      add('Body and outfit ▶', 610, () => { VR.page = 'body'; vrPanel(); }, 46);
-      add('Back', 672, () => { VR.page = 'main'; vrPanel(); }, 50);
+      btn(() => 'Gun: ' + A.GUNS[VL.gun] + '   (tap for next gun)', 0, 1, () => { VL.gun = guns[(guns.indexOf(VL.gun) + 1) % guns.length]; VL.off = 0; vrPanel(); }, true);
+      const slots = Object.keys(A.OPTIONS[VL.gun]), per = 8;
+      slots.slice(VL.off, VL.off + per).forEach((s, i) => btn(() => s[0].toUpperCase() + s.slice(1) + ': ' + A.load[VL.gun][s], i % 2, 2 + (i >> 1), () => { A.cycle(VL.gun, s, 1); redraw(); vrPanel(); }));
+      if (slots.length > per) {
+        btn('◀ Previous parts', 0, 6, () => { VL.off = Math.max(0, VL.off - per); vrPanel(); });
+        btn('More parts ▶', 1, 6, () => { if (VL.off + per < slots.length) VL.off += per; vrPanel(); });
+      }
+      btn('Teams and battles ▶', 0, 8, () => { VR.page = 'teams'; vrPanel(); });
+      btn('Body and outfit ▶', 1, 8, () => { VR.page = 'body'; vrPanel(); });
+      B.push({ t: 'Back', x: 18, y: 790, w: W, h: 50, fn: () => { VR.page = 'main'; vrPanel(); } });
       return B;
     }
     const buttons = AR_vrBtns();

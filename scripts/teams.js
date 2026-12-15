@@ -656,9 +656,9 @@ const TEAMS = (() => {
     if (VR.page !== 'teams') return T_vrBtns();
     const B = [], W = VPW - 36, half = (W - 10) / 2, add = (t, x, y, w, fn, on) => B.push({ t, x, y, w, h: 46, fn, on });
     const cyc = (k, list) => () => { setOpt(k, list[(list.indexOf(String(S[k])) + 1) % list.length]); vrPanel(); };
-    add('You: ' + S.player, 18, 110, W, cyc('player', ['Neutral', 'Red', 'Blue']));
-    add('Team 1 colour: ' + S.t1, 18, 162, W, cyc('t1', ['Red', 'Blue']));
-    let y = 220;
+    add('You: ' + S.player, 18, 172, half, cyc('player', ['Neutral', 'Red', 'Blue']));
+    add('Team 1 colour: ' + S.t1, 28 + half, 172, half, cyc('t1', ['Red', 'Blue']));
+    let y = 236;
     for (const t of [1, 2]) {
       add(colorOf(t) + ' weapon: ' + S['w' + t], 18, y, half, cyc('w' + t, WEAPONS));
       add(S['m' + t], 28 + half, y, half, cyc('m' + t, MODES));
@@ -668,7 +668,7 @@ const TEAMS = (() => {
     }
     add('Start battle', 18, y + 6, half, () => { spawnTeams(); VR.page = 'main'; vrPanel(); }, () => true);
     add('Clear pushes', 28 + half, y + 6, half, () => { clearAll(); vrPanel(); });
-    add('Back', 18, 672, W, () => { VR.page = 'loadout'; vrPanel(); });
+    add('Back', 18, 790, W, () => { VR.page = 'loadout'; vrPanel(); });
     return B;
   };
 

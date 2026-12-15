@@ -7,6 +7,8 @@ const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
+  // the VR panel's control hint fits the panel width
+  ["'Grip — fist or grab · both hands on the neck + both triggers — strangle'", "'Grip — fist or grab · hands on neck + triggers — choke'"],
   // outfits: a Push can have its own clothed base texture instead of the shared bare skin
   ["cg.drawImage(d.dec?d.dec.c:SKINBASE,x,y,w,h,x,y,w,h)", "cg.drawImage(d.dec?d.dec.c:(d.outfit||SKINBASE),x,y,w,h,x,y,w,h)"],
   ["else{cg.drawImage(d.dec?d.dec.c:SKINBASE,0,0);", "else{cg.drawImage(d.dec?d.dec.c:(d.outfit||SKINBASE),0,0);"],
