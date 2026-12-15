@@ -14,10 +14,11 @@ Controls: Strike to punch, hold Block (or right mouse / V) to guard, Crouch to d
 
 Download the signed packages:
 
-- [Android / Meta Quest APK](https://bigsnackathan.github.io/blknuckle.github.io/blacktop-knuckles.apk)
+- [Android APK](https://bigsnackathan.github.io/blknuckle.github.io/blacktop-knuckles.apk)
+- [Meta Quest immersive APK](https://bigsnackathan.github.io/blknuckle.github.io/blacktop-knuckles-quest.apk)
 - [Meta Quest ZIP](https://bigsnackathan.github.io/blknuckle.github.io/blacktop-knuckles-quest.zip)
 
-The APK is a Trusted Web Activity wrapper, not a bundled game snapshot. It loads the live game at <https://bigsnackathan.github.io/blknuckle.github.io/>, so new game commits appear after they are deployed to GitHub Pages and the app loads the page again. An internet connection is required. Changes to the Android wrapper itself still require downloading and installing a new APK.
+The Android APK is a 2D Trusted Web Activity. The separate Quest APK is configured for Meta Horizon OS immersive mode and launches in the Quest VR app category; it still uses WebXR internally to access headset tracking and controllers. Both load the live game at <https://bigsnackathan.github.io/blknuckle.github.io/>, so game commits appear after they are deployed and the app reloads. An internet connection is required. Changes to the Android wrapper itself require downloading and installing a new APK.
 
 **Test chamber** has three drop towers (4 m, 7 m, 10.5 m). Stand on a green pad to ride up (a held Push comes with you), and on the blue pad to come back down. A Push waits on the deck when you arrive.
 
