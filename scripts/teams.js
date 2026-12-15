@@ -84,6 +84,7 @@ const TEAMS = (() => {
     d.tmMarks = marks;
     const w = weaponOf(d.team);
     if (GUN[w]) { d.tmGun = merged[w] ? bake(w) : bake(w, TEMPLATE[w]()); scene.add(d.tmGun); }
+    try { if (window.__WARDROBE) __WARDROBE.npcDress(d); } catch (e) { }
   }
   function undress(d) {
     if (d.tmMarks) for (const [, o] of d.tmMarks) scene.remove(o);

@@ -83,7 +83,7 @@
     S.lineSig = signature(d);
     // a sliced body has its own cut meshes; the shell would not follow them
     if (d.sl) return;
-    const list = parts(d).filter(m => m.visible && m.geometry.index);
+    const list = parts(d).filter(m => m.visible && m.geometry.index && !m.userData.noLine);
     if (!list.length) return;
     let nv = 0, ni = 0;
     for (const m of list) { nv += m.geometry.attributes.position.count; ni += m.geometry.index.count; }
@@ -123,6 +123,7 @@
 
   paintAtlas();
   DOLLS.forEach(dress);
+  window.__PSKIN = { outline, SKIN, INK };
 
   const PS_makeDoll = makeDoll;
   makeDoll = function (x, z, h) {
