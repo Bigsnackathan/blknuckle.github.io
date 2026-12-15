@@ -44,7 +44,7 @@ const ARENA = (() => {
     bins.clear();
   }
 
-  function collider(w, h, d, x, z) {
+  function collider(w, h, d, x, z, topOnly) {
     const b = new CANNON.Body({ mass: 0, material: GROUNDM });
     b.addShape(new CANNON.Box(new CV(w / 2, h / 2, d / 2)));
     b.position.set(x, h / 2, z);
@@ -52,8 +52,8 @@ const ARENA = (() => {
     world.addBody(b);
     const o = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top: h };
     const sx = w, sz = d;
-    // blood surfaces: the top and the four sides
-    o.sf = [
+    // blood surfaces: the top and the four sides (stair treads only need the top)
+    o.sf = topOnly ? [obSurf(new V3(o.x0, h, o.z0), AX, AZ, sx, sz, true, .7)] : [
       obSurf(new V3(o.x0, h, o.z0), AX, AZ, sx, sz, true, .7),
       obSurf(new V3(o.x0, h, o.z1), AX, DN, sx, Math.min(h, 4), false, .85),
       obSurf(new V3(o.x1, h, o.z0), NAX, DN, sx, Math.min(h, 4), false, .85),
@@ -62,6 +62,61 @@ const ARENA = (() => {
     ];
     OB.push(o);
     return o;
+  }
+
+  /* ---------- stairs: one wrap around each tower, from the back of the deck down to the floor ---------- */
+  const W = 1.1;
+  function planStairs(t) {
+    const h2 = t.s / 2, out = h2 + W / 2, runs = [];
+    const perFace = Math.floor(t.s / .3), first = Math.floor((h2 - .5) / .3);
+    // faces in walking-down order: back (rightwards), right, front, left
+    const face = (ax, az, bx, bz, n) => ({ ax, az, bx, bz, n });
+    const faces = [face(.5, -out, h2, -out, first), face(out, -h2, out, h2, perFace),
+      face(h2, out, -h2, out, perFace), face(-out, h2, -out, -h2, perFace)];
+    const corners = [[out, -out], [out, out], [-out, out]];
+    const n = Math.min(faces.reduce((a, f) => a + f.n, 0), Math.round(t.h / .25)), rise = t.h / n;
+    const rect = (cx, cz, w, d, top) => runs.push({ x0: t.x + cx - w / 2, x1: t.x + cx + w / 2, z0: t.z + cz - d / 2, z1: t.z + cz + d / 2, top });
+    rect(0, -out, 1, W, t.h);
+    let left = n, top = t.h;
+    for (let i = 0; i < faces.length && left > 0; i++) {
+      const f = faces[i], alongX = f.az === f.bz, len = Math.abs(alongX ? f.bx - f.ax : f.bz - f.az) / f.n;
+      for (let k = 0; k < f.n && left > 0; k++, left--) {
+        top -= rise;
+        const u = (k + .5) / f.n;
+        if (top > .02) rect(f.ax + (f.bx - f.ax) * u, f.az + (f.bz - f.az) * u, alongX ? len : W, alongX ? W : len, top);
+      }
+      if (i < 3 && left > 0) rect(corners[i][0], corners[i][1], W, W, top);
+    }
+    return runs;
+  }
+
+  const stairAt = (x, z) => {
+    for (const t of TOWERS) {
+      const R = t.s / 2 + W;
+      if (Math.abs(x - t.x) > R || Math.abs(z - t.z) > R) continue;
+      for (const r of t.stairs) if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) return { t, top: r.top };
+      if (Math.abs(x - t.x) < t.s / 2 && Math.abs(z - t.z) < t.s / 2) return { t, top: t.h, deck: true };
+    }
+    return null;
+  };
+
+  function buildStairs(t) {
+    t.stairs = planStairs(t);
+    t.stairs.forEach((r, i) => {
+      const w = r.x1 - r.x0, d = r.z1 - r.z0, x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2;
+      box(M.shaft, w, r.top - .05, d, x, (r.top - .05) / 2, z);
+      box(M.deck, w, .05, d, x, r.top - .025, z);
+      const o = collider(w, r.top, d, x, z, true);
+      o.stair = true;
+      // handrail on the outer edge
+      const ox = Math.abs(x - t.x) > t.s / 2 + .2, oz = Math.abs(z - t.z) > t.s / 2 + .2;
+      for (const [on, along] of [[ox, false], [oz, true]]) {
+        if (!on) continue;
+        const px = along ? x : x + Math.sign(x - t.x) * (w / 2 - .03), pz = along ? z + Math.sign(z - t.z) * (d / 2 - .03) : z;
+        if (i % 3 === 0) box(M.band, .045, .95, .045, px, r.top + .47, pz);
+        box(M.trim, along ? w : .06, .06, along ? .06 : d, px, r.top + .95, pz);
+      }
+    });
   }
 
   function sign(text, x, y, z, w) {
@@ -85,7 +140,6 @@ const ARENA = (() => {
     for (let y = 2; y < h - .5; y += 2) box(M.band, s, .09, s, x, y, z);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(M.band, .14, h, .14, x + sx * (half - .06), h / 2, z + sz * (half - .06));
     // coloured lip around the deck, open in the middle of the front edge (the throwing side)
-    box(M.trim, s, .05, .1, x, h + .012, z - half + .05);
     for (const sx of [-1, 1]) {
       box(M.trim, .1, .05, s, x + sx * (half - .05), h + .012, z);
       box(M.trim, s * .28, .05, .1, x + sx * s * .36, h + .012, z + half - .05);
@@ -94,9 +148,10 @@ const ARENA = (() => {
       box(M.trim, .07, .07, s, x + sx * (half - .07), h + .95, z);
     }
     collider(s, h, s, x, z);
-    sign(t.h + ' m', x, Math.min(2.4, h - .6), z + half + .012, 1.3);
-    PADS.push({ t, up: true, x, z: z + half + .8, y: 0, tx: x - half + .65, tz: z - half + .65 + .9, ty: h });
-    PADS.push({ t, up: false, x: x - half + .65, z: z - half + .65, y: h, tx: x + 1.2, tz: z + half + 1.3, ty: 0 });
+    buildStairs(t);
+    sign(t.h + ' m', x, Math.min(2.4, h - .6), z + half + W + .02, 1.1);
+    PADS.push({ t, up: true, x, z: z + half + 1.8, y: 0, tx: x - half + .65, tz: z - half + .65 + .9, ty: h });
+    PADS.push({ t, up: false, x: x - half + .65, z: z - half + .65, y: h, tx: x + 1.2, tz: z + half + 2.4, ty: 0 });
   }
 
   function padMesh(p) {
@@ -267,14 +322,32 @@ const ARENA = (() => {
     }
   }
 
-  // nobody strolls off the edge of a tower by accident; the pad is the way down
+  // Stairs and decks are one walkable surface: you step up or down it, and the outer edges hold you
+  // so nobody strolls off a tower by accident (the pad or the stairs are the ways down).
   const AR_plBlocked = plBlocked;
   plBlocked = function (x, z, feet) {
-    if (!away() && feet > 1.5) {
-      const t = towerAt(PL.x, PL.z, feet);
-      if (t && (Math.abs(x - t.x) > t.s / 2 - .16 || Math.abs(z - t.z) > t.s / 2 - .16)) return true;
+    if (away()) return AR_plBlocked(x, z, feet);
+    const next = stairAt(x, z), now = stairAt(PL.x, PL.z);
+    if (next && next.top <= feet + .45 && next.top >= feet - .6) {
+      const t = next.t, reach = Math.max(Math.abs(x - t.x), Math.abs(z - t.z));
+      // keep the head out of the tower wall and off the very lip of the steps
+      if (!next.deck && next.top < t.h - .3 && reach < t.s / 2 + .18) return true;
+      if (feet > .7 && !next.deck && reach > t.s / 2 + W - .14) return true;
+      if (feet > .7 && next.deck && (Math.abs(x - t.x) > t.s / 2 - .16 || Math.abs(z - t.z) > t.s / 2 - .16) &&
+        !(z < t.z - t.s / 2 + .2 && Math.abs(x - t.x) < .5)) return true;
+      return false;
     }
+    if (feet > .7 && now && Math.abs(now.top - feet) < .6) return true;
     return AR_plBlocked(x, z, feet);
+  };
+
+  // the floor follow lags a little while climbing; do not let that drop you through a step
+  const AR_groundY = groundY;
+  groundY = function (x, z, y) {
+    const g = AR_groundY(x, z, y);
+    if (away()) return g;
+    const r = stairAt(x, z);
+    return r && !r.deck && r.top > g && r.top - y <= .65 ? r.top : g;
   };
 
   /* ---------- keep the sun's shadow box around the player so it stays sharp in the big room ---------- */
@@ -299,6 +372,6 @@ const ARENA = (() => {
     try { padsFrame(rdt); followSun(); } catch (e) { bugLog('arena', e); }
   };
 
-  return { TOWERS, PADS, travel, perchOn };
+  return { TOWERS, PADS, travel, perchOn, stairAt };
 })();
 window.__ARENA = ARENA;
