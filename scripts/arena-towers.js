@@ -195,6 +195,9 @@ const ARENA = (() => {
     HS = null;
   }
 
+  // a slightly further near plane doubles depth precision, so flat things on the floor stop flickering
+  cam.near = .05;
+  cam.updateProjectionMatrix();
   extraCover();
   TOWERS.forEach(tower);
   flush();

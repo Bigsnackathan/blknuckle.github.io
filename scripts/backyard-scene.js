@@ -345,7 +345,7 @@ const YARD = (() => {
     const lawn = new THREE.Mesh(new THREE.PlaneGeometry(X * 2, Z1 - Z0),
       new THREE.MeshStandardMaterial({ map: grassTexture(1024, true), roughness: 1 }));
     lawn.rotation.x = -Math.PI / 2;
-    lawn.position.set(0, .012, (Z0 + Z1) / 2);
+    lawn.position.set(0, .001, (Z0 + Z1) / 2); // under the blood layer (6 mm), or blood vanishes into the grass
     lawn.receiveShadow = true;
     const outer = grassTexture(256, false);
     outer.wrapS = outer.wrapT = THREE.RepeatWrapping;
@@ -353,7 +353,7 @@ const YARD = (() => {
     const field = new THREE.Mesh(new THREE.PlaneGeometry(90, 90),
       new THREE.MeshStandardMaterial({ map: outer, color: 0xc9d4b8, roughness: 1 }));
     field.rotation.x = -Math.PI / 2;
-    field.position.y = .002;
+    field.position.y = -.025; // well apart from the lawn so the two never flicker
     for (const m of [lawn, field]) { scene.add(m); meshes.push(m); ENV.push(m); }
   }
 
