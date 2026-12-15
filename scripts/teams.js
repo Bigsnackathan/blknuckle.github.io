@@ -16,9 +16,9 @@ const TEAMS = (() => {
 
   // weapon handling for Pushes: which player weapon it fires, how far it likes to fight, cadence, magazine
   const GUN = {
-    Glox: { wi: 0, range: 10, cd: [.32, .55], mag: 17, reload: 1.9, spread: .03, muzzle: [0, .05, .13], two: false },
-    Draco: { wi: 1, range: 17, cd: [.09, .12], burst: [3, 6], rest: [.35, .8], mag: 30, reload: 2.6, spread: .04, muzzle: [0, .05, .46], two: true },
-    Shotgun: { wi: 2, range: 8, cd: [.85, 1.15], mag: 6, reload: 3.2, spread: .02, muzzle: [0, .06, .64], two: true }
+    Glox: { wi: 0, range: 10, far: 30, cd: [.32, .55], mag: 17, reload: 1.9, spread: .03, muzzle: [0, .05, .13], two: false },
+    Draco: { wi: 1, range: 17, far: 55, cd: [.09, .12], burst: [3, 6], rest: [.35, .8], mag: 30, reload: 2.6, spread: .04, muzzle: [0, .05, .46], two: true },
+    Shotgun: { wi: 2, range: 8, far: 18, cd: [.85, 1.15], mag: 6, reload: 3.2, spread: .02, muzzle: [0, .06, .64], two: true }
   };
 
   /* ---------- simple gun models for Pushes (shared geometry and material) ---------- */
@@ -199,7 +199,7 @@ const TEAMS = (() => {
     targetPoint(B.target, AIMP);
     // aim a little high or low on the body, and less steady while moving or under fire
     if (B.target !== 'player') AIMP.y += rnd(-.35, .3);
-    const spread = G.spread * (1 + d.spd * .6 + (TNOW - (d.tmHitT || -9) < 1.5 ? 1 : 0)) * (B.dist > 20 ? 1.3 : 1);
+    const spread = G.spread * (1 + d.spd * .6 + (TNOW - (d.tmHitT || -9) < 1.5 ? 1 : 0)) * (1 + Math.max(0, B.dist - G.range) / 25);
     SHOOTER = d;
     try {
       for (let i = 0; i < (W.pel || 1); i++) {
@@ -328,7 +328,8 @@ const TEAMS = (() => {
     if (B.reload > 0) { B.reload -= dt; if (B.reload <= 0) B.mag = G.mag; }
     // close the distance until it has a clear shot within its range; back off if far too close
     let mx = 0, mz = 0, spd = 0;
-    if (!B.sees || dist > G.range) { mx = nx; mz = nz; spd = B.sees ? 1.6 : 2.9; }
+    // with a clear shot inside its reach it holds ground and fights; otherwise it moves up
+    if (!B.sees || dist > G.far || (dist > G.range && B.pushT > 0)) { mx = nx; mz = nz; spd = B.sees ? 1.6 : 2.9; }
     else if (dist < G.range * .35) { mx = -nx; mz = -nz; spd = 1.2; }
     else {
       B.strafeT -= dt;
@@ -342,7 +343,9 @@ const TEAMS = (() => {
     let da = Math.atan2(dx, dz) - d.h; da = Math.atan2(Math.sin(da), Math.cos(da));
     B.aim = Math.abs(da) < .25 ? Math.min(1, B.aim + dt * 2.5) : Math.max(0, B.aim - dt * 4);
     B.cool -= dt;
-    if (B.sees && B.aim > .6 && B.reload <= 0 && B.mag > 0 && B.cool <= 0 && dist < G.range * 1.6) {
+    B.pushT = (B.pushT || 0) - dt;
+    if (B.pushT < -6 && Math.random() < dt * .15) B.pushT = rnd(2, 4);
+    if (B.sees && B.aim > .6 && B.reload <= 0 && B.mag > 0 && B.cool <= 0 && dist < G.far) {
       fire(d, B, G);
       B.mag--;
       if (G.burst) {

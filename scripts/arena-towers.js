@@ -205,7 +205,7 @@ const ARENA = (() => {
   rebuildNav();
   for (const d of DOLLS) { d.path = null; }
 
-  const away = () => typeof YARD !== 'undefined' && YARD.active;
+  const away = () => typeof YARD !== 'undefined' && YARD.active || typeof WORLD !== 'undefined' && WORLD.active;
   const towerAt = (x, z, y) => TOWERS.find(t => Math.abs(x - t.x) < t.s / 2 + .05 && Math.abs(z - t.z) < t.s / 2 + .05 && y > t.h - .6);
 
   /* ---------- a Push that waits on the deck ---------- */
