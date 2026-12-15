@@ -24,3 +24,12 @@ The APK is a Trusted Web Activity wrapper, not a bundled game snapshot. It loads
 **Draco** is a short AK pistol with a 40-round magazine, in the weapon list next to the rifle.
 
 The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Push skin, Draco, sounds, gore and the backyard); run `node scripts/embed-backyard-mode.mjs` to update both game pages.
+
+## Loadout, guns and maps
+
+- **Loadout board** stands near the spawn point. Open the menu with the Loadout button or the B key (VR: wrist menu, Loadout). Choose name, glove colour, gun parts and map. Body options (shirts, skin tones, pants, accessories) are listed as coming later.
+- **Glox** pistol family: Glox 17, 19, 34 and 40. Slide, frame and magazine base colours; extended (33) and drum (50) magazines; red dot sight, compensator or suppressor, flashlight, laser, and a full-auto switch. Each part has its own mount point, so any combination fits without overlapping.
+- Red dot, muzzle devices, light and laser also fit the Draco, rifle and shotgun where they have a mount. Draco gets furniture colours and a 75-round drum.
+- Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard and Backyard.
+- Choices are saved in the browser (`blk.loadout.v1`, `blk.profile.v1`).
+- Mods live in `scripts/`. After editing, run `node scripts/embed-backyard-mode.mjs` to embed them in both HTML files.

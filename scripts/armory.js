@@ -277,7 +277,7 @@ const ARMORY = (() => {
   function stats() {
     const L = load.glox, V = VARIANTS[L.variant], sw = L.switch === 'On', comp = L.muzzle === 'Compensator', supp = L.muzzle === 'Suppressor';
     Object.assign(WPN[0], {
-      auto: sw, cd: sw ? .055 : V.cd, spr: sw ? V.spr + .016 : V.spr, imp: V.imp - (supp ? 2 : 0),
+      auto: sw, cd: sw ? .085 : V.cd, spr: sw ? V.spr + .016 : V.spr, imp: V.imp - (supp ? 2 : 0),
       k: V.kick * (comp ? .65 : supp ? .85 : 1), rc: V.rc * (comp ? .65 : 1)
     });
     AM73.cap[0] = L.mag === 'Extended 33' ? 33 : L.mag === 'Drum 50' ? 50 : V.mag;
