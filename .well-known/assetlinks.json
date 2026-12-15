@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bigsnackathan.blacktopknuckles",
+      "sha256_cert_fingerprints": [
+        "0C:48:6F:5F:3A:69:12:87:F1:6C:56:EC:52:8E:1F:65:57:82:F4:55:ED:CC:59:9F:16:3E:2C:0E:96:D8:90:D0"
+      ]
+    }
+  }
+]

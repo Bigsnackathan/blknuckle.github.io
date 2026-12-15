@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="backgroundColor">#ff171c21</color>
+    <color name="browser_actions_bg_grey">#fff5f5f5</color>
+    <color name="browser_actions_divider_color">#1e000000</color>
+    <color name="browser_actions_text_color">#de000000</color>
+    <color name="browser_actions_title_color">#ff646464</color>
+    <color name="colorPrimary">#ff171c21</color>
+    <color name="colorPrimaryDark">#ff171c21</color>
+    <color name="navigationColor">#ff171c21</color>
+    <color name="navigationColorDark">#ff171c21</color>
+    <color name="navigationDividerColor">#ff171c21</color>
+    <color name="navigationDividerColorDark">#ff171c21</color>
+    <color name="notification_action_color_filter">@color/secondary_text_default_material_light</color>
+    <color name="notification_icon_bg_color">#ff9e9e9e</color>
+    <color name="ripple_material_light">#1f000000</color>
+    <color name="secondary_text_default_material_light">#8a000000</color>
+    <color name="shortcut_background">#fff5f5f5</color>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="copy_toast_msg">क्लिपबोर्डमा लिंक प्रतिलिपि गरियो</string>
+    <string name="fallback_menu_item_copy_link">लिंक प्रतिलिपि गर्नुहोस्</string>
+    <string name="fallback_menu_item_open_in_browser">ब्राउजरमा खोल्नुहोस्</string>
+    <string name="fallback_menu_item_share_link">लिंक सेयर गर्नुहोस्</string>
+    <string name="status_bar_notification_info_overflow">९९९+</string>
+</resources>
