@@ -157,6 +157,7 @@ const LOADOUT = (() => {
     } else if (tab === 'Guns') {
       const gs = el('div', { className: 'tabs' }, ...Object.keys(A.OPTIONS).map(g => el('button', { className: 'btn' + (g === gunTab ? ' on' : ''), textContent: A.GUNS[g], onclick: () => { gunTab = g; build(); } })));
       body.append(gs);
+      if (window.__BENCH) __BENCH.mount(body, gunTab, () => { redraw(); build(); });
       for (const slot in A.OPTIONS[gunTab]) body.append(sel(slot, A.OPTIONS[gunTab][slot], A.load[gunTab][slot], v => { A.set(gunTab, slot, v); redraw(); build(); }));
     } else if (tab === 'Maps') {
       body.append(el('div', { className: 'sw' }, ...MAP_NAMES.map(m => el('button', { className: 'btn' + (m === P.map ? ' on' : ''), textContent: m, onclick: () => { chooseMap(m); close(); } }))));

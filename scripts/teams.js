@@ -25,10 +25,34 @@ const TEAMS = (() => {
   const gunMat = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: .5, metalness: .4 });
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4022, roughness: .75 });
   const boxG = new THREE.BoxGeometry(1, 1, 1);
+  // each gun is one merged mesh with vertex colours: one draw call per armed Push
   function part(g, m, sx, sy, sz, x, y, z, rx) {
-    const o = new THREE.Mesh(boxG, m);
-    o.scale.set(sx, sy, sz); o.position.set(x, y, z); if (rx) o.rotation.x = rx;
-    o.castShadow = true; g.add(o);
+    const geo = boxG.clone().toNonIndexed();
+    geo.applyMatrix4(new THREE.Matrix4().compose(new V3(x, y, z), new Q4().setFromEuler(new THREE.Euler(rx || 0, 0, 0)), new V3(sx, sy, sz)));
+    const c = m === woodMat ? [.42, .25, .13] : [.11, .12, .13], n = geo.attributes.position.count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) col.set(c, i * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    (g.userData.parts || (g.userData.parts = [])).push(geo);
+  }
+  const vcMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .3 });
+  const merged = {};
+  function bake(name, g) {
+    if (!merged[name]) {
+      const list = g.userData.parts;
+      let n = 0;
+      for (const q of list) n += q.attributes.position.count;
+      const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      let at = 0;
+      for (const q of list) { pos.set(q.attributes.position.array, at * 3); nor.set(q.attributes.normal.array, at * 3); col.set(q.attributes.color.array, at * 3); at += q.attributes.position.count; q.dispose(); }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      merged[name] = geo;
+    }
+    const m = new THREE.Mesh(merged[name], vcMat);
+    m.castShadow = true;
+    return m;
   }
   const TEMPLATE = {
     Glox: () => { const g = new THREE.Group(); part(g, gunMat, .03, .034, .19, 0, .045, .035); part(g, gunMat, .028, .1, .045, 0, -.01, -.025, .25); return g; },
@@ -59,7 +83,7 @@ const TEAMS = (() => {
     for (const [, o] of marks) scene.add(o);
     d.tmMarks = marks;
     const w = weaponOf(d.team);
-    if (GUN[w]) { d.tmGun = TEMPLATE[w](); scene.add(d.tmGun); }
+    if (GUN[w]) { d.tmGun = merged[w] ? bake(w) : bake(w, TEMPLATE[w]()); scene.add(d.tmGun); }
   }
   function undress(d) {
     if (d.tmMarks) for (const [, o] of d.tmMarks) scene.remove(o);
@@ -474,7 +498,7 @@ const TEAMS = (() => {
   function spawnTeams() {
     if (typeof YARD !== 'undefined' && YARD.active) { toast('Teams fight on the other maps'); return; }
     for (const d of DOLLS.slice()) if (d.team) removeDoll(d);
-    const cap = VR.on ? 20 : 32;
+    const cap = VR.on ? 12 : 32;
     for (const t of [1, 2]) {
       const Z = zone(t), n = Math.min(S['n' + t], cap / 2);
       for (let i = 0; i < n; i++) {
