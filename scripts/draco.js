@@ -201,12 +201,22 @@ const DRACO = (() => {
     draco: { data: mount(), cap: 40, stats, kick: dracoKick, proto: null, ammo: null }
   };
   let cur = 'rifle';
+  const baseMuz = { rifle: rifleData.muz.clone(), draco: V.draco.data.muz.clone() };
 
   const DR_akmMag = akmMag;
-  akmMag = function () { return cur === 'draco' ? dracoMag() : DR_akmMag(); };
+  akmMag = function () { return V[cur].mag ? V[cur].mag() : DR_akmMag(); };
 
   const index = WPN.length;
   WPN.push(Object.assign({ n: 'Draco', draco: true }, stats));
+  V.draco.index = index; V.draco.mag = dracoMag; V.draco.label = 'Draco';
+  // other long guns (the sniper) can share the rifle slot the same way
+  function register(name, o) {
+    const i = WPN.length;
+    WPN.push(Object.assign({ n: o.label }, o.stats));
+    V[name] = { data: o.data, cap: o.cap, stats: o.stats, kick: o.kick, proto: null, ammo: null, index: i, mag: o.mag, label: o.label };
+    baseMuz[name] = o.data.muz.clone();
+    return i;
+  }
 
   function use(name) {
     if (name === cur) return;
@@ -232,28 +242,29 @@ const DRACO = (() => {
     for (const S of BELT.slots) if (S.disp && S.disp[1]) { S.g.remove(S.disp[1]); S.disp[1] = null; }
   }
 
-  window.__curW = () => cur === 'draco' && wi === 1 ? index : wi;
-  const label = () => { if (cur === 'draco' && wi === 1) $('wpn').textContent = 'Draco'; };
+  window.__curW = () => cur !== 'rifle' && wi === 1 ? V[cur].index : wi;
+  const label = () => { if (cur !== 'rifle' && wi === 1) $('wpn').textContent = V[cur].label; };
+  const variantAt = n => Object.keys(V).find(k => V[k].index === n);
 
   const DR_setW = setW;
   setW = function (i) {
     let n = ((i % WPN.length) + WPN.length) % WPN.length;
-    if (n === index) { use('draco'); n = 1; }
+    const v = variantAt(n);
+    if (v) { use(v); n = 1; }
     else if (n === 1) use('rifle');
     DR_setW(n);
     label();
   };
   const DR_wpnKey = wpnKey;
-  wpnKey = function (i) { return i === index ? 'ak' : DR_wpnKey(i); };
+  wpnKey = function (i) { return variantAt(i) ? 'ak' : DR_wpnKey(i); };
 
   /* ---------- hooks for the armory ---------- */
-  const baseMuz = { rifle: rifleData.muz.clone(), draco: V.draco.data.muz.clone() };
   const model = name => V[name].data.akg;
   const forget = name => { V[name].ammo = null; V[name].proto = null; };
   const cap = (name, n) => { V[name].cap = n; if (cur === name) AM73.cap[1] = n; };
   // a muzzle device moves the flash and the bullet origin forward
   const muzzle = (name, len) => { V[name].data.muz.copy(baseMuz[name]); V[name].data.muz.z -= len * V[name].data.akg.scale.z; };
 
-  return { index, use, build, model, forget, cap, muzzle, get on() { return cur === 'draco'; }, get state() { const A = AMO[1]; return { mag: !!A.mag, rounds: A.mag ? A.mag.n : 0, chamber: A.ch }; } };
+  return { index, use, build, model, forget, cap, muzzle, register, get cur() { return cur; }, get on() { return cur === 'draco'; }, get state() { const A = AMO[1]; return { mag: !!A.mag, rounds: A.mag ? A.mag.n : 0, chamber: A.ch }; } };
 })();
 window.__DRACO = DRACO;

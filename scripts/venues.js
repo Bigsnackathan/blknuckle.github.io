@@ -95,9 +95,12 @@ const VENUES = (() => {
     return mat;
   }
 
-  /* ---------- the crowd: Pushes that watch, cheer and cannot be hurt ---------- */
+  /* ---------- the crowd: Pushes that watch the fight and cannot be hurt ---------- */
+  // Spectators are spawned as real Pushes, struck into a cheering pose, then baked into still statues: one merged
+  // mesh per material with no skeleton, no physics bodies and no AI. A full Push costs ~20 draw calls and a dozen
+  // physics bodies every frame; a statue costs one or two draws and a single static box.
   const CROWD = new Set();
-  let crowdOB = [];
+  let crowdOB = [], statues = [], bakeIn = -1;
   function spawnCrowd(spots, look) {
     clearCrowd();
     for (const [x, z] of spots) {
@@ -107,18 +110,132 @@ const VENUES = (() => {
       d.crowd = true; d.name = 'Spectator';
       try { __WARDROBE.apply(d, __WARDROBE.randomOutfit(d.id * 31 + 7)); } catch (e) { } d.st = 'idle'; d.fear = 0; d.conc = 100;
       d.cheer = { ph: Math.random() * 10, rate: .6 + Math.random() * .9, style: Math.floor(Math.random() * 3) };
+      d.statueAt = { x, z, h };
       for (const k in d.P) { const b = d.P[k].b; b.type = CANNON.Body.KINEMATIC; b.mass = 0; b.updateMassProperties(); b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }
       const o = { x0: x - .26, x1: x + .26, z0: z - .26, z1: z + .26, top: 1.75 };
       OB.push(o); crowdOB.push(o);
       CROWD.add(d);
     }
+    bakeIn = 4; // let them strike their pose for a few frames first
   }
   function clearCrowd() {
+    bakeIn = -1;
     for (const d of CROWD) if (DOLLS.includes(d)) removeDoll(d);
     CROWD.clear();
     for (const o of crowdOB) { const i = OB.indexOf(o); if (i >= 0) OB.splice(i, 1); }
     crowdOB = [];
+    for (const S of statues) {
+      scene.remove(S.g);
+      S.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.userData.statueOwn) o.material.dispose(); });
+      if (S.body) world.removeBody(S.body);
+      const i = ENV.indexOf(S.proxy); if (i >= 0) ENV.splice(i, 1);
+    }
+    statues = [];
   }
+
+  // CPU skinning of one vertex: what the GPU would draw this frame, in world space
+  const SKN = { v: new V3(), n: new V3(), t: new V3(), m: new THREE.Matrix4(), acc: new THREE.Matrix4(), w: new THREE.Vector4(), i: new THREE.Vector4(), nm: new THREE.Matrix3() };
+  function bakeMesh(o, out) {
+    const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, UV = g.attributes.uv;
+    if (!P) return;
+    const n = P.count, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    const skin = o.isSkinnedMesh && g.attributes.skinIndex;
+    if (skin) o.skeleton.update();
+    const SI = skin && g.attributes.skinIndex, SW = skin && g.attributes.skinWeight;
+    for (let i = 0; i < n; i++) {
+      SKN.v.fromBufferAttribute(P, i);
+      if (N) SKN.n.fromBufferAttribute(N, i); else SKN.n.set(0, 1, 0);
+      if (skin) {
+        // bindMatrixInverse * Σ w·boneMatrix * bindMatrix, exactly as the skinning shader does it
+        SKN.i.fromBufferAttribute(SI, i); SKN.w.fromBufferAttribute(SW, i);
+        const e = SKN.acc.elements; e.fill(0);
+        const bm = o.skeleton.boneMatrices;
+        for (let j = 0; j < 4; j++) {
+          const w = SKN.w.getComponent(j); if (!w) continue;
+          const bi = SKN.i.getComponent(j) * 16;
+          for (let k = 0; k < 16; k++) e[k] += bm[bi + k] * w;
+        }
+        SKN.m.multiplyMatrices(SKN.acc, o.bindMatrix).premultiply(o.bindMatrixInverse).premultiply(o.matrixWorld);
+      } else SKN.m.copy(o.matrixWorld);
+      SKN.v.applyMatrix4(SKN.m);
+      SKN.nm.getNormalMatrix(SKN.m); SKN.n.applyMatrix3(SKN.nm).normalize();
+      pos[i * 3] = SKN.v.x; pos[i * 3 + 1] = SKN.v.y; pos[i * 3 + 2] = SKN.v.z;
+      nor[i * 3] = SKN.n.x; nor[i * 3 + 1] = SKN.n.y; nor[i * 3 + 2] = SKN.n.z;
+      if (UV) { uv[i * 2] = UV.getX(i); uv[i * 2 + 1] = UV.getY(i); }
+    }
+    const idx = g.index ? Array.from(g.index.array) : null;
+    const groups = Array.isArray(o.material) ? (g.groups.length ? g.groups : [{ start: 0, count: idx ? idx.length : n, materialIndex: 0 }]) : [{ start: 0, count: idx ? idx.length : n, materialIndex: -1 }];
+    for (const G of groups) {
+      const m = G.materialIndex < 0 ? o.material : o.material[G.materialIndex];
+      if (!m || !m.visible || m.opacity === 0) continue;
+      let B = out.get(m);
+      if (!B) out.set(m, B = { pos: [], nor: [], uv: [], idx: [], shadow: o.castShadow });
+      const base = B.pos.length / 3;
+      // copy only the vertices this group uses
+      const map = new Map();
+      for (let k = G.start; k < G.start + G.count && k < (idx ? idx.length : n); k++) {
+        const vi = idx ? idx[k] : k;
+        let ni = map.get(vi);
+        if (ni === undefined) {
+          ni = base + map.size; map.set(vi, ni);
+          B.pos.push(pos[vi * 3], pos[vi * 3 + 1], pos[vi * 3 + 2]);
+          B.nor.push(nor[vi * 3], nor[vi * 3 + 1], nor[vi * 3 + 2]);
+          B.uv.push(uv[vi * 2], uv[vi * 2 + 1]);
+        }
+        B.idx.push(ni);
+      }
+    }
+  }
+  const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  function bakeStatue(d) {
+    scene.updateMatrixWorld(true);
+    const roots = [d.skin.root, ...Object.values(d.P).map(P => P.g)], out = new Map();
+    for (const r of roots) r.traverse(o => { if (o.isMesh && !o.isInstancedMesh && shown(o)) bakeMesh(o, out); });
+    const g = new THREE.Group();
+    for (const [m0, B] of out) {
+      if (!B.idx.length) continue;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(B.nor, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2));
+      geo.setIndex(B.idx);
+      geo.computeBoundingSphere();
+      let m = m0;
+      if (m0.skinning) { m = m0.clone(); m.skinning = false; m.userData.statueOwn = true; }
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.castShadow = B.shadow; mesh.receiveShadow = true;
+      mesh.matrixAutoUpdate = false;
+      mesh.raycast = () => { };
+      g.add(mesh);
+    }
+    g.matrixAutoUpdate = false;
+    scene.add(g);
+    const { x, z, h } = d.statueAt;
+    // a still box for ragdolls to bump into, and an invisible one that stops bullets without marking anything
+    const body = new CANNON.Body({ mass: 0 });
+    body.addShape(new CANNON.Box(new CV(.22, .88, .16)));
+    body.position.set(x, groundY(x, z, 1) + .88, z);
+    body.quaternion.setFromAxisAngle(new CV(0, 1, 0), h);
+    body.material = GROUNDM; body.collisionFilterMask = -1;
+    world.addBody(body);
+    const proxy = new THREE.Mesh(new THREE.BoxGeometry(.44, 1.76, .32), new THREE.MeshBasicMaterial({ visible: false }));
+    proxy.position.set(x, body.position.y, z); proxy.rotation.y = h; proxy.updateMatrixWorld(true);
+    proxy.matrixAutoUpdate = false; proxy.userData.statue = true;
+    ENV.push(proxy);
+    statues.push({ g, body, proxy });
+    g.add(proxy);
+  }
+  function bakeCrowd() {
+    for (const d of [...CROWD]) {
+      if (!DOLLS.includes(d) || !d.skin) continue;
+      try { bakeStatue(d); } catch (e) { bugLog('statue', e); continue; }
+      removeDoll(d);
+    }
+    CROWD.clear();
+  }
+  // bullets that hit a spectator just stop: no puff, no bullet hole
+  const C_envHit = envHit;
+  envHit = function (h, dir) { if (h && h.object && h.object.userData.statue) return; return C_envHit(h, dir); };
   const isCrowd = d => d && d.crowd;
   // nothing hurts, moves or knocks over a spectator
   const C_hitDoll = hitDoll;
@@ -135,6 +252,7 @@ const VENUES = (() => {
   const C_vframe = frame;
   frame = function (rdt, dt) {
     C_vframe(rdt, dt);
+    if (bakeIn > 0 && --bakeIn === 0) { bakeIn = -1; bakeCrowd(); }
     if (!CROWD.size) return;
     try { if (typeof grab !== 'undefined' && grab && isCrowd(grab.d)) grabEnd(); } catch (e) { }
     for (const d of CROWD) try { if (isHeld(d)) vrRelease(d); } catch (e) { }
@@ -492,6 +610,6 @@ const VENUES = (() => {
   WORLD.addMap('Castle Arena', arena);
   WORLD.addMap('School Bathroom', bathroom);
   WORLD.addMap('School Yard', schoolyard);
-  return { CROWD, spawnCrowd, clearCrowd };
+  return { CROWD, spawnCrowd, clearCrowd, get statues() { return statues; } };
 })();
 window.__VENUES = VENUES;

@@ -24,6 +24,8 @@ The Android APK is a 2D Trusted Web Activity. The separate Quest APK is configur
 
 **Draco** is a short AK pistol with a 40-round magazine, in the weapon list next to the rifle.
 
+**Sniper** is a bolt-action rifle on a black chassis with a tan adjustable stock, M-LOK handguard, fluted barrel, ported brake, folding bipod and a 5-round magazine. Its 6x scope is a real magnified sight: the scope has its own camera that draws into the eyepiece, with a mil-dot reticle, both on screen and in the headset. Every red dot is parallax-free, so the dot stays on the target wherever your eye is. Bullets from a gun with a scope or red dot land exactly where the reticle or dot sits. On a computer, hold the right mouse button or Z to aim down the sight; on a phone, tap Aim. In VR, just bring the scope or dot up to your eye. Loadout → Guns → Sniper changes the stock colour, scope or red dot, brake or suppressor, bipod and laser.
+
 The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Push skin, Draco, sounds, gore and the backyard); run `node scripts/embed-backyard-mode.mjs` to update both game pages.
 
 ## Loadout, guns and maps
@@ -34,6 +36,7 @@ The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Pus
 - **Glox** pistol family: Glox 17, 19, 34 and 40. Slide, frame and magazine base colours; extended (33) and drum (50) magazines; red dot sight, compensator or suppressor, flashlight, laser, and a full-auto switch. Each part has its own mount point, so any combination fits without overlapping.
 - Red dot, muzzle devices, light and laser also fit the Draco, rifle and shotgun where they have a mount. Draco gets furniture colours and a 75-round drum.
 - Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard, Trenches, City, Backyard, Castle Arena, School Bathroom and School Yard. Trenches is a battlefield with two trench lines, bunkers, wire and craters. City has streets, cars, shops, a warehouse and two-storey apartments you can walk into and climb.
+- Performance: the venue crowds are baked into still statues (one or two draw calls each, no skeleton, physics or AI), which halves the draw calls in the school maps and cuts their physics time by about three quarters. The scope only renders its picture while you are looking through it.
 - Fight venues: Castle Arena is you against one Push inside a walled courtyard with BK banners, torches and a fenced ring. School Bathroom and School Yard put you against one aggressive Push while a crowd of Pushes watches. The crowd is solid (you can't walk through it) but can't be hurt, grabbed or knocked over. End fight takes you out of the venue.
 - Team Pushes find their way around buildings, cover and trench walls with pathfinding.
 - Teams (Loadout → Teams, or VR menu → Loadout → Teams and battles): pick your side (Neutral, Red or Blue), team colours, each team's weapon (Fists, Glox, Draco, Shotgun), behaviour (Aggressive, Wander, AI off) and size, then Start battle. No friendly fire. Wanderers join in when they hear a shot, get shot or see a gun pointed at them. If you wear a colour the other side shoots at you; you respawn after being taken out.
