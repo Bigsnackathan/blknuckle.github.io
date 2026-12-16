@@ -21,6 +21,8 @@ const patches = [
   ["for(let i=0;i<N;i+=2){const L=vel[i].length()*dt;if(L<.012)continue;const n=Math.min(24,", "for(let i=0;i<N;i++){const L=vel[i].length()*dt;if(L<.008)continue;const n=Math.min(40,"],
   ["if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve));", "if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve))*(ve>MCUT.v?MCUT.k*(MCUT.part[C.k]||1):1);"],
   ["MBW.sl=csSlide(dt);", "MBW.sl=csSlide(dt)*MCUT.cs;"],
+  // a very fast swing can move the blade more than 60 cm between two frames: still give it a speed (slicing.js)
+  ["const ok=MBPF===MFR-1&&MBPV.length===N&&MBPV[N-1].distanceTo(P[N-1])<.6;", "const ok=MBPF===MFR-1&&MBPV.length===N&&MBPV[N-1].distanceTo(P[N-1])<MCUT.jump;"],
   // the closed beta at blacktop-knuckles-beta.netlify.app serves this same build to code holders
   ["var _ok=(_h===''||", "var _ok=(_h===''||_h==='blacktop-knuckles-beta.netlify.app'||"],
   ["if(!has('pelvis')&&d.alive){d.legs=[0,0];die(d,'тело рассечено')}", "if(!has('pelvis')&&d.alive){d.legs=[0,0];if(window.__LIMB&&has('chest'))__LIMB.severWaist(d,'slice');else die(d,'тело рассечено')}"],
