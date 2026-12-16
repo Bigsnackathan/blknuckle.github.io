@@ -3,10 +3,12 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'slicing.js', 'gore-organs.js', 'wound-grab.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js'];
+const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'slicing.js', 'gore-organs.js', 'wound-grab.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
+  // the main VR page's read-out stops above the button grid (vr-menu.js)
+  ["(MEDF.d?438:482)", "(MEDF.d?438:404)"],
   // the VR panel's control hint fits the panel width
   ["'Grip — fist or grab · both hands on the neck + both triggers — strangle'", "'Grip — fist or grab · hands on neck + triggers — choke'"],
   // outfits: a Push can have its own clothed base texture instead of the shared bare skin
