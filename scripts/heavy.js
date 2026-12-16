@@ -147,6 +147,28 @@ const HEAVY = (() => {
       HGRP.quaternion.copy(IQ.copy(GQ).invert().multiply(lagQ));
     } catch (e) { bugLog('heavy', e); }
   };
-  return { V, use, get cur() { return cur; }, pts: () => { const L = mStrikers(VR.R); return [...Array(L.n)].map((_, i) => [L.a[i].kind, ...L.a[i].p.toArray()]); } };
+  // a front kick (K on a keyboard): shoves the Push in front of you off its feet
+  const KF = new V3();
+  function kick() {
+    cam.getWorldDirection(KF); KF.y = 0; KF.normalize();
+    let best = null, bd = 1.45;
+    for (const d of DOLLS) {
+      if (d.crowd) continue;
+      const p = d.P.pelvis.b.position, dx = p.x - PL.x, dz = p.z - PL.z, dist = Math.hypot(dx, dz);
+      if (dist > bd || dist < .05 || (dx * KF.x + dz * KF.z) / dist < .5) continue;
+      best = d; bd = dist;
+    }
+    try { sfxWhoosh(7); } catch (e) { }
+    if (!best || best.P.belly.loose) return;
+    const b = best.P.belly.b, at = new V3(b.position.x, b.position.y, b.position.z);
+    try { bluntHit(best, 'belly', at.clone().addScaledVector(KF, -.1), KF.clone().negate(), KF.clone().multiplyScalar(6.5), { kind: 'stock' }); } catch (e) { bugLog('kick', e); }
+    b.applyImpulse(new CV(KF.x * 55, 14, KF.z * 55), new CV(at.x, at.y, at.z));
+    if (!best.rag) try { startFallStep(best, KF.x, KF.z, { imp: 1.8 }); } catch (e) { }
+  }
+  addEventListener('keydown', e => {
+    if (e.code !== 'KeyK' || e.repeat || VR.on || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
+    kick();
+  });
+  return { kick, V, use, get cur() { return cur; }, pts: () => { const L = mStrikers(VR.R); return [...Array(L.n)].map((_, i) => [L.a[i].kind, ...L.a[i].p.toArray()]); } };
 })();
 window.__HEAVY = HEAVY;

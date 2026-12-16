@@ -213,6 +213,7 @@ const MODES = (() => {
       el('button', { className: 'btn' + (M.mode === 'waves' ? ' on' : ''), textContent: M.mode === 'waves' ? 'Stop waves' : 'Start waves', onclick: () => { M.mode === 'waves' ? stop() : startWaves(); close(); } }),
       el('button', { className: 'btn' + (M.mode === 'raid' ? ' on' : ''), textContent: M.mode === 'raid' ? 'Stop raid' : 'Start raid', onclick: () => { M.mode === 'raid' ? stop() : startRaid(); close(); } })));
     body.append(el('p', { textContent: 'Waves: Pushes keep coming, better armed each wave. Raid: take out the gold-banded target and the guards, then reach the green exit; a suppressor keeps them from hearing you.', style: 'color:#9aa5b1;font-size:13px' }));
+    if (window.__GFACE) body.append(el('div', { className: 'sw' }, el('button', { className: 'btn' + (__GFACE.on ? ' on' : ''), textContent: 'Blood on your view: ' + (__GFACE.on ? 'on' : 'off'), onclick: () => { __GFACE.set(!__GFACE.on); rebuild(); } })));
     body.append(el('h4', { textContent: 'Shop', style: 'margin:12px 0 4px' }));
     for (const it of ITEMS) body.append(el('div', { className: 'sw' },
       el('button', { className: 'btn' + (OWN[it.id] ? ' on' : ''), textContent: (OWN[it.id] ? '✓ ' : '') + it.name + (OWN[it.id] ? '' : ' · ' + USD + it.cost), onclick: () => { buy(it.id); rebuild(); } }),
