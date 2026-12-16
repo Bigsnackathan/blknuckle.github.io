@@ -148,12 +148,14 @@ const AVATAR = (() => {
     // VR: never let the body's eyes sit above yours (crouching, a short player): sink it so the shoulders stay below the view
     let sink = 0;
     const shift = { x: 0, z: 0 };
-    if (VR.on) {
-      const eye = d.P.head.pose.p.y + .03, want = HP.y - .06;
-      if (eye > want) sink = want - eye;
+    {
+      // (on a flat screen too: crouching, the squat would put your own shoulders right under the camera)
+      if (!VR.on) cam.getWorldPosition(HP);
+      const eye = d.P.head.pose.p.y + .03, want = HP.y - (VR.on ? .06 : .14);
+      if (eye > want && (VR.on || PL.crouch)) sink = Math.max(want - eye, VR.on ? -9 : -.25);
       // keep the chest at least a hand's width behind your eyes, whatever the pose leans
-      const fx = Math.sin(d.h), fz = Math.cos(d.h), c = d.P.chest.pose.p, ahead = (c.x - HP.x) * fx + (c.z - HP.z) * fz;
-      if (ahead > -.16) { shift.x = -fx * (ahead + .16); shift.z = -fz * (ahead + .16); }
+      const gap = VR.on ? .16 : .24, fx = Math.sin(d.h), fz = Math.cos(d.h), c = d.P.chest.pose.p, ahead = (c.x - HP.x) * fx + (c.z - HP.z) * fz;
+      if (ahead > -gap) { shift.x = -fx * (ahead + gap); shift.z = -fz * (ahead + gap); }
     }
     if (VR.on) reach(sink, shift);
     else relaxArms();

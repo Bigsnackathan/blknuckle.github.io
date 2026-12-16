@@ -233,7 +233,7 @@ const MODES = (() => {
   btn.onclick = () => { try { ac(); } catch (e) { } LOADOUT.open('Modes'); };
   document.body.append(btn);
   const css = document.createElement('style');
-  css.textContent = '#bkModes{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:3;background:rgba(170,60,40,.94);border-color:transparent;font-weight:800;padding:8px 16px;white-space:nowrap}body.edit #bkModes{display:none}';
+  css.textContent = '#bkModes{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:3;background:rgba(170,60,40,.94);border-color:transparent;font-weight:800;padding:8px 16px;white-space:nowrap}body.edit #bkModes{display:none}@media (max-width:600px){#clk{left:10px;transform:none}#bkfOpen,#bkModes{left:10px;transform:none;max-width:calc(100% - 180px);overflow:hidden;text-overflow:ellipsis}}';
   document.head.append(css);
   // VR: buttons for the main page (laid out by vr-menu.js) and a shop page
   const MD_vrBtns = vrBtns;
