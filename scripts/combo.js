@@ -127,7 +127,7 @@ const COMBO = (() => {
     const now = performance.now() / 1000, live = now - lastT < 4, f = feed[0];
     const show = f && now - f.t < 7;
     // the wrist menu uses the same hand: the score display steps aside while it is open
-    const menu = VR.panel === true || !!(VR.panel && VR.panel.visible);
+    const menu = VR.panel === true || !!(VR.panel && VR.panel.visible) || !!(window.__ORIP && __ORIP.hold && __ORIP.hold.src === VR.L);
     plate.visible = !!show && !menu;
     if (!plate.visible) return;
     // just above the left wrist, turned to face you
