@@ -41,6 +41,7 @@ const AVATAR = (() => {
     if (d.wear) for (const w of d.wear) w.g.traverse(o => o.layers.set(!prev && (w.k === 'head') ? LAYER : 0));
     try { flushOne(); } catch (e) { }
     try { __PSKIN.outline(d); } catch (e) { }
+    applyClip();
     mode = (VR.on ? 'vr' : '2d') + (prev ? 'p' : '');
   }
   function redress() {
@@ -70,6 +71,32 @@ const AVATAR = (() => {
   /* ---------- following the player ---------- */
   const HP = new V3(), HD = new V3(), last = { x: 0, z: 0, ok: false };
   let bodyYaw = 0, spd = 0, tallest = 1.6;
+  const QI = new Q4();
+  // looking down in VR, the top of the torso (collar, shoulders, anything worn on the chest) is cut away just
+  // under your eyes, so you look past it at your belly, legs and feet instead of into the inside of your shirt
+  rd.localClippingEnabled = true;
+  const CLIP = new THREE.Plane(new V3(0, -1, 0), 99), CLIPS = [CLIP];
+  const clipped = new Map(), clones = new Set();
+  function clipMat(m) {
+    if (!m || clones.has(m)) return m;
+    if (!clipped.has(m)) {
+      const c = m.clone();
+      c.clippingPlanes = CLIPS;
+      if (m.onBeforeCompile) { c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = () => 'avclip' + (m.customProgramCacheKey ? m.customProgramCacheKey() : ''); }
+      clipped.set(m, c); clones.add(c);
+    }
+    return clipped.get(m);
+  }
+  function applyClip() {
+    if (!d) return;
+    const T = d.skin.meshes.torso;
+    // the cut-open torso shows the inside of the shirt instead of a hole
+    if (T) { T.material = clipMat(d.skin.mat); T.material.side = THREE.DoubleSide; }
+    // the shadow keeps the whole body: the depth pass ignores the cut
+    if (T && !T.customDepthMaterial) T.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, skinning: true });
+    if (d.skin.line) d.skin.line.material = clipMat(d.skin.line.material);
+    if (d.wear) for (const w of d.wear) if (w.k === 'chest') w.g.material = clipMat(w.g.material);
+  }
   const ARM = { L: null, R: null };
   function update(dt) {
     if (!d) return;
@@ -90,6 +117,8 @@ const AVATAR = (() => {
       // the body hangs back further as you look down, so you see your chest and legs instead of the inside of your collar
       const back = .1 + Math.max(0, -HD.y - .5) * .3;
       x = HP.x - Math.sin(bodyYaw) * back; z = HP.z - Math.cos(bodyYaw) * back;
+      const look = clamp((-HD.y - .35) / .25, 0, 1);
+      CLIP.constant = look > 0 ? HP.y - .46 + (1 - look) * .8 : 99;
       d.h = bodyYaw;
       // crouching is judged against your own standing height, learned as you play
       tallest = Math.max(tallest * .9995, HP.y - PL.feet, 1.2);
@@ -103,6 +132,7 @@ const AVATAR = (() => {
       x = PL.x + Math.sin(yaw) * back; z = PL.z + Math.cos(yaw) * back;
       d.h = bodyYaw;
       d.st = PL.crouch ? 'avCrouch' : 'idle';
+      CLIP.constant = 99;
     }
     const v = last.ok ? Math.hypot(x - last.x, z - last.z) / dt : 0;
     last.x = x; last.z = z; last.ok = true;
@@ -112,6 +142,8 @@ const AVATAR = (() => {
     d.x = x; d.z = z; d.spd = spd; d.gy = PL.feet;
     d.alive = true; d.conc = 100; d.pain = 0; d.fear = 0;
     animate(d, dt);
+    // crouching keeps the back fairly upright (the stock squat leans far forward)
+    if (d.st === 'avCrouch') { d.J.belly.slerp(QI, .75); d.J.chest.slerp(QI, .75); if (d.J.head) d.J.head.slerp(QI, .5); }
     fk(d);
     // VR: never let the body's eyes sit above yours (crouching, a short player): sink it so the shoulders stay below the view
     let sink = 0;
