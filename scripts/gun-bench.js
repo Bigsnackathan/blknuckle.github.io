@@ -10,9 +10,10 @@ const BENCH = (() => {
     glox: { sight: [0, .03, .03], muzzle: [0, .0, -.11], light: [0, -.04, -.06], laser: [0, -.058, -.045], switch: [0, .015, .09], mag: [0, -.12, .065], slide: [0, .016, -.03], frame: [0, -.06, .075], magbase: [0, -.135, .07] },
     draco: { sight: 'sight', muzzle: 'muz', light: 'light', laser: 'side', mag: 'mag', furniture: 'hand', magbase: 'magb' },
     rifle: { sight: 'sight', muzzle: 'muz', light: 'light', laser: 'side', furniture: 'hand', magbase: 'magb' },
-    shotgun: { sight: 'sight', light: 'light', laser: 'side' }
+    shotgun: { sight: 'sight', light: 'light', laser: 'side' },
+    sniper: { sight: [0, .085, .02], muzzle: [0, 0, -.72], laser: 'side', furniture: [0, .02, .42], bipod: [0, -.06, -.33] }
   };
-  const LABEL = { sight: 'Sight', muzzle: 'Muzzle', light: 'Light', laser: 'Laser', switch: 'Switch', mag: 'Magazine', slide: 'Slide', frame: 'Frame', magbase: 'Mag base', furniture: 'Furniture' };
+  const LABEL = { sight: 'Sight', muzzle: 'Muzzle', light: 'Light', laser: 'Laser', switch: 'Switch', mag: 'Magazine', slide: 'Slide', frame: 'Frame', magbase: 'Mag base', furniture: 'Furniture', bipod: 'Bipod' };
   function spot(g, slot, box) {
     const v = SPOTS[g][slot];
     if (Array.isArray(v)) return new V3(v[0], v[1], v[2]);

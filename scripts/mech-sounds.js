@@ -119,9 +119,10 @@ const MECH = (() => {
   const MS_sfxShot = sfxShot;
   sfxShot = function (W) {
     MS_sfxShot(W);
-    const draco = window.__DRACO && __DRACO.on && wi === 1;
-    if (draco) play('boom', null, .7, { wet: .3 });
-    if (W.pel <= 1) play('action', null, draco ? .42 : .3, { at: .035, wet: .06 });
+    const draco = window.__DRACO && __DRACO.on && wi === 1, sniper = W.sniper && wi === 1;
+    if (draco || sniper) play('boom', null, sniper ? 1 : .7, { wet: sniper ? .45 : .3 });
+    // a bolt gun has no action cycling on its own: the bolt is worked afterwards
+    if (W.pel <= 1 && !sniper) play('action', null, draco ? .42 : .3, { at: .035, wet: .06 });
   };
 
   const MS_setW = setW;

@@ -20,9 +20,10 @@ const ARMORY = (() => {
     glox: { variant: Object.keys(VARIANTS), slide: C, frame: C, magbase: C, mag: ['Standard', 'Extended 33', 'Drum 50'], sight: ['Iron', 'Red dot'], muzzle: ['None', 'Compensator', 'Suppressor'], light: YN, laser: YN, switch: YN },
     draco: { furniture: ['Wood', ...C.slice(1)], magbase: C, mag: ['Standard', 'Drum 75'], sight: ['Iron', 'Red dot'], muzzle: ['None', 'Compensator', 'Suppressor'], light: YN, laser: YN },
     rifle: { furniture: ['Wood', ...C.slice(1)], magbase: C, sight: ['Iron', 'Red dot'], muzzle: ['None', 'Compensator', 'Suppressor'], light: YN, laser: YN },
-    shotgun: { sight: ['Iron', 'Red dot'], light: YN, laser: YN }
+    shotgun: { sight: ['Iron', 'Red dot'], light: YN, laser: YN },
+    sniper: { furniture: ['Tan', 'Black', 'Olive', 'Grey', 'White'], sight: ['Scope 6x', 'Red dot'], muzzle: ['Brake', 'Suppressor'], bipod: ['Folded', 'Deployed'], laser: YN }
   };
-  const GUNS = { glox: 'Glox', draco: 'Draco', rifle: 'Rifle', shotgun: 'Shotgun' };
+  const GUNS = { glox: 'Glox', draco: 'Draco', rifle: 'Rifle', shotgun: 'Shotgun', sniper: 'Sniper' };
   const load = {};
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { }
@@ -58,6 +59,10 @@ const ARMORY = (() => {
     dot.position.set(0, .0285, -.011);
     dot.renderOrder = 9;
     g.add(dot);
+    // the sight line starts at the dot and runs straight ahead; the window is the glass the dot is drawn on
+    const glass = g.children.find(o => o.material === GLASS);
+    const aim = new THREE.Object3D(); aim.position.copy(dot.position); g.add(aim);
+    g.userData = { dot, glass, aim, rest: dot.position.clone(), half: [.0118, .0128] };
     g.scale.setScalar(s);
     return g;
   }
@@ -116,7 +121,9 @@ const ARMORY = (() => {
     return { y: low, z: end.z, d: end.d, a: Math.atan2(end.z - up.z, up.y - end.y || 1) };
   }
   function dressMag(mag, k) {
-    const gun = k === 0 ? 'glox' : DRACO.on ? 'draco' : 'rifle', L = load[gun], T = magTail(mag);
+    const gun = k === 0 ? 'glox' : DRACO.cur, L = load[gun];
+    if (gun === 'sniper') return mag;
+    const T = magTail(mag);
     const add = new THREE.Group(), color = baseMat(L.magbase);
     add.position.set(0, T.y + .004, T.z);
     add.rotation.x = T.a;
@@ -149,7 +156,7 @@ const ARMORY = (() => {
   function clearBelt() { for (const S of BELT.slots) for (let k = 0; k < 2; k++) if (S.disp && S.disp[k]) { S.g.remove(S.disp[k]); S.disp[k] = null; } }
   function remag(gun) {
     const k = gun === 'glox' ? 0 : 1;
-    if (k === 1 && DRACO.on !== (gun === 'draco')) { DRACO.forget(gun); return; }
+    if (k === 1 && DRACO.cur !== gun) { DRACO.forget(gun); return; }
     const A = AMO[k];
     if (RLD.on) rldEnd();
     if (A.drop) { magKill(A.drop.m); A.drop = null; }
@@ -237,7 +244,8 @@ const ARMORY = (() => {
   const MOUNT = {
     draco: { muz: -.262, r: .011, sight: [0, .046, .13, .95], light: [0, -.052, -.07], light2: null, side: [.033, -.006, -.07] },
     rifle: { muz: -.372, r: .011, sight: [0, .047, .13, .95], light: [0, -.052, -.09], side: [.033, -.004, -.09] },
-    shotgun: { muz: -.49, r: .012, sight: [0, .012, .02, .95], light: [0, -.062, -.3], side: [.034, -.008, -.3] }
+    shotgun: { muz: -.49, r: .012, sight: [0, .012, .02, .95], light: [0, -.062, -.3], side: [.034, -.008, -.3] },
+    sniper: { muz: -.7, r: .0095, sight: [0, .052, .02, .9], light: [0, -.034, -.3], side: [.03, -.004, -.29] }
   };
   function unmount(gun) { for (const o of rigs[gun]?.parts || []) o.parent && o.parent.remove(o); }
   function mountGun(gun) {
@@ -265,9 +273,13 @@ const ARMORY = (() => {
     } else {
       const P = MOUNT[gun], root = gun === 'shotgun' ? (GM[2].userData.sgg || GM[2]) : DRACO.model(gun);
       R.root = root;
-      if (L.sight === 'Red dot') put(root, redDot(P.sight[3]), P.sight[0], P.sight[1], P.sight[2]);
+      if (L.sight === 'Red dot') {
+        put(root, redDot(P.sight[3]), P.sight[0], P.sight[1], P.sight[2]);
+        if (gun === 'sniper') { const r = new THREE.Group(); solidBox(r, BODY, .022, .022, .05, 0, -.011, 0); for (const x of [-1, 1]) solidBox(r, TRIM, .004, .006, .046, x * .012, -.019, 0); put(root, r, 0, P.sight[1], P.sight[2]); }
+      }
       let len = 0;
-      if (L.muzzle && L.muzzle !== 'None') { const d = muzzleDevice(L.muzzle, P.r); len = d.userData.len; put(root, d, 0, 0, P.muz); }
+      if (gun === 'sniper') { SNIPER.configure(L); len = .055; }
+      if (L.muzzle && L.muzzle !== 'None' && L.muzzle !== 'Brake') { const d = muzzleDevice(L.muzzle, P.r); len = d.userData.len; put(root, d, 0, 0, P.muz); }
       if (L.light === 'On') R.light = put(root, flashlight(true), P.light[0], P.light[1], P.light[2]);
       if (L.laser === 'On') R.laser = put(root, laserBox(), P.side[0], P.side[1], P.side[2]);
       if (gun !== 'shotgun') DRACO.muzzle(gun, len);
@@ -284,7 +296,7 @@ const ARMORY = (() => {
     DRACO.cap('draco', load.draco.mag === 'Drum 75' ? 75 : 40);
   }
 
-  const equipped = () => wi === 0 ? 'glox' : wi === 1 ? (DRACO.on ? 'draco' : 'rifle') : wi === 2 ? 'shotgun' : null;
+  const equipped = () => wi === 0 ? 'glox' : wi === 1 ? DRACO.cur : wi === 2 ? 'shotgun' : null;
 
   function apply(gun, slot) {
     const L = load[gun];
@@ -294,7 +306,7 @@ const ARMORY = (() => {
       paint(slideMat, L.slide);
       paint(frameMat, L.frame);
       if (gripMat) gripMat.color.setHex(L.frame === 'Black' ? 0x4c4c4e : COLORS[L.frame]);
-    } else if (L.furniture) colorFurniture(gun);
+    } else if (L.furniture && gun !== 'sniper') colorFurniture(gun);
     mountGun(gun);
     if (slot === undefined || slot === 'mag' || slot === 'magbase' || slot === 'variant') {
       if (gun !== 'shotgun') remag(gun);
@@ -373,6 +385,6 @@ const ARMORY = (() => {
 
   // the model a gun's attachments hang on, for the 3D bench
   const rootOf = gun => { if (!rigs[gun]) try { mountGun(gun); } catch (e) { } return rigs[gun] && rigs[gun].root; };
-  return { OPTIONS, COLORS, VARIANTS, GUNS, MOUNT, load, set, cycle, equipped, rootOf };
+  return { OPTIONS, COLORS, VARIANTS, GUNS, MOUNT, load, set, cycle, equipped, rootOf, rig: g => rigs[g] };
 })();
 window.__ARMORY = ARMORY;
