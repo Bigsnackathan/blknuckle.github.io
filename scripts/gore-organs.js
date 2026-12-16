@@ -168,7 +168,7 @@
     }
     return out;
   }
-  window.addEventListener('bk:sever', e => { try { const x = e.detail; spillCut(x.d, x.p, x.n, x.dir, x.speed); } catch (er) { bugLog('organsOut', er); } });
+  window.addEventListener('bk:sever', e => { try { const x = e.detail; if (spillCut(x.d, x.p, x.n, x.dir, x.speed) > 0) window.dispatchEvent(new CustomEvent('bk:organs', { detail: { d: x.d } })); } catch (er) { bugLog('organsOut', er); } });
   function stepLoose(dt) {
     for (const o of LOOSE) {
       o.t += dt;

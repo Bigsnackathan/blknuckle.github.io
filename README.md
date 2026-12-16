@@ -28,6 +28,10 @@ The Android APK is a 2D Trusted Web Activity. The separate Quest APK is configur
 
 **Sound** comes from real recordings instead of sounds made in code: each gun fires its own recorded shots (a Walther pistol for the Glox, AK-47 takes for the rifle and Draco, Mossberg and Nova shotguns, Tikka and Savage bolt rifles for the sniper, and real suppressed shots), and reloads, slides, pumps, shells, punches, slaps, body falls, bone breaks, gore, screams, footsteps, grenades and bombs are recorded too, with several takes of each so nothing repeats. All of them are CC0 recordings, listed with their authors in `assets/sfx/CREDITS.md`, and they load as one small file (`assets/sfx/sounds.bin`, about 1.6 MB).
 
+**Combos** score every brutal move: kills, headshots, heart shots, head pops, decapitations, dismemberment, gutting, melee and blade kills, explosions, slow-motion kills, long shots, payback on the Push that took your gun, and double/triple kills and massacres. Each move within 4 seconds of the last raises the multiplier up to x10. The feed sits at the top right, and in VR on a small display above your left wrist. Points earn cash.
+
+**Waves · Raid · Shop** (red button under Backyard fight, Loadout → Modes, or the VR panel's bottom row): Waves sends ever bigger, better-armed waves at you on the current map (melee first, then grabbers, pistols, rifles and shotguns); clearing one heals you and refills your guns. Raid puts guards around the map who wander until they hear gunfire, plus a target with a gold headband; take them all out and reach the green exit, with a bonus if nobody heard you. The Shop spends your cash on Armour I and II, Adrenaline (slow motion at a x5 combo), Quick hands and a gold finish for the melee weapons.
+
 The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Push skin, Draco, sounds, gore and the backyard); run `node scripts/embed-backyard-mode.mjs` to update both game pages.
 
 ## Loadout, guns and maps
