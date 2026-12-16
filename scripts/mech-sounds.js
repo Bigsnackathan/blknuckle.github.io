@@ -56,10 +56,14 @@ const MECH = (() => {
   };
   const VARIANTS = { meat: 3, crunch: 3, splat: 3, drip: 3, rattle: 2 };
 
+  // the real recording of the same thing, once real-sfx.js has loaded them (action: a hard knock)
+  const REAL = { magin: 'magin', magout: 'magout', slback: 'slback', slfwd: 'slfwd', lock: 'lock', shell: 'shell', rattle: 'rattle', winch: 'winch', meat: 'meat', crunch: 'crunch', splat: 'splat', drip: 'drip', boom: 'boom0', action: 'skull' };
   function buffer(name) {
     const a = AC;
     if (!a) return null;
     sndInit(a);
+    const real = window.SFXR && REAL[name] && SFXR.pick(REAL[name]);
+    if (real) return real;
     let L = cache[name];
     if (!L) {
       L = cache[name] = [];

@@ -26,6 +26,8 @@ The Android APK is a 2D Trusted Web Activity. The separate Quest APK is configur
 
 **Sniper** is a bolt-action rifle on a black chassis with a tan adjustable stock, M-LOK handguard, fluted barrel, ported brake, folding bipod and a 5-round magazine. Its 6x scope is a real magnified sight: the scope has its own camera that draws into the eyepiece, with a mil-dot reticle, both on screen and in the headset. Every red dot is parallax-free, so the dot stays on the target wherever your eye is. Bullets from a gun with a scope or red dot land exactly where the reticle or dot sits. On a computer, hold the right mouse button or Z to aim down the sight; on a phone, tap Aim. In VR, just bring the scope or dot up to your eye. Loadout → Guns → Sniper changes the stock colour, scope or red dot, brake or suppressor, bipod and laser.
 
+**Sound** comes from real recordings instead of sounds made in code: each gun fires its own recorded shots (a Walther pistol for the Glox, AK-47 takes for the rifle and Draco, Mossberg and Nova shotguns, Tikka and Savage bolt rifles for the sniper, and real suppressed shots), and reloads, slides, pumps, shells, punches, slaps, body falls, bone breaks, gore, screams, footsteps, grenades and bombs are recorded too, with several takes of each so nothing repeats. All of them are CC0 recordings, listed with their authors in `assets/sfx/CREDITS.md`, and they load as one small file (`assets/sfx/sounds.bin`, about 1.6 MB).
+
 The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Push skin, Draco, sounds, gore and the backyard); run `node scripts/embed-backyard-mode.mjs` to update both game pages.
 
 ## Loadout, guns and maps

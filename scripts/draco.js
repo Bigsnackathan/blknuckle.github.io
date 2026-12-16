@@ -230,6 +230,8 @@ const DRACO = (() => {
     cur = name;
     MPROTO[1] = to.proto;
     AM73.cap[1] = to.cap;
+    // keys only the old gun had (the sniper's `sniper` flag) must not stay on the rifle slot
+    for (const k in from.stats) if (!(k in to.stats)) delete WPN[1][k];
     Object.assign(WPN[1], to.stats);
     RCLK[1].splice(0, 4, ...to.kick);
     GM[1].userData = to.data;
