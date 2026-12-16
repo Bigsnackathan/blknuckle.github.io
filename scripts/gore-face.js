@@ -17,7 +17,7 @@ const GFACE = (() => {
   const og = ov.getContext('2d');
   // VR layer
   const tex = new THREE.CanvasTexture(cv);
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, opacity: .7 }));
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, opacity: .88 }));
   quad.position.set(0, 0, -.5);   // far enough for the eyes to focus comfortably quad.renderOrder = 998; quad.visible = false;
   cam.add(quad);
 
@@ -30,22 +30,61 @@ const GFACE = (() => {
     }
     while (drops.length > 70) drops.shift();
   }
+  // one drop of blood on a lens: an uneven blob, thin and see-through at the edge, thick and dark in the middle,
+  // light bent through it shows as a bright crescent on the far side, a sharp highlight near the top
+  function blobPath(ctx, x, y, r, seed, sx) {
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const a = i / 24 * Math.PI * 2, k = 1 + .1 * Math.sin(a * 3 + seed) + .06 * Math.sin(a * 7 + seed * 1.7);
+      const px = x + Math.cos(a) * r * k * (sx || 1), py = y + Math.sin(a) * r * k;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+  function drop(ctx, x, y, r, al, f, seed, sx) {
+    const dk = 1 - f;
+    const gr = ctx.createRadialGradient(x - r * .15, y + r * .2, r * .1, x, y, r * 1.05);
+    gr.addColorStop(0, `rgba(${70 - 30 * dk | 0},0,4,${al})`);
+    gr.addColorStop(.6, `rgba(${118 - 40 * dk | 0},6,12,${al * .92})`);
+    gr.addColorStop(.9, `rgba(${150 - 40 * dk | 0},16,22,${al * .6})`);
+    gr.addColorStop(1, `rgba(120,10,16,${al * .25})`);
+    ctx.fillStyle = gr; blobPath(ctx, x, y, r, seed, sx); ctx.fill();
+    if (r < 3) return;
+    // refracted light: a bright crescent low inside the drop
+    ctx.save(); blobPath(ctx, x, y, r * .86, seed, sx); ctx.clip();
+    const cr = ctx.createRadialGradient(x, y + r * .55, r * .05, x, y + r * .55, r * .7);
+    cr.addColorStop(0, `rgba(235,60,60,${al * .55})`); cr.addColorStop(1, 'rgba(235,60,60,0)');
+    ctx.fillStyle = cr; ctx.fillRect(x - r * 1.5, y - r, r * 3, r * 2.2);
+    ctx.restore();
+    // specular highlight
+    ctx.fillStyle = `rgba(255,235,235,${al * .8})`;
+    ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .4, r * .17, r * .1, -.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(255,220,220,${al * .45})`;
+    ctx.beginPath(); ctx.arc(x + r * .3, y - r * .5, r * .05, 0, Math.PI * 2); ctx.fill();
+    // a thin dark edge where the drop meets the lens
+    ctx.strokeStyle = `rgba(40,0,3,${al * .45})`; ctx.lineWidth = Math.max(.8, r * .05);
+    blobPath(ctx, x, y, r * .98, seed, sx); ctx.stroke();
+  }
   function paint(ctx, W, H) {
     ctx.clearRect(0, 0, W, H);
     for (const d of drops) {
       const f = Math.max(0, 1 - d.t / d.life), al = d.a * Math.min(1, f * 2.2);
       if (al <= .01) continue;
       const x = d.x * W, y = d.y * H, r = d.r * Math.min(W, H), run = d.run * Math.min(1, d.t / 2) * H;
-      ctx.fillStyle = `rgba(${110 - 40 * (1 - f) | 0},4,8,${al.toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      // wet highlight and a darker rim
-      ctx.fillStyle = `rgba(210,60,60,${(al * .28).toFixed(3)})`; ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .35, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = `rgba(50,0,4,${(al * .5).toFixed(3)})`; ctx.lineWidth = Math.max(1, r * .12); ctx.beginPath(); ctx.arc(x, y, r * .94, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = `rgba(${110 - 40 * (1 - f) | 0},4,8,${al.toFixed(3)})`;
-      if (run > 1) { ctx.fillRect(x - r * .35, y, r * .7, run); ctx.beginPath(); ctx.arc(x, y + run, r * .45, 0, Math.PI * 2); ctx.fill(); }
+      // a run: a rivulet that thins as it goes, with a bead at the bottom
+      if (run > 1) {
+        const g2 = ctx.createLinearGradient(x - r * .3, 0, x + r * .3, 0);
+        g2.addColorStop(0, `rgba(110,6,12,${al * .5})`); g2.addColorStop(.5, `rgba(80,0,6,${al * .9})`); g2.addColorStop(1, `rgba(110,6,12,${al * .5})`);
+        ctx.fillStyle = g2; ctx.beginPath();
+        const wob = Math.sin(d.seed) * r * .25;
+        ctx.moveTo(x - r * .42, y); ctx.quadraticCurveTo(x - r * .3 + wob, y + run * .5, x - r * .18 + wob * .5, y + run);
+        ctx.lineTo(x + r * .18 + wob * .5, y + run); ctx.quadraticCurveTo(x + r * .3 + wob, y + run * .5, x + r * .42, y); ctx.closePath(); ctx.fill();
+        drop(ctx, x + wob * .5, y + run + r * .2, r * .42, al, f, d.seed + 3, .9);
+      }
+      drop(ctx, x, y, r, al, f, d.seed, 1);
       for (let s = 0; s < d.sat; s++) {
         const a = d.seed + s * 2.4, dd = r * (1.4 + (s % 3) * .6);
-        ctx.beginPath(); ctx.arc(x + Math.cos(a) * dd, y + Math.sin(a) * dd, r * (.12 + .08 * (s % 2)), 0, Math.PI * 2); ctx.fill();
+        drop(ctx, x + Math.cos(a) * dd, y + Math.sin(a) * dd, r * (.12 + .08 * (s % 2)), al, f, d.seed + s, 1);
       }
     }
   }
