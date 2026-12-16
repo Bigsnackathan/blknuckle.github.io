@@ -104,5 +104,92 @@
     SPILLS.length = 0;
     for (const d of DOLLS) d.spilled = false;
   };
-  window.__ORGANS = { spill, SPILLS };
+  /* ---------- organs falling out of a body cut through ----------
+     When a cut takes a piece off the trunk (or the head), every organ the cut plane passes through or
+     opens comes out as its own physical, wet organ: the same sculpted shape as in the X-ray, tumbling out
+     of the cut with the blade's swing, bleeding for a few seconds and slapping when it lands. A cut through
+     the belly or pelvis also lets the bowel out. */
+  const LOOSE = [], MAXL = () => VR.on ? 8 : 14, WC = new V3(), TQ = new Q4();
+  const TORSO = { chest: 1, belly: 1, pelvis: 1, head: 1 };
+  function looseOrgan(d, el, m, at, v) {
+    if (LOOSE.length >= MAXL()) { const o = LOOSE.shift(); scene.remove(o.mesh); world.removeBody(o.b); }
+    const r = el.r, rad = Math.max(.02, Math.min(r[0], r[1], r[2]) * .9);
+    const b = new CANNON.Body({ mass: clamp(r[0] * r[1] * r[2] * 4200, .15, 1.6), linearDamping: .35, angularDamping: .5 });
+    b.addShape(new CANNON.Sphere(rad));
+    b.position.set(at.x, at.y, at.z);
+    m.getWorldQuaternion(TQ); b.quaternion.set(TQ.x, TQ.y, TQ.z, TQ.w);
+    b.velocity.set(v.x, v.y, v.z);
+    b.angularVelocity.set(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6));
+    world.addBody(b);
+    const mesh = new THREE.Mesh(m.geometry, m.material === ORGD[el.k] ? ORGD[el.k] : ORGM[el.k]);
+    mesh.scale.copy(m.scale); mesh.castShadow = true;
+    scene.add(mesh);
+    const o = { b, mesh, t: 0, landed: false, id: el.id };
+    b.addEventListener('collide', () => {
+      if (o.landed || o.t < .08) return;
+      o.landed = true;
+      try { if (window.SFXR) SFXR.play('splat', mesh.position, { g: .5, rate: rnd(.9, 1.15), wet: .15, ref: 1.4 }); } catch (e) {}
+      try { const es = EMIT_SRC; EMIT_SRC = d; gush(mesh.position.clone(), new V3(0, 1, 0), 6, .4, 1.1, .8, 2e-7, 8e-7); EMIT_SRC = es; } catch (e) {}
+    });
+    LOOSE.push(o);
+    // it is no longer inside the body
+    m.visible = false; m.userData.out = 1;
+    if (d.xr) { const i = d.xr.indexOf(m); if (i >= 0) d.xr.splice(i, 1); }
+    if (m.parent) m.parent.remove(m);
+    delete d.org[el.id];
+    return o;
+  }
+  function spillCut(d, p, n, dir, speed) {
+    if (!d || !d.org || !p || !n) return 0;
+    let out = 0, bowelPart = null;
+    const pv = new V3(p.x, p.y, p.z), nn = n.clone().normalize();
+    for (const el of ANAT) {
+      const m = d.org[el.id];
+      if (!m || !TORSO[el.p] || m.userData.out) continue;
+      const P = d.P[el.p];
+      if (!P || !P.g) continue;
+      P.g.updateMatrixWorld(true);
+      m.getWorldPosition(WC);
+      const rad = Math.max(el.r[0], el.r[1], el.r[2]), off = WC.clone().sub(pv).dot(nn);
+      if (Math.abs(off) > rad + .035 || WC.distanceTo(pv) > .4) continue;
+      if (el.k === 'bowel') { bowelPart = el.p; continue; }
+      if (out >= (VR.on ? 3 : 4)) continue;
+      const side = off >= 0 ? 1 : -1, v = nn.clone().multiplyScalar(side * rnd(.6, 1.4)).addScaledVector(dir || nn, Math.min(1.2, (speed || 2) * .07)).add(new V3(rnd(-.3, .3), rnd(0, .8), rnd(-.3, .3)));
+      looseOrgan(d, el, m, WC.clone().addScaledVector(nn, side * .02), v);
+      out++;
+    }
+    if (bowelPart && !d.spilled) {
+      const b = d.P[bowelPart].b, lp = new CV(), at = new CV(p.x, p.y, p.z);
+      b.pointToLocalFrame(at, lp);
+      const ln = new CV(); b.vectorToLocalFrame(new CV(nn.x, nn.y, nn.z), ln);
+      d.spilled = true;
+      try { spill(d, { lp, ln }, b); } catch (e) { bugLog('spillCut', e); }
+      out++;
+    }
+    return out;
+  }
+  window.addEventListener('bk:sever', e => { try { const x = e.detail; spillCut(x.d, x.p, x.n, x.dir, x.speed); } catch (er) { bugLog('organsOut', er); } });
+  function stepLoose(dt) {
+    for (const o of LOOSE) {
+      o.t += dt;
+      const b = o.b;
+      o.mesh.position.set(b.position.x, b.position.y, b.position.z);
+      o.mesh.quaternion.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
+      // a few seconds of dripping
+      if (o.t < 4 && Math.random() < dt * 6) try { const es = EMIT_SRC; EMIT_SRC = null; emit(o.mesh.position.clone(), new V3(rnd(-.2, .2), -.3, rnd(-.2, .2)), .004, 2e-8, 0); EMIT_SRC = es; } catch (e) {}
+    }
+  }
+  const GO_frame2 = frame;
+  frame = function (rdt, dt) {
+    GO_frame2(rdt, dt);
+    if (dt > 0 && LOOSE.length) try { stepLoose(dt); } catch (e) { bugLog('looseOrgan', e); }
+  };
+  const GO_clean2 = cleanBlood;
+  cleanBlood = function () {
+    GO_clean2();
+    for (const o of LOOSE) { scene.remove(o.mesh); world.removeBody(o.b); }
+    LOOSE.length = 0;
+  };
+
+  window.__ORGANS = { spill, SPILLS, spillCut, LOOSE };
 })();

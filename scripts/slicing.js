@@ -12,7 +12,7 @@ window.__MCUT = MCUT;
     if (window.__MBT) window.__MBP = { pts: pts.map(p => p.toArray()), vel: vel.map(v => v.toArray()), D: D.toArray(), En: En.toArray(), dt };
     const K0 = d.sl && d.sl.K, E0 = K0 ? K0.E : null, f0 = K0 && K0.full ? K0.full.size : 0, r = SL_mb(d, pts, vel, D, En, Fn, dt, vr);
     const K1 = d.sl && d.sl.K, f1 = K1 && K1.full ? K1.full.size : 0;
-    if (K1 && (K1 !== K0 ? f1 : f1 - f0) > 0) { d.__sev = (d.__sev || 0) + 1; try { SLJ.sever(d, pts, vel, En) } catch (e) { bugLog('sever', e) } }
+    if (K1 && (K1 !== K0 ? f1 : f1 - f0) > 0) { d.__sev = (d.__sev || 0) + 1; try { SLJ.sever(d, pts, vel, En, Fn) } catch (e) { bugLog('sever', e) } }
     if (window.__MBT && r && d.sl && d.sl.K) { const K = d.sl.K; (window.__MBL = window.__MBL || []).push({ E0, E: K.E, area: K.area, eng: K.eng, hard: K.hard, ex: r.ex, dbg: K.dbg && K.dbg.s }); }
     return r;
   };
@@ -70,7 +70,7 @@ const SLJ = (() => {
 
   // hit-stop: real-time seconds left, and the time scale to go back to
   let stopT = 0, stopTSC = 1;
-  function sever(d, pts, vel, En) {
+  function sever(d, pts, vel, En, Fn) {
     const N = pts.length, m = N >> 1, sp = vel[m] ? vel[m].length() : 0;
     const p = pts[m], dir = En.clone().negate();
     const es = EMIT_SRC; EMIT_SRC = d;
@@ -79,7 +79,7 @@ const SLJ = (() => {
     EMIT_SRC = es;
     if (VR.on && VR.R) vrPulse(VR.R, 1, 110);
     if (sp > 6 && stopT <= 0 && TSC > .5) { stopTSC = TSC; TSC = TSC * .3; stopT = .16; }
-    window.dispatchEvent(new CustomEvent('bk:sever', { detail: { d, speed: sp } }));
+    window.dispatchEvent(new CustomEvent('bk:sever', { detail: { d, speed: sp, p: p.clone(), n: Fn ? Fn.clone() : null, dir: En.clone() } }));
   }
   const SL_frame = frame;
   frame = function (rdt, dt) {
