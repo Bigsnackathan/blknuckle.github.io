@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'limb-physics.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'sniper.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'real-sfx.js', 'heavy.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'venues.js', 'slicing.js', 'gore-organs.js', 'anatomy-plus.js', 'wound-grab.js', 'wound-react.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js'];
+const sources = ['ragdoll-overhaul.js', 'limb-physics.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'sniper.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'real-sfx.js', 'heavy.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'combo.js', 'modes.js', 'world-maps.js', 'venues.js', 'slicing.js', 'gore-organs.js', 'anatomy-plus.js', 'wound-grab.js', 'wound-react.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
@@ -73,14 +73,15 @@ for (const file of files) {
   for (const [from, to] of patches) {
     if (runtime.includes(to)) continue;
     if (!runtime.includes(from)) throw new Error(`Patch target not found in ${file}: ${from}`);
-    runtime = runtime.replaceAll(from, to);
+    runtime = runtime.replaceAll(from, () => to);
   }
 
   const anchor = /applyLang\(\);\s*\nrd\.setAnimationLoop\(loop\)/;
   if (!anchor.test(runtime)) throw new Error(`Could not find runtime injection point in ${file}`);
   const block = `${begin}\n${source}\n${end}\n`;
-  runtime = runtime.replace(anchor, `applyLang();\n${block}rd.setAnimationLoop(loop)`);
+  // a function replacer keeps a literal $ in the modules ($' and $& are patterns in a replacement string)
+  runtime = runtime.replace(anchor, () => `applyLang();\n${block}rd.setAnimationLoop(loop)`);
   const encoded = Buffer.from(runtime, 'utf8').toString('base64');
-  await writeFile(htmlPath, html.replace(match[1], encoded));
+  await writeFile(htmlPath, html.replace(match[1], () => encoded));
   console.log(`Embedded backyard mode in ${file}`);
 }

@@ -178,7 +178,8 @@ const LOADOUT = (() => {
     menu.classList.toggle('side', tab === 'Body');
     if (window.__AVATAR) __AVATAR.preview(tab === 'Body' && menu.style.display === 'flex');
   }
-  function open() {
+  function open(t) {
+    if (typeof t === 'string' && TABS.includes(t)) tab = t;
     if (document.pointerLockElement) document.exitPointerLock();
     menu.style.display = 'flex';
     build();

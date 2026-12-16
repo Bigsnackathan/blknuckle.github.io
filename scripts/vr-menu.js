@@ -1,6 +1,6 @@
 // The VR wrist panel's main page, laid out as one tidy 3-column grid under the read-out:
 //   Loadout · Backyard fight · weapon      Teams · Body · Settings      Reset · Seated · + Dummy
-//   Clean blood · Hands & weapons · X-ray  Disable AI · Invisible · ◀ Time ▶      Exit VR
+//   Clean blood · Hands & weapons · X-ray  Disable AI · Invisible · ◀ Time ▶      Waves · Raid · Shop · Exit VR
 // It takes the buttons the other modules made for the page and only moves them, so nothing is lost.
 // Embedded last by scripts/embed-backyard-mode.mjs.
 (() => {
@@ -24,7 +24,7 @@
       [core[0], core[1], core[2]],
       [core[3], core[4], core[5]],
       [ai, ghost, 'time'],
-      [core[8]]
+      window.__MODES ? [...__MODES.vrRow(), core[8]] : [core[8]]
     ];
     // with a medical tool in hand its tool row sits above, so the grid starts lower and packs tighter
     const top = med.length ? 484 : 414, step = med.length ? 44 : 52, h = med.length ? 40 : 46;
@@ -33,6 +33,8 @@
     grid.forEach((row, r) => {
       const y = top + r * step;
       if (row.length === 1) { if (row[0]) out.push(Object.assign({}, row[0], { x: 18, y, w: W, h })); return; }
+      // the last row: Waves · Raid · Shop · Exit VR in four narrower columns
+      if (row.length === 4) { const w4 = (W - 30) / 4; row.forEach((b, c) => { if (b) out.push(Object.assign({}, b, { x: 18 + c * (w4 + 10), y, w: w4, h })); }); return; }
       row.forEach((b, c) => {
         const x = 18 + c * (w + 10);
         if (b === 'time') {

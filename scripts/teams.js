@@ -179,6 +179,7 @@ const TEAMS = (() => {
   let redA = 0;
   function hurtPlayer(n, from) {
     if (PH.hp <= 0) return;
+    n *= PH.armor || 1;
     PH.hp -= n; PH.lastHit = TNOW;
     redA = Math.min(1, redA + n / 35);
     try { if (VR.on) { if (VR.R) vrPulse(VR.R, .6, 60); if (VR.L) vrPulse(VR.L, .6, 60); } } catch (e) { }
@@ -319,7 +320,7 @@ const TEAMS = (() => {
     VV.multiplyScalar(rnd(5.5, 8.5));
     PP.addScaledVector(NV, .09);
     if (M.heavy) VV.multiplyScalar(1.6);
-    try { bluntHit(t, k, PP, NV, VV, { kind: M.heavy ? 'hammer' : 'fist' }); } catch (e) { bugLog('teamPunch', e); }
+    try { bluntHit(t, k, PP, NV, VV, { kind: M.heavy ? 'hammer' : 'fist', npc: true }); } catch (e) { bugLog('teamPunch', e); }
     if (M.blade) try {
       const tb = t.P[k].b, lp = new CV(), ln = new CV();
       tb.pointToLocalFrame(new CV(PP.x, PP.y, PP.z), lp); tb.vectorToLocalFrame(new CV(NV.x, NV.y, NV.z), ln);
@@ -804,6 +805,6 @@ const TEAMS = (() => {
     return B;
   };
 
-  return { S, spawnTeams, clearAll, colorOf, playerTeam, PH, GUN, MELEE, mapChanged() { if (active()) spawnTeams(); }, hurtPlayer, respawn, dress, brain, wOf, enemyOk };
+  return { get shooter() { return SHOOTER; }, S, spawnTeams, clearAll, colorOf, playerTeam, PH, GUN, MELEE, mapChanged() { if (active()) spawnTeams(); }, hurtPlayer, respawn, dress, brain, wOf, enemyOk };
 })();
 window.__TEAMS = TEAMS;
