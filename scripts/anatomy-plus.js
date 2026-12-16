@@ -304,7 +304,11 @@ const ANATX = (() => {
       p.setXYZ(i, tmp.x, tmp.y, tmp.z);
     }
     g.computeVertexNormals();
-    return shade(g, (x, y) => .85 + .12 * Math.sin(y * 30 + x * 9));
+    // close both ends
+    const e0 = new THREE.SphereGeometry(1, 16, 12); e0.scale(.43, .43, .43); e0.translate(...pts[0].toArray());
+    const e1 = new THREE.SphereGeometry(1, 12, 8); e1.scale(.13, .13, .13); e1.translate(...pts[pts.length - 1].toArray());
+    const sh = q => shade(q, (x, y) => .85 + .12 * Math.sin(y * 30 + x * 9));
+    return mergeShaded([sh(g), sh(e0), sh(e1)]);
   })();
   const kidney = s => shade(deform(sph(22, 16), o => {
     const m = Math.max(0, -o.x * s), k = Math.exp(-(o.y * o.y) / .12) * m;
