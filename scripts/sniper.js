@@ -391,7 +391,9 @@ const SNIPER = (() => {
     if (!show && OPT.tap) { OPT.tap = false; aimB.classList.remove('on'); }
   }
   function ads2D(rdt, o) {
-    const want = (OPT.want || OPT.zhold || OPT.tap) && !!o && GUN.parent === cam && !RLD.on;
+    // working the bolt brings the rifle off the eye for a moment, then back on target
+    const cycling = active() && CYC.t >= 0 && CYC.w === 1;
+    const want = (OPT.want || OPT.zhold || OPT.tap) && !!o && GUN.parent === cam && !RLD.on && !cycling;
     OPT.ads += ((want ? 1 : 0) - OPT.ads) * Math.min(1, rdt * 12);
     if (OPT.ads < .002) { OPT.ads = 0; if (baseFov !== null) { cam.fov = baseFov; cam.updateProjectionMatrix(); baseFov = null; } $('cross').style.opacity = ''; return; }
     if (!o) return;
