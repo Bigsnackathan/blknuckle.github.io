@@ -214,6 +214,13 @@ const MODES = (() => {
       el('button', { className: 'btn' + (M.mode === 'raid' ? ' on' : ''), textContent: M.mode === 'raid' ? 'Stop raid' : 'Start raid', onclick: () => { M.mode === 'raid' ? stop() : startRaid(); close(); } })));
     body.append(el('p', { textContent: 'Waves: Pushes keep coming, better armed each wave. Raid: take out the gold-banded target and the guards, then reach the green exit; a suppressor keeps them from hearing you.', style: 'color:#9aa5b1;font-size:13px' }));
     if (window.__GFACE) body.append(el('div', { className: 'sw' }, el('button', { className: 'btn' + (__GFACE.on ? ' on' : ''), textContent: 'Blood on your view: ' + (__GFACE.on ? 'on' : 'off'), onclick: () => { __GFACE.set(!__GFACE.on); rebuild(); } })));
+    if (window.__ORIP) {
+      const lab = el('span', { textContent: 'Grip strength: ' + __ORIP.grip + ' kg', style: 'font-weight:800;align-self:center;min-width:170px' });
+      const sl = el('input', { type: 'range', min: 10, max: 150, step: 5, value: __ORIP.grip, style: 'flex:1;min-width:140px', oninput: e => { __ORIP.grip = +e.target.value; lab.textContent = 'Grip strength: ' + __ORIP.grip + ' kg'; } });
+      body.append(el('div', { className: 'sw', style: 'margin-top:10px' }, lab, sl));
+      body.append(el('p', { textContent: 'How hard you can pull when you reach into a wound or hold a Push. Organs are tied in by tissue that takes 3–18 kg a strand; a head takes 55 kg, an arm 45, a leg 75. Too weak: cut the strands with a knife or machete. On a screen: aim at a hole, hold E (or right mouse) to reach in; hold G while holding a Push to yank.', style: 'color:#9aa5b1;font-size:13px' }));
+    }
+    if (window.__GLIMBS) body.append(el('div', { className: 'sw' }, el('button', { className: 'btn', textContent: 'Spawn gore pile', onclick: () => { __GLIMBS.pile(); close(); } })));
     body.append(el('h4', { textContent: 'Shop', style: 'margin:12px 0 4px' }));
     for (const it of ITEMS) body.append(el('div', { className: 'sw' },
       el('button', { className: 'btn' + (OWN[it.id] ? ' on' : ''), textContent: (OWN[it.id] ? '✓ ' : '') + it.name + (OWN[it.id] ? '' : ' · ' + USD + it.cost), onclick: () => { buy(it.id); rebuild(); } }),
@@ -235,6 +242,13 @@ const MODES = (() => {
     const B = [], W = VPW - 36, s = CB().S, USD = '$';
     B.push({ t: 'Cash ' + USD + s.cash.toLocaleString() + ' · best x' + s.bestCombo, x: 18, y: 172, w: W, h: 46, fn: () => { } });
     ITEMS.forEach((it, i) => B.push({ t: (OWN[it.id] ? '✓ ' + it.name : it.name + ' · ' + USD + it.cost), x: 18, y: 230 + i * 56, w: W, h: 46, fn: () => { buy(it.id); vrPanel(); }, on: () => !!OWN[it.id] }));
+    const y0 = 230 + ITEMS.length * 56 + 14, w3 = (W - 16) / 3;
+    if (window.__ORIP) {
+      B.push({ t: '− 5 kg', x: 18, y: y0, w: w3, h: 46, fn: () => { __ORIP.grip -= 5; vrPanel(); } });
+      B.push({ t: 'Grip ' + __ORIP.grip + ' kg', x: 18 + w3 + 8, y: y0, w: w3, h: 46, fn: () => { } });
+      B.push({ t: '+ 5 kg', x: 18 + 2 * (w3 + 8), y: y0, w: w3, h: 46, fn: () => { __ORIP.grip += 5; vrPanel(); } });
+    }
+    if (window.__GLIMBS) B.push({ t: 'Spawn gore pile', x: 18, y: y0 + 56, w: W, h: 46, fn: () => { __GLIMBS.pile(); } });
     B.push({ t: 'Back', x: 18, y: 790, w: W, h: 46, fn: () => { VR.page = 'main'; vrPanel(); } });
     return B;
   };
