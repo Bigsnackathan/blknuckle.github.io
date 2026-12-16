@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'limb-physics.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'sniper.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'real-sfx.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'venues.js', 'slicing.js', 'gore-organs.js', 'anatomy-plus.js', 'wound-grab.js', 'wound-react.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js'];
+const sources = ['ragdoll-overhaul.js', 'limb-physics.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'sniper.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'real-sfx.js', 'heavy.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'venues.js', 'slicing.js', 'gore-organs.js', 'anatomy-plus.js', 'wound-grab.js', 'wound-react.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
@@ -21,6 +21,8 @@ const patches = [
   ["for(let i=0;i<N;i+=2){const L=vel[i].length()*dt;if(L<.012)continue;const n=Math.min(24,", "for(let i=0;i<N;i++){const L=vel[i].length()*dt;if(L<.008)continue;const n=Math.min(40,"],
   ["if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve));", "if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve))*(ve>MCUT.v?MCUT.k*(MCUT.part[C.k]||1):1);"],
   ["MBW.sl=csSlide(dt);", "MBW.sl=csSlide(dt)*MCUT.cs;"],
+  // heavy melee weapons (heavy.js) get blood on them like the hammer
+  ["s.kind==='hammer'||s.kind==='claw'||s.kind==='rod')wBloodAt(HGRP,MP,MN,pb)", "s.kind==='hammer'||s.kind==='claw'||s.kind==='rod'||BKIND[s.kind].hg)wBloodAt(HGRP,MP,MN,pb)"],
   // a very fast swing can move the blade more than 60 cm between two frames: still give it a speed (slicing.js)
   ["const ok=MBPF===MFR-1&&MBPV.length===N&&MBPV[N-1].distanceTo(P[N-1])<.6;", "const ok=MBPF===MFR-1&&MBPV.length===N&&MBPV[N-1].distanceTo(P[N-1])<MCUT.jump;"],
   // the closed beta at blacktop-knuckles-beta.netlify.app serves this same build to code holders
