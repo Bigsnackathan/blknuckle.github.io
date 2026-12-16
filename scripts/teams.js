@@ -4,7 +4,7 @@
 // Embedded by scripts/embed-backyard-mode.mjs after loadout.js.
 const TEAMS = (() => {
   const KEY = 'blk.teams.v1';
-  const WEAPONS = ['Fists', 'Glox', 'Draco', 'Shotgun'];
+  const WEAPONS = ['Fists', 'Knife', 'Bat', 'Grabber', 'Glox', 'Draco', 'Shotgun', 'Mixed'];
   const MODES = ['Aggressive', 'Wander', 'AI off'];
   const COLORS = { Red: 0xc8322a, Blue: 0x2a62d0 };
   const S = { player: 'Neutral', t1: 'Red', w1: 'Glox', w2: 'Draco', m1: 'Aggressive', m2: 'Aggressive', n1: 4, n2: 4, o1: 'Uniform', o2: 'Uniform' };
@@ -14,6 +14,16 @@ const TEAMS = (() => {
   const colorOf = t => t === 1 ? S.t1 : t === 2 ? (S.t1 === 'Red' ? 'Blue' : 'Red') : null;
   const playerTeam = () => S.player === 'Neutral' ? 0 : (S.player === S.t1 ? 1 : 2);
   const weaponOf = t => S['w' + t], modeOf = t => S['m' + t];
+  // a Push can carry its own weapon (Mixed teams, a stolen gun, waves)
+  const wOf = d => d.tmW || weaponOf(d.team);
+  const MIXED = ['Knife', 'Bat', 'Grabber', 'Glox', 'Glox', 'Draco', 'Shotgun', 'Fists'];
+  // close-combat weapons: damage to the player, reach, swing rhythm, rush speed
+  const MELEE = {
+    Fists: { dmg: [8, 14], reach: .85, cd: [.7, 1.2], speed: 2.6, swing: .22 },
+    Knife: { dmg: [16, 24], reach: .95, cd: [.5, .85], speed: 3.5, swing: .2, blade: true },
+    Bat: { dmg: [15, 23], reach: 1.2, cd: [.85, 1.25], speed: 3.1, swing: .32, heavy: true },
+    Grabber: { dmg: [4, 7], reach: .8, cd: [1, 1.5], speed: 3.8, swing: .25, grab: true }
+  };
 
   // weapon handling for Pushes: which player weapon it fires, how far it likes to fight, cadence, magazine
   const GUN = {
@@ -30,7 +40,7 @@ const TEAMS = (() => {
   function part(g, m, sx, sy, sz, x, y, z, rx) {
     const geo = boxG.clone().toNonIndexed();
     geo.applyMatrix4(new THREE.Matrix4().compose(new V3(x, y, z), new Q4().setFromEuler(new THREE.Euler(rx || 0, 0, 0)), new V3(sx, sy, sz)));
-    const c = m === woodMat ? [.42, .25, .13] : [.11, .12, .13], n = geo.attributes.position.count, col = new Float32Array(n * 3);
+    const c = m === woodMat ? [.42, .25, .13] : m === steelMat ? [.72, .75, .78] : [.11, .12, .13], n = geo.attributes.position.count, col = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) col.set(c, i * 3);
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     (g.userData.parts || (g.userData.parts = [])).push(geo);
@@ -55,7 +65,10 @@ const TEAMS = (() => {
     m.castShadow = true;
     return m;
   }
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8bec6, roughness: .3, metalness: .8 });
   const TEMPLATE = {
+    Knife: () => { const g = new THREE.Group(); part(g, gunMat, .024, .03, .11, 0, 0, 0); part(g, steelMat, .006, .028, .17, 0, .004, .14); return g; },
+    Bat: () => { const g = new THREE.Group(); part(g, woodMat, .03, .03, .3, 0, 0, .08); part(g, woodMat, .046, .046, .36, 0, 0, .4); part(g, woodMat, .056, .056, .12, 0, 0, .62); return g; },
     Glox: () => { const g = new THREE.Group(); part(g, gunMat, .03, .034, .19, 0, .045, .035); part(g, gunMat, .028, .1, .045, 0, -.01, -.025, .25); return g; },
     Draco: () => {
       const g = new THREE.Group();
@@ -83,8 +96,10 @@ const TEAMS = (() => {
     const marks = [['head', new THREE.Mesh(bandG, m), [0, .035, 0]], ['uaL', new THREE.Mesh(armG, m), [0, .06, 0]], ['uaR', new THREE.Mesh(armG, m), [0, .06, 0]]];
     for (const [, o] of marks) scene.add(o);
     d.tmMarks = marks;
-    const w = weaponOf(d.team);
-    if (GUN[w]) { d.tmGun = merged[w] ? bake(w) : bake(w, TEMPLATE[w]()); scene.add(d.tmGun); }
+    let w = weaponOf(d.team);
+    if (w === 'Mixed' && !d.tmW) d.tmW = MIXED[ri(MIXED.length)];
+    w = wOf(d);
+    if (TEMPLATE[w]) { d.tmGun = merged[w] ? bake(w) : bake(w, TEMPLATE[w]()); d.tmGun.userData.melee = !GUN[w]; scene.add(d.tmGun); }
     try { if (window.__WARDROBE) __WARDROBE.npcDress(d); } catch (e) { }
   }
   function undress(d) {
@@ -112,7 +127,7 @@ const TEAMS = (() => {
   function headOf(d, out) { const p = d.P.head.b.position; return out.set(p.x, p.y, p.z); }
   function chestOf(d, out) { const p = d.P.chest.b.position; return out.set(p.x, p.y, p.z); }
   const playerAlive = () => PH.hp > 0 && !GHOST;
-  function enemyOk(e) { return e.alive && e.conc >= 30 && e.st !== 'unconscious' && !(e.rag && e.st !== 'crawl' && e.st !== 'down'); }
+  function enemyOk(e) { return e.alive && e.conc >= 30 && e.st !== 'unconscious' && !e.tmFake && !(e.tm && e.tm.hurt === 'beg') && !(e.rag && e.st !== 'crawl' && e.st !== 'down'); }
   function los(from, to) {
     RD.subVectors(to, from);
     const L = RD.length();
@@ -288,8 +303,14 @@ const TEAMS = (() => {
 
   /* ---------- fists ---------- */
   const NV = new V3(), VV = new V3(), PP = new V3();
-  function punch(d, B) {
-    if (B.target === 'player') { hurtPlayer(rnd(8, 14), d); try { sfxBlunt && sfxBlunt(cam.position, 6); } catch (e) { } return; }
+  function punch(d, B, M) {
+    M = M || MELEE.Fists;
+    try { if (window.SFXR) SFXR.play('whoosh', d.P.laR.b.position, { g: .25, rate: 2.6, wet: .1 }); } catch (e) { }
+    if (B.target === 'player') {
+      hurtPlayer(rnd(M.dmg[0], M.dmg[1]), d);
+      try { if (window.SFXR) SFXR.play(M.blade ? 'meat' : M.heavy ? 'skull' : 'punch', cam.position.clone(), { g: .8, wet: .1 }); } catch (e) { }
+      return;
+    }
     const t = B.target, k = Math.random() < .6 ? 'head' : 'chest', b = t.P[k] && t.P[k].b;
     if (!b || t.P[k].loose) return;
     PP.set(b.position.x, b.position.y, b.position.z);
@@ -297,7 +318,13 @@ const TEAMS = (() => {
     NV.copy(VV).negate();
     VV.multiplyScalar(rnd(5.5, 8.5));
     PP.addScaledVector(NV, .09);
-    try { bluntHit(t, k, PP, NV, VV, { kind: 'fist' }); } catch (e) { bugLog('teamPunch', e); }
+    if (M.heavy) VV.multiplyScalar(1.6);
+    try { bluntHit(t, k, PP, NV, VV, { kind: M.heavy ? 'hammer' : 'fist' }); } catch (e) { bugLog('teamPunch', e); }
+    if (M.blade) try {
+      const tb = t.P[k].b, lp = new CV(), ln = new CV();
+      tb.pointToLocalFrame(new CV(PP.x, PP.y, PP.z), lp); tb.vectorToLocalFrame(new CV(NV.x, NV.y, NV.z), ln);
+      addWound(t, k, lp, ln, .0016, false, ['ножевое ранение'], false);
+    } catch (e) { bugLog('teamStab', e); }
   }
 
 
@@ -409,11 +436,108 @@ const TEAMS = (() => {
     d.spd = Math.hypot(d.vx, d.vz);
     d.gy = groundY(d.x, d.z, d.gy);
   }
+  /* ---------- grabbers: wrestle the gun out of the player's hands ---------- */
+  const GUNW = () => { const W = WPN[wi]; return W && !W.nogun; };
+  function grabTick(d, B, dist, dt) {
+    if (B.grabT > 0) {
+      // let go when it gets hurt, knocked away or the player backs off
+      if (d.pain > B.grabPain + 18 || dist > 1.25 || !GUNW()) { B.grabT = 0; B.punch = rnd(1, 1.6); toast('You shook it off'); return false; }
+      B.grabT -= dt;
+      move(d, 0, 0, dt); d.st = 'tmAim';
+      if (VR.on) { try { if (VR.R) vrPulse(VR.R, .5, 30); if (VR.L) vrPulse(VR.L, .4, 30); } catch (e) { } }
+      else PL.yaw += Math.sin(TNOW * 47) * .012;
+      if (B.grabT <= 0) {
+        const from = WPN[wi], stolen = wi === 0 ? 'Glox' : wi === 2 ? 'Shotgun' : 'Draco';
+        setW(4);
+        d.tmW = stolen; d.tmStole = true; B.mag = GUN[stolen].mag; dress(d);
+        toast('Disarmed! It took your ' + (from && from.n || 'gun'));
+        try { window.dispatchEvent(new CustomEvent('bk:disarmed', { detail: { d } })); } catch (e) { }
+      }
+      return true;
+    }
+    if (dist < .8 && GUNW() && B.punch <= 0) { B.grabT = 1.3; B.grabPain = d.pain; toast('A Push is grabbing your gun — hit it or back off!'); return true; }
+    return false;
+  }
+
+  /* ---------- cover: behind the nearest box that hides it from its target ---------- */
+  const CV0 = new V3(), CV1 = new V3();
+  function coverSpot(d, TP) {
+    let best = null, bd = 1e9;
+    for (const c of (typeof COVERS !== 'undefined' ? COVERS : [])) {
+      const dc = Math.hypot(c.cx - d.x, c.cz - d.z);
+      if (dc > 12 || c.top < .9) continue;
+      const ax = c.cx - TP.x, az = c.cz - TP.z, L = Math.hypot(ax, az) || 1;
+      const x = c.cx + ax / L * (Math.max(c.sx, c.sz) / 2 + .55), z = c.cz + az / L * (Math.max(c.sx, c.sz) / 2 + .55);
+      if (dollBlocked(x, z, 0)) continue;
+      CV0.set(x, 1.1, z); CV1.set(TP.x, TP.y, TP.z);
+      if (los(CV1, CV0)) continue;
+      if (dc < bd) { bd = dc; best = { x, z }; }
+    }
+    return best;
+  }
+  function coverTick(d, B, G, TP, dist, dt) {
+    const hurt = TNOW - (d.tmHitT || -9) < 2.5 && d.pain > 35;
+    if (!B.cover && (B.reload > 0 || hurt) && B.coverT <= 0) { B.cover = coverSpot(d, TP); B.coverT = B.cover ? 0 : 1.5; B.coverHold = rnd(1.5, 3); }
+    B.coverT = (B.coverT || 0) - dt;
+    if (!B.cover) return false;
+    const dx = B.cover.x - d.x, dz = B.cover.z - d.z, L = Math.hypot(dx, dz);
+    if (L > .35) { const [sx, sz] = steer(d, B, B.cover.x, B.cover.z, dt); move(d, sx * dt * 3.2, sz * dt * 3.2, dt); d.st = 'tmMove'; return true; }
+    // in cover: crouch until reloaded and a moment has passed, then pop back out to fight
+    move(d, 0, 0, dt); d.st = 'hide';
+    if (B.reload > 0) { B.reload -= dt; if (B.reload <= 0) B.mag = G.mag; }
+    if ((B.coverHold -= dt) <= 0 && B.reload <= 0) { B.cover = null; B.coverT = rnd(4, 8); }
+    return true;
+  }
+
+  /* ---------- badly hurt: run, beg or play dead ---------- */
+  function hurtPick(d, B) {
+    if (B.hurt !== undefined) return B.hurt;
+    const bad = d.pain > 82 || d.blood < 3.5 || !d.arms[1] || (d.limp < .6 && d.pain > 60);
+    if (!bad) return '';
+    const r = Math.random(), brave = d.pers ? d.pers.brave : .5;
+    B.hurt = r < .2 + brave * .3 ? '' : r < .55 ? 'flee' : r < .8 ? 'beg' : 'dead';
+    B.hurtT = 0;
+    if (B.hurt === 'dead') { d.tmFake = true; d.tmFakeT = 0; try { toRag(d, rnd(-1, 1), rnd(-1, 1), .3); d.st = 'down'; d.downT = 99; } catch (e) { } }
+    return B.hurt;
+  }
+  function hurtThink(d, B, dt) {
+    B.hurtT += dt;
+    const tp = B.target ? targetPoint(B.target, new V3()) : cam.position;
+    if (B.hurt === 'flee') {
+      const ax = d.x - tp.x, az = d.z - tp.z, L = Math.hypot(ax, az) || 1;
+      if (L > 18) { move(d, 0, 0, dt); d.st = 'cower'; return true; }
+      const [sx, sz] = steer(d, B, d.x + ax / L * 6, d.z + az / L * 6, dt);
+      move(d, sx * dt * 3.1 * (d.limp < 1 ? .55 : 1), sz * dt * 3.1 * (d.limp < 1 ? .55 : 1), dt);
+      d.st = 'flee'; d.fear = 1;
+      return true;
+    }
+    if (B.hurt === 'beg') {
+      move(d, 0, 0, dt);
+      face(d, tp, dt, 4);
+      const near = Math.hypot(tp.x - d.x, tp.z - d.z) < 2.2;
+      d.st = near ? 'cower' : 'surrender'; d.lookP = tp.clone();
+      if ((B.plea = (B.plea || 0) - dt) <= 0) { B.plea = rnd(1.8, 3.2); try { if (window.SFXR) SFXR.play('grunt', d.P.head.b.position, { g: .35, rate: rnd(1.05, 1.2), wet: .2, ref: 2.5 }); } catch (e) { } }
+      return true;
+    }
+    return false;
+  }
+  // fakers lie still until the coast is clear (or they get hit again), then get up and run
+  function fakeTick(d, dt) {
+    if (!d.tmFake) return;
+    if (!d.alive) { d.tmFake = false; return; }
+    d.tmFakeT += dt;
+    const far = Math.hypot(PL.x - d.x, PL.z - d.z) > 7;
+    if (d.pain > (d.tmFakeP || (d.tmFakeP = d.pain + 15))) { d.tmFake = false; d.downT = rnd(1, 2); return; }
+    if ((far && d.tmFakeT > 5) || d.tmFakeT > 16) { d.tmFake = false; d.downT = 0; if (d.tm) { d.tm.hurt = 'flee'; } return; }
+    d.downT = 99; d.st = 'down';
+  }
+
   const TP = new V3();
   function teamThink(d, dt) {
-    const B = brain(d), mode = modeOf(d.team), w = weaponOf(d.team), G = GUN[w];
+    const B = brain(d), mode = modeOf(d.team), w = wOf(d), G = GUN[w];
     d.fear = 0; d.path = null; d.knowsGun = false;
     if (mode === 'AI off') { d.st = 'idle'; d.spd = d.vx = d.vz = 0; B.target = null; return true; }
+    if (hurtPick(d, B) && hurtThink(d, B, dt)) return true;
     if (d.aimed && playerTeam() !== d.team) B.alert = Math.max(B.alert, 20);
     B.alert = Math.max(0, B.alert - dt);
     const hunting = mode === 'Aggressive' || B.alert > 0;
@@ -432,14 +556,18 @@ const TEAMS = (() => {
     headOf(d, HEADP);
     B.pitch = Math.atan2(TP.y - (HEADP.y - .15), dist);
     if (!G) {
-      // fists: close in and swing
+      // close combat: rush in and swing; a grabber goes for the player's gun
+      const M = MELEE[w] || MELEE.Fists;
       d.st = 'tmMove';
       B.punch = Math.max(0, B.punch - dt);
-      if (dist > .85) { const [sx, sz] = steer(d, B, TP.x, TP.z, dt); move(d, sx * dt * 2.6, sz * dt * 2.6, dt); }
-      else { move(d, 0, 0, dt); d.st = 'tmAim'; if (B.punch <= 0) { B.punch = rnd(.7, 1.2); B.swing = .22; punch(d, B); } }
+      if (M.grab && B.target === 'player' && grabTick(d, B, dist, dt)) return true;
+      if (dist > M.reach) { const [sx, sz] = steer(d, B, TP.x, TP.z, dt); move(d, sx * dt * M.speed * (d.limp < 1 ? .6 : 1), sz * dt * M.speed * (d.limp < 1 ? .6 : 1), dt); }
+      else { move(d, 0, 0, dt); d.st = 'tmAim'; if (B.punch <= 0) { B.punch = rnd(M.cd[0], M.cd[1]); B.swing = M.swing; B.swing0 = M.swing; punch(d, B, M); } }
       B.swing = Math.max(0, (B.swing || 0) - dt);
       return true;
     }
+    // gunmen: reloading, or hurt and under fire, go behind cover
+    if (coverTick(d, B, G, TP, dist, dt)) return true;
     if (B.mag <= 0 && B.reload <= 0) B.reload = G.reload;
     if (B.reload > 0) { B.reload -= dt; if (B.reload <= 0) B.mag = G.mag; }
     // close the distance until it has a clear shot within its range; back off if far too close
@@ -480,12 +608,14 @@ const TEAMS = (() => {
     else { jq(d, 'uaL', -sh, 0, -ab); d.J.uaL.premultiply(RYQ.setFromAxisAngle(UPV, ry)); jq(d, 'laL', -el, 0, 0); }
   }
   function teamPose(d) {
-    const B = d.tm, G = GUN[weaponOf(d.team)];
+    const B = d.tm, G = GUN[wOf(d)];
     const up = clamp(B.pitch || 0, -.8, .8), ready = B.target ? 1 : 0;
     if (!G) {
-      const sw = B.swing > 0 ? Math.sin(Math.PI * (1 - B.swing / .22)) : 0;
-      armPose(d, .7 + sw * .9, 1.9 - sw * 1.8, .12, .25, 1);
-      armPose(d, .65, 2.05, .12, .25, -1);
+      const w = wOf(d), M = MELEE[w] || MELEE.Fists, sw = B.swing > 0 ? Math.sin(Math.PI * (1 - B.swing / (B.swing0 || .22))) : 0;
+      if (B.grabT > 0) { armPose(d, 1.45, .35, .05, .15, 1); armPose(d, 1.45, .35, .05, .15, -1); d.boost = { uaR: 6, laR: 6, uaL: 6, laL: 6 }; return; }
+      if (M.heavy) { armPose(d, 2.4 - sw * 2.1, .6 + sw * .3, .15, .05, 1); armPose(d, 2.1 - sw * 1.8, .9, .1, .5, -1); }
+      else if (M.blade) { armPose(d, .6 + sw * 1.1, 1.7 - sw * 1.6, .1, .15, 1); armPose(d, .7, 1.6, .2, .4, -1); }
+      else { armPose(d, .7 + sw * .9, 1.9 - sw * 1.8, .12, .25, 1); armPose(d, .65, 2.05, .12, .25, -1); }
       d.boost = { uaR: 5, laR: 6, uaL: 3, laL: 3 };
       return;
     }
@@ -523,7 +653,8 @@ const TEAMS = (() => {
     GQ.set(q.x, q.y, q.z, q.w);
     HV.set(0, -.2, 0).applyQuaternion(GQ).add(TV.set(b.position.x, b.position.y, b.position.z));
     g.position.copy(HV);
-    if (!d.rag && d.tm && d.tm.target) { GE.set(-(d.tm.pitch || 0), d.h, 0); g.quaternion.setFromEuler(GE); }
+    if (g.userData.melee) { HV.set(0, -.19, .0).applyQuaternion(GQ).add(TV.set(b.position.x, b.position.y, b.position.z)); g.position.copy(HV); g.quaternion.copy(GQ).multiply(RYQ.setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2)); }
+    else if (!d.rag && d.tm && d.tm.target) { GE.set(-(d.tm.pitch || 0), d.h, 0); g.quaternion.setFromEuler(GE); }
     else {
       // lowered or limp: the gun follows the hand
       g.quaternion.copy(GQ).multiply(RYQ.setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2));
@@ -543,12 +674,12 @@ const TEAMS = (() => {
   const T_animate = animate;
   animate = function (d, dt) {
     T_animate(d, dt);
-    if (d.tm && canControl(d) && (d.st === 'tmMove' || d.st === 'tmAim' || d.tm.target)) teamPose(d);
+    if (d.tm && canControl(d) && !d.tm.hurt && (d.st === 'tmMove' || d.st === 'tmAim' || d.st === 'hide' || d.tm.target)) teamPose(d);
   };
   const T_postRag = postRag;
   postRag = function (d, dt) {
     T_postRag(d, dt);
-    if (d.tm && d.tm.target && canControl(d) && GUN[weaponOf(d.team)]) holdArms(d, dt);
+    if (d.tm && d.tm.target && canControl(d) && GUN[wOf(d)] && !d.tm.hurt) holdArms(d, dt);
   };
   // other Pushes on a team don't run from gunfire: they take it as a call to fight
   const T_hearShot = hearShot;
@@ -580,7 +711,7 @@ const TEAMS = (() => {
   frame = function (rdt, dt) {
     T_frame(rdt, dt);
     try {
-      for (const d of DOLLS) { if (d.team) { syncMarks(d); syncGun(d); } }
+      for (const d of DOLLS) { if (d.team) { syncMarks(d); syncGun(d); fakeTick(d, dt); } }
       fxTick(dt);
       playerTick(dt);
       hud();
@@ -603,14 +734,15 @@ const TEAMS = (() => {
         for (let k = 0; k < 30; k++) { x = Z.x + rnd(-Z.w / 2, Z.w / 2); z = Z.z + rnd(-Z.d / 2, Z.d / 2); if (!dollBlocked(x, z, 0)) break; }
         const d = makeDoll(x, z, Z.face + rnd(-.3, .3));
         if (!d) continue;
-        d.team = t; brain(d).mag = (GUN[weaponOf(t)] || {}).mag || 0;
+        d.team = t;
         dress(d);
+        brain(d).mag = (GUN[wOf(d)] || {}).mag || 0;
       }
     }
     toast(colorOf(1) + ' vs ' + colorOf(2));
   }
   function clearAll() { while (DOLLS.length) removeDoll(DOLLS[0]); }
-  function restyle() { for (const d of DOLLS) if (d.team) { dress(d); const B = brain(d); B.mag = (GUN[weaponOf(d.team)] || {}).mag || 0; } }
+  function restyle() { for (const d of DOLLS) if (d.team) { if (!d.tmStole) d.tmW = null; dress(d); const B = brain(d); B.mag = (GUN[wOf(d)] || {}).mag || 0; } }
 
   /* ---------- small score line ---------- */
   const score = document.createElement('div');
@@ -672,6 +804,6 @@ const TEAMS = (() => {
     return B;
   };
 
-  return { S, spawnTeams, clearAll, colorOf, playerTeam, PH, GUN, mapChanged() { if (active()) spawnTeams(); }, hurtPlayer, respawn };
+  return { S, spawnTeams, clearAll, colorOf, playerTeam, PH, GUN, MELEE, mapChanged() { if (active()) spawnTeams(); }, hurtPlayer, respawn, dress, brain, wOf, enemyOk };
 })();
 window.__TEAMS = TEAMS;
