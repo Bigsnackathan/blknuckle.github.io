@@ -3,10 +3,12 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'slicing.js', 'gore-organs.js', 'wound-grab.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js'];
+const sources = ['ragdoll-overhaul.js', 'limb-physics.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'mech-sounds.js', 'gore-fx.js', 'armory.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'world-maps.js', 'venues.js', 'slicing.js', 'gore-organs.js', 'wound-grab.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
+  // spectators in a fight venue cannot be cut
+  ["for(const d of DOLLS){if(!d.skin)continue;if(d.sl&&d.sl.K&&d.sl.K.eng)continue;", "for(const d of DOLLS){if(!d.skin||d.crowd)continue;if(d.sl&&d.sl.K&&d.sl.K.eng)continue;"],
   // the main VR page's read-out stops above the button grid (vr-menu.js)
   ["(MEDF.d?438:482)", "(MEDF.d?438:404)"],
   // the VR panel's control hint fits the panel width
@@ -19,6 +21,8 @@ const patches = [
   ["for(let i=0;i<N;i+=2){const L=vel[i].length()*dt;if(L<.012)continue;const n=Math.min(24,", "for(let i=0;i<N;i++){const L=vel[i].length()*dt;if(L<.008)continue;const n=Math.min(40,"],
   ["if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve));", "if(ve>1.2){K.E+=.5*MMASS*ve*ve*(1-.3*Math.min(1,vf/ve))*(ve>MCUT.v?MCUT.k*(MCUT.part[C.k]||1):1);"],
   ["MBW.sl=csSlide(dt);", "MBW.sl=csSlide(dt)*MCUT.cs;"],
+  ["if(!has('pelvis')&&d.alive){d.legs=[0,0];die(d,'тело рассечено')}", "if(!has('pelvis')&&d.alive){d.legs=[0,0];if(window.__LIMB&&has('chest'))__LIMB.severWaist(d,'slice');else die(d,'тело рассечено')}"],
+  ["for(const c of CRW){const Q=P[c[0]];if(Q.loose)continue;", "if(!(window.__LIMB&&__LIMB.drive(d,P,Dx,Dz,vt,side,ph,pls,dt,gy)))for(const c of CRW){const Q=P[c[0]];if(Q.loose)continue;"],
   // VR: walking off an edge is a real fall, not a slow glide down
   ["if(Math.abs(g-fy)>.003)vrMove(0,(g-fy)*Math.min(1,dt*9),0);", "if(g<fy-.25||VR.fvy<0){VR.fvy=(VR.fvy||0)-9.8*dt;const s=Math.max(g-fy,VR.fvy*dt);vrMove(0,s,0);if(fy+s<=g+.001)VR.fvy=0}else if(Math.abs(g-fy)>.003)vrMove(0,(g-fy)*Math.min(1,dt*9),0);"],
   // markings on the slide follow the new name

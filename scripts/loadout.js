@@ -250,7 +250,7 @@ body.vr #jump{display:none}`;
     AR_frame2(rdt, dt);
     try {
       jumpBtn.style.display = VR.on ? 'none' : '';
-      if (board.visible = !(typeof YARD !== 'undefined' && YARD.active)) {
+      if (board.visible = !(typeof YARD !== 'undefined' && YARD.active) && !(typeof WORLD !== 'undefined' && WORLD.active)) {
         const dx = PL.x - board.position.x, dz = PL.z - board.position.z;
         if (dx * dx + dz * dz < 6 && hinted <= 0) { hinted = 20; toast('Loadout board: press B'); }
         hinted -= rdt;

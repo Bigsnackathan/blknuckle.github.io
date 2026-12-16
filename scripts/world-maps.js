@@ -410,6 +410,7 @@ const WORLD = (() => {
   frame = function (rdt, dt) {
     W_frame(rdt, dt);
     if (!cur) return;
+    if (cur.tick) try { cur.tick(rdt); } catch (e) { bugLog('map tick', e); }
     // the sky travels with you, so the far plane never cuts into it
     if (dome) { cam.getWorldPosition(TV0); dome.position.set(TV0.x, 0, TV0.z); }
     const x = Math.round(PL.x / 2) * 2, z = Math.round(PL.z / 2) * 2;
@@ -442,7 +443,7 @@ const WORLD = (() => {
     }
     ENV.length = OB.length = COVERS.length = 0;
     buckets = {}; materials = {};
-    cur = name === 'Trenches' ? trenches() : city();
+    cur = BUILDERS[name](KIT);
     cur.name = name;
     scene.background = new THREE.Color(cur.bg);
     scene.fog = new THREE.Fog(cur.fog[0], cur.fog[1], cur.fog[2]);
@@ -457,14 +458,18 @@ const WORLD = (() => {
     const s = spawn(window.__TEAMS ? __TEAMS.playerTeam() : 0);
     PL.x = s.x; PL.z = s.z; PL.feet = groundY(s.x, s.z, 5); PL.vy = 0; PL.yaw = s.yaw || 0;
     if (VR.on) try { vrRecenter(s.x, s.z, s.yaw || 0); } catch (e) { }
-    for (let i = 0; i < 4; i++) { const p = freeSpot(6); makeDoll(p.x, p.z, rnd(0, TAU)); }
+    // fight venues start their fight (and their crowd) straight away; other maps get a few wandering Pushes
+    if (cur.venue) setTimeout(() => { if (cur && cur.name === name) __BKF.start(false, cur.venue); }, 0);
+    else for (let i = 0; i < 4; i++) { const p = freeSpot(6); makeDoll(p.x, p.z, rnd(0, TAU)); }
   }
   function exit() {
     if (!cur) return;
+    if (window.__BKF && __BKF.F.active && __BKF.F.venue) __BKF.exit();
+    if (cur.dispose) try { cur.dispose(); } catch (e) { }
     cur = null; dome = null;
     for (const b of bodies) world.removeBody(b);
     const used = new Set();
-    for (const m of meshes) { scene.remove(m); m.geometry.dispose(); used.add(m.material); }
+    for (const m of meshes) { scene.remove(m); m.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) used.add(o.material); }); }
     for (const m of used) { if (m.map) m.map.dispose(); m.dispose(); }
     meshes.length = bodies.length = 0;
     for (const d of DOLLS.slice()) removeDoll(d);
@@ -486,13 +491,16 @@ const WORLD = (() => {
   function spawn(team) { const s = cur.spawns[team] || cur.spawns[0]; return { x: s.x, z: s.z, yaw: s.yaw, y: 0 }; }
   function zone(t) { return cur.zones[t]; }
 
+  const BUILDERS = { Trenches: trenches, City: city };
+  const KIT = { mat, box, block, solid, tex, groundPlane, sky, add, place, flush, scene: () => scene, meshes, bodies };
+  function addMap(name, fn) { BUILDERS[name] = fn; LOADOUT.registerMap(name, { world: name }); }
   LOADOUT.registerMap('Trenches', { world: 'Trenches' });
   LOADOUT.registerMap('City', { world: 'City' });
   // reopen the map the player was on last time
   try {
     const last = JSON.parse(localStorage.getItem('blk.profile.v1') || '{}').map;
-    if (last === 'Trenches' || last === 'City') setTimeout(() => LOADOUT.chooseMap(last), 0);
+    if (last && last !== 'Backyard') setTimeout(() => { if (BUILDERS[last]) LOADOUT.chooseMap(last); }, 0);
   } catch (e) { }
-  return { get active() { return !!cur; }, get name() { return cur && cur.name; }, get bounds() { return cur && cur.bounds; }, enter, exit, spawn, zone };
+  return { get active() { return !!cur; }, get name() { return cur && cur.name; }, get bounds() { return cur && cur.bounds; }, enter, exit, spawn, zone, addMap, get cur() { return cur; } };
 })();
 window.__WORLD = WORLD;

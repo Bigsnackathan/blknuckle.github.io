@@ -420,7 +420,9 @@
   /* ---------- rounds and knockdowns ---------- */
   function spawnOpponent() {
     if (F.push && DOLLS.includes(F.push)) removeDoll(F.push);
-    const d = makeDoll(0, 1.1, 0);
+    // a venue (a big map such as the castle arena) says where the fighters stand
+    const V = F.venue, o = V ? V.opp : [0, 1.1, 0];
+    const d = makeDoll(o[0], o[1], o[2]);
     d.name = 'Push';
     d.st = 'fightGuard';
     d.brain = newBrain();
@@ -432,8 +434,9 @@
   }
 
   function corners() {
-    PL.x = 0; PL.z = 3.1; PL.feet = 0; PL.vy = 0; PL.yaw = 0; PL.pitch = -.06;
-    if (VR.on) vrRecenter(0, 3.1, 0);
+    const p = F.venue ? F.venue.you : [0, 3.1, 0];
+    PL.x = p[0]; PL.z = p[1]; PL.feet = groundY(p[0], p[1], 2); PL.vy = 0; PL.yaw = p[2]; PL.pitch = -.06;
+    if (VR.on) vrRecenter(p[0], p[1], p[2]);
   }
 
   function setPhase(phase) {
@@ -781,7 +784,7 @@ body.bkf #hint{display:none}
 
   function labels() {
     text(openButton, tr('Backyard fight'));
-    text(exitButton, tr('Exit backyard'));
+    text(exitButton, tr(F.venue ? 'End fight' : 'Exit backyard'));
     text(rowLabel, tr('Backyard fight'));
     text(rowBox, tr('Boxing only'));
     text(rowFree, tr('Free fight (weapons)'));
@@ -831,8 +834,9 @@ body.bkf #hint{display:none}
 
   /* ---------- entering and leaving ---------- */
   function resetFight() {
-    orig.reset();
+    if (F.venue) cleanBlood(); else orig.reset();
     while (DOLLS.length) removeDoll(DOLLS[0]);
+    if (F.venue && F.venue.after) F.venue.after();
     Object.assign(F, {
       push: null, round: 1, hp: 100, st: 100, pushHp: 100, kd: 0, pushKd: 0, score: 0, punches: 0,
       blockHeld: false, fall: 0, result: null, combo: 0, downFor: 0, standY: VR.on ? cam.position.y : 1.6
@@ -851,13 +855,14 @@ body.bkf #hint{display:none}
     if (VR.on) vrPanel();
   }
 
-  function start(boxing) {
+  function start(boxing, venue) {
     menu.style.display = 'none';
     ac();
+    if (F.active && !!F.venue !== !!venue) exit();
     if (!F.active) {
-      orig.reset();
       grabLabel = grabButton.textContent;
-      YARD.enter();
+      F.venue = venue || null;
+      if (!venue) { orig.reset(); YARD.enter(); }
     }
     F.active = true;
     F.boxing = !!boxing;
@@ -887,8 +892,10 @@ body.bkf #hint{display:none}
     say.style.opacity = popup.style.opacity = red.style.opacity = 0;
     text(grabButton, grabLabel);
     while (DOLLS.length) removeDoll(DOLLS[0]);
-    YARD.exit();
-    orig.reset();
+    const venue = F.venue;
+    F.venue = null;
+    if (venue) { if (venue.after) venue.after(); }
+    else { YARD.exit(); orig.reset(); }
     setW(WI_HAND);
     if (VR.on) vrPanel();
   }
@@ -968,7 +975,7 @@ body.bkf #hint{display:none}
     const buttons = orig.vrBtns();
     if (VR.page === 'main') {
       buttons.push({
-        t: F.active ? 'Exit backyard' : 'Backyard fight', x: 18, y: 448, w: VPW - 36, h: 44,
+        t: F.active ? (F.venue ? 'End fight' : 'Exit backyard') : 'Backyard fight', x: 18, y: 448, w: VPW - 36, h: 44,
         fn: () => F.active ? exit() : (VR.page = 'yard')
       });
     }
@@ -983,7 +990,10 @@ body.bkf #hint{display:none}
     const status = F.phase === 'over' ? vrText + ' · ' + tr('Rematch') + ': ' + tr('Сброс') :
       (F.boxing ? tr('Round') + ' ' + F.round + ' · ' + Math.ceil(F.clock) + 's  ·  ' : '') +
       tr('You') + ' ' + Math.ceil(F.hp) + '%  ·  Push ' + Math.ceil(F.pushHp) + '%';
-    g.fillText(status, 24, VPH - 24);
+    // the fight score takes the last hint line's place instead of printing over it
+    g.fillStyle = '#121418'; g.fillRect(0, VPH - 44, VPW, 44);
+    g.fillStyle = '#ffcdb9';
+    g.fillText(status, 24, VPH - 16);
     VP.tex.needsUpdate = true;
   };
 
