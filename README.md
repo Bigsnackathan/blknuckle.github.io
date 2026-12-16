@@ -33,12 +33,14 @@ The additions are maintained in `scripts/` (ragdoll, head reactions, towers, Pus
 - You have a full body on the same rig as the Pushes. It walks with you, wears your outfit and casts your shadow; look down to see it. In VR its arms follow your controllers.
 - **Glox** pistol family: Glox 17, 19, 34 and 40. Slide, frame and magazine base colours; extended (33) and drum (50) magazines; red dot sight, compensator or suppressor, flashlight, laser, and a full-auto switch. Each part has its own mount point, so any combination fits without overlapping.
 - Red dot, muzzle devices, light and laser also fit the Draco, rifle and shotgun where they have a mount. Draco gets furniture colours and a 75-round drum.
-- Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard, Trenches, City and Backyard. Trenches is a battlefield with two trench lines, bunkers, wire and craters. City has streets, cars, shops, a warehouse and two-storey apartments you can walk into and climb.
+- Maps: Test Chamber, Sunset Roof, Night Lab, Overcast Yard, Trenches, City, Backyard, Castle Arena, School Bathroom and School Yard. Trenches is a battlefield with two trench lines, bunkers, wire and craters. City has streets, cars, shops, a warehouse and two-storey apartments you can walk into and climb.
+- Fight venues: Castle Arena is you against one Push inside a walled courtyard with BK banners, torches and a fenced ring. School Bathroom and School Yard put you against one aggressive Push while a crowd of Pushes watches. The crowd is solid (you can't walk through it) but can't be hurt, grabbed or knocked over. End fight takes you out of the venue.
 - Team Pushes find their way around buildings, cover and trench walls with pathfinding.
 - Teams (Loadout → Teams, or VR menu → Loadout → Teams and battles): pick your side (Neutral, Red or Blue), team colours, each team's weapon (Fists, Glox, Draco, Shotgun), behaviour (Aggressive, Wander, AI off) and size, then Start battle. No friendly fire. Wanderers join in when they hear a shot, get shot or see a gun pointed at them. If you wear a colour the other side shoots at you; you respawn after being taken out.
 - Time: ◀ ▶ arrows next to the Time button (or [ and ]) step from ×0.2 to ×10.
 - Gun bench: the Guns tab shows the gun in 3D; drag to turn it, tap a dot to change that part.
 - Fast machete swings cut straight through limbs; a running chainsaw cuts quickly. Deep belly cuts can spill bowel. Standing Pushes press a hand onto their worst wound.
+- A Push on the ground moves only with the limbs it still has touching the floor: a planted hand pulls the shoulders up to it, a lower leg pushes the hips. One arm means a lurching crawl, no legs means dragging on the arms, no arms means worming on the legs. Cut through the waist and the upper half drags itself on its hands until it bleeds out. Fast-flying bodies can't pass through walls.
 - Choices are saved in the browser (`blk.loadout.v1`, `blk.profile.v1`).
 - Mods live in `scripts/`. After editing, run `node scripts/embed-backyard-mode.mjs` to embed them in both HTML files.
 
