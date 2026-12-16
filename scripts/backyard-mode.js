@@ -68,6 +68,11 @@
     fn(a, out, a.currentTime);
   }
   function bell(times) {
+    // a real ringing bell take, struck once per ring
+    if (window.SFXR && SFXR.has('pin')) {
+      for (let i = 0; i < times; i++) SFXR.play('pin', null, { g: .7, rate: .62, wet: .3, at: i * .32, tag: 'bell' });
+      return;
+    }
     sound((a, out, now) => {
       for (let i = 0; i < times; i++) {
         for (const [freq, vol] of [[880, .22], [1318, .12], [2210, .07]]) {
@@ -81,6 +86,7 @@
     });
   }
   function thud(strength, sharp) {
+    if (window.SFXR && SFXR.has('punch')) { SFXR.play(sharp ? 'slap' : 'punch', null, { g: Math.min(1, .5 + strength * .5), rate: .95 + Math.random() * .1, wet: .2 }); return; }
     sound((a, out, now) => {
       const o = a.createOscillator(), g = a.createGain();
       o.type = sharp ? 'square' : 'sine';
