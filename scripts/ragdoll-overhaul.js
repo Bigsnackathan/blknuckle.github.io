@@ -54,11 +54,12 @@
       const P = d.P[part];
       if (!P || P.loose) continue;
       const b = P.b, s = share * force;
-      b.velocity.x += dx * 1.5 * s;
-      b.velocity.z += dz * 1.5 * s;
+      // realistic: a punch moves the part it lands on a little; the rest is the muscles giving way
+      b.velocity.x += dx * .45 * s;
+      b.velocity.z += dz * .45 * s;
       // spin so the top of the part is carried along the blow (up x direction)
-      b.angularVelocity.x += dz * 6 * s;
-      b.angularVelocity.z -= dx * 6 * s;
+      b.angularVelocity.x += dz * 1.8 * s;
+      b.angularVelocity.z -= dx * 1.8 * s;
       b.wakeUp();
     }
     d.lastHit = { dx, dz, force, t: TNOW };
@@ -135,7 +136,7 @@
   function followThrough(d) {
     const h = d.lastHit;
     if (!h) return;
-    for (const [part, share] of [['pelvis', .5], ['belly', .8], ['chest', 1.2], ['head', 1.4]]) {
+    for (const [part, share] of [['pelvis', .15], ['belly', .25], ['chest', .35], ['head', .4]]) {
       const P = d.P[part];
       if (!P || P.loose) continue;
       P.b.velocity.x += h.dx * h.force * share;
