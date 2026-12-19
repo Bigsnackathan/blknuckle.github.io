@@ -34,7 +34,7 @@ const ARENAS = (() => {
   // a crowd: low-poly people in tiers, one instanced mesh for bodies and one for heads; they bob and cheer
   function crowd(KIT, rings, cheerRef) {
     const body = new THREE.CylinderGeometry(.19, .23, .62, 7); body.translate(0, .31, 0);
-    const head = new THREE.SphereGeometry(.12, 8, 6); head.translate(0, .76, 0);
+    const head = new THREE.OctahedronGeometry(.12, 1); head.translate(0, .76, 0); // 32 triangles a head, round enough from the stands
     const N = rings.reduce((s, r) => s + r.n, 0);
     const uni = { uT: { value: 0 }, uCheer: { value: 0 } };
     const mk = (geo, rough) => {
@@ -54,6 +54,10 @@ const ARENAS = (() => {
     const shirts = [0x1d1f24, 0x2b2f38, 0x3b4a6b, 0x6b2b2b, 0xd9d9d9, 0x2f4f3a, 0x111111, 0x5a5a5a, 0x8a1c1c, 0x1c3f8a];
     const skins = [0xf1c9a5, 0xd8a77f, 0xa8714a, 0x6e4528, 0xe8b894];
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new V3(), C = new THREE.Color();
+    // seats are filled in a shuffled order, so drawing only the first part of the list (in the headset) thins the
+    // crowd evenly instead of emptying the back rows
+    const order = Array.from({ length: N }, (_, k) => k);
+    for (let k = N - 1; k > 0; k--) { const j = (R() * (k + 1)) | 0; [order[k], order[j]] = [order[j], order[k]]; }
     let i = 0;
     for (const r of rings) {
       for (let k = 0; k < r.n; k++) {
@@ -62,15 +66,16 @@ const ARENAS = (() => {
         const s = .9 + R() * .25;
         S.set(s, s, s);
         M4.compose(new V3(p.x, p.y, p.z), Q, S);
-        B.setMatrixAt(i, M4); H.setMatrixAt(i, M4);
-        B.setColorAt(i, C.setHex(shirts[(R() * shirts.length) | 0]));
-        H.setColorAt(i, C.setHex(skins[(R() * skins.length) | 0]));
+        const j = order[i];
+        B.setMatrixAt(j, M4); H.setMatrixAt(j, M4);
+        B.setColorAt(j, C.setHex(shirts[(R() * shirts.length) | 0]));
+        H.setColorAt(j, C.setHex(skins[(R() * skins.length) | 0]));
         i++;
       }
     }
     const sc = KIT.scene();
     sc.add(B, H); KIT.meshes.push(B, H);
-    return { tick: dt => { uni.uT.value += dt; uni.uCheer.value += ((cheerRef.v || 0) - uni.uCheer.value) * Math.min(1, dt * 3); cheerRef.v = Math.max(0, (cheerRef.v || 0) - dt * .25); } };
+    return { tick: dt => { const n = VR.on ? Math.ceil(N * .55) : N; B.count = H.count = n; uni.uT.value += dt; uni.uCheer.value += ((cheerRef.v || 0) - uni.uCheer.value) * Math.min(1, dt * 3); cheerRef.v = Math.max(0, (cheerRef.v || 0) - dt * .25); } };
   }
   // tiered stands: concrete steps rising away from the centre on a ring of radius r0..r1
   function stands(KIT, shape, r0, r1, tiers, mat) {

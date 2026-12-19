@@ -27,6 +27,20 @@ The game opens on a title screen: **Play** (sandbox), **Fight modes**, **Waves Â
 
 **VR wrist menu**: a compact main page (no Push stats), More for the rest and the controls, Fight modes, and the fight's round, clock and condition in the header during a match.
 
+## Lighting, sound and reflexes
+
+- **Studio lighting** (`scripts/graphics.js`): every map is also lit by a soft image-based light room tinted from
+  the map's own sky, so bodies look round instead of flat, even in Night Lab. Settings has a switch.
+- **Quest speed**: indoor arenas skip the dim sun's shadow pass (the arena spotlight casts the shadows), the crowd
+  uses lighter heads, and in the headset only 55% of the crowd is drawn, thinned evenly.
+- **Fight atmosphere** (`scripts/fight-audio.js`): a live crowd in the Octagon and the Boxing Ring (a murmur, a roar
+  that swells with hits and knockdowns, applause between rounds), all synthesised. A ring announcer opens the match
+  and calls the rounds; the referee says "Fight!", counts knockdowns out loud, calls "Break!" and the result (uses the
+  device's speech voice where it has one). Both can be switched off in Settings.
+- **Protective reflexes** (`scripts/reflexes.js`): a Push that sees a fist or a melee swing coming throws its
+  forearms up to cover its face and turns away, after a human reaction delay, so fast jabs can still land. In VR it
+  reacts to your real hand speed; on screen to your swings. A Push that was hit stays wary and covers up faster.
+
 ## Android / VR APK
 
 Download the signed packages:
