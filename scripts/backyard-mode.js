@@ -37,7 +37,8 @@
     Normal: { gap: 1, block: .28, power: .62, windup: .22, speed: 1.3 },
     Hard: { gap: .6, block: .45, power: .9, windup: .16, speed: 1.65 }
   };
-  const ROUNDS = 3, ROUND_TIME = 60;
+  // rounds, their length and the rest between them can be changed by a fight mode (scripts/fight-modes.js)
+  const CFG = { rounds: 3, time: 60, rest: 4 };
   const HOLD = .09;   // a punch stays at full extension this long so the arm visibly arrives
   // kept from the earlier balance pass: the first punches of a fight land softer
   const PUNCHES_BEFORE_FULL_FORCE = 8, EARLY_PUNCH_FORCE = .35;
@@ -445,20 +446,25 @@
     if (VR.on) vrRecenter(p[0], p[1], p[2]);
   }
 
+  // other modules (the referee, the scoreboard) listen here
+  const LISTEN = [];
+  function fightEmit(type, data) { for (const f of LISTEN) try { f(type, data); } catch (e) { bugLog('fight event', e); } }
   function setPhase(phase) {
     F.phase = phase;
     F.t = 0;
+    fightEmit('phase', phase);
   }
 
   function startRound() {
     setPhase('intro');
-    F.clock = ROUND_TIME;
+    F.clock = CFG.time;
     F.st = 100;
     corners();
     spawnOpponent();
     F.pushHp = 100;
     announce(tr('Round') + ' ' + F.round, 1.3);
     bell(1);
+    fightEmit('round', F.round);
   }
 
   function opponentDown() {
@@ -478,6 +484,7 @@
     announce(tr('KNOCKDOWN!'), 1.4);
     thud(1, false);
     bell(1);
+    fightEmit('kd', { who: 'push', d });
   }
 
   function playerDown() {
@@ -501,13 +508,16 @@
     F.needTaps = 4 + F.kd * 3;
     announce(tr('You are down!'), 1.6);
     bell(1);
+    fightEmit('kd', { who: 'you' });
   }
 
   function finish(won, how) {
     setPhase('over');
     F.result = { won, how };
     bell(3);
-    announce(tr(won === null ? 'DRAW' : won ? 'YOU WIN' : 'YOU LOSE'), 2.4);
+    // a listener (the judges of a scored match) may change the result before it is announced
+    fightEmit('finish', F.result);
+    announce(tr(F.result.won === null ? 'DRAW' : F.result.won ? 'YOU WIN' : 'YOU LOSE'), 2.4);
   }
 
   function getUpOpponent(d, hp) {
@@ -535,7 +545,7 @@
         F.clock -= dt;
         if (F.clock <= 0) {
           F.clock = 0;
-          if (F.round >= ROUNDS) return finish(Math.abs(F.score) < 4 ? null : F.score > 0, 'Decision');
+          if (F.round >= CFG.rounds) return finish(Math.abs(F.score) < 4 ? null : F.score > 0, 'Decision');
           setPhase('rest');
           announce(tr('End of round'), 2);
           bell(2);
@@ -591,7 +601,7 @@
         announce(tr('FIGHT!'), .8);
       }
     } else if (F.phase === 'rest') {
-      if (F.t > 4) {
+      if (F.t > CFG.rest) {
         F.round++;
         F.hp = Math.min(100, F.hp + 35);
         startRound();
@@ -826,7 +836,7 @@ body.bkf #hint{display:none}
     width(me.st, F.st);
     width(them.hp, F.pushHp);
     width(them.st, F.push && F.push.brain ? F.push.brain.stamina : 0);
-    text(roundLabel, F.boxing ? tr('Round') + ' ' + F.round + '/' + ROUNDS : '∞');
+    text(roundLabel, F.boxing ? tr('Round') + ' ' + F.round + '/' + CFG.rounds : '∞');
     const s = Math.ceil(F.clock);
     text(clockLabel, F.boxing ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : 'VS');
     const over = F.phase === 'over' && F.t > 2.2 && !VR.on;
@@ -1004,5 +1014,5 @@ body.bkf #hint{display:none}
   };
 
   labels();
-  window.__BKF = { F, YARD, start, exit, ATTACKS, STANCE, rd, scene };
+  window.__BKF = { F, YARD, start, exit, ATTACKS, STANCE, rd, scene, CFG, FIST2, on: f => LISTEN.push(f), announce: (t, s) => announce(t, s), bell: n => bell(n) };
 })();

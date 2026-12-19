@@ -27,7 +27,7 @@ body.bkMenu>*:not(#bkStart):not(canvas):not(script):not(style){visibility:hidden
 #bkStart .foot{position:absolute;right:5vw;bottom:calc(env(safe-area-inset-bottom,0px) + 4vh);font-size:12px;letter-spacing:.12em;color:#8f857c;text-align:right;max-width:40vw;line-height:1.6;text-transform:uppercase}
 @media (max-width:700px){#bkStart{padding-left:7vw;justify-content:flex-end}#bkStart .foot{display:none}#bkStart .sub{margin-bottom:3vh;letter-spacing:.16em}#bkStart .it small{display:none}#bkStart .tt{font-size:min(15vw,9vh)}#bkStart .it{font-size:min(34px,4.6vh)}}
 #bkMore{display:none}
-@media (max-width:600px){
+@media (max-width:600px),(max-height:780px){
  #bkMore{display:block}#tools.fold>.btn:not(#bVR):not(#bkMore):not(.keep){display:none}}
 `;
   document.head.append(css);

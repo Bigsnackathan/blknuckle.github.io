@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 // order matters: each module wraps functions that the ones before it may already have wrapped
-const sources = ['ragdoll-overhaul.js', 'limb-physics.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'sniper.js', 'mech-sounds.js', 'gore-fx.js', 'blood3d.js', 'armory.js', 'real-sfx.js', 'heavy.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'time-control.js', 'teams.js', 'combo.js', 'modes.js', 'world-maps.js', 'venues.js', 'slicing.js', 'gore-organs.js', 'gore-face.js', 'anatomy-plus.js', 'gore-parts.js', 'gore-limbs.js', 'organ-rip.js', 'wound-grab.js', 'wound-react.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'vr-menu.js', 'start-menu.js', 'safety.js'];
+const sources = ['ragdoll-overhaul.js', 'limb-physics.js', 'head-reactions.js', 'arena-towers.js', 'push-skin.js', 'draco.js', 'sniper.js', 'mech-sounds.js', 'gore-fx.js', 'blood3d.js', 'armory.js', 'real-sfx.js', 'heavy.js', 'backyard-scene.js', 'backyard-mode.js', 'loadout.js', 'gloves.js', 'time-control.js', 'teams.js', 'combo.js', 'modes.js', 'world-maps.js', 'venues.js', 'arenas.js', 'slicing.js', 'gore-organs.js', 'gore-face.js', 'anatomy-plus.js', 'gore-parts.js', 'gore-limbs.js', 'organ-rip.js', 'wound-grab.js', 'wound-react.js', 'gun-bench.js', 'wardrobe.js', 'avatar.js', 'fight-modes.js', 'vr-menu.js', 'start-menu.js', 'safety.js'];
 
 // small edits to the core runtime that a module cannot make from outside (constants, hard-coded layout)
 const patches = [
