@@ -16,7 +16,8 @@
   const pick = (a, b) => a + Math.random() * (b - a);
   const RANGE = { la: [-2.15, -.02], ll: [.02, 2.15], ua: [-2.4, .8], ul: [-1.5, .35] };
   // upward speed given to each part on a beat
-  const HOP = [['chest', 1.5, .35], ['belly', .9, .2], ['pelvis', .95, .25], ['head', 1.5, .7], ['laL', 2.4, 1.1], ['laR', 2.4, 1.1], ['llL', 1.7, .9], ['llR', 1.7, .9]];
+  // (kept small: a real jerk tightens the muscles, it does not throw the body off the floor)
+  const HOP = [['chest', .3, .08], ['belly', .18, .05], ['pelvis', .18, .05], ['head', .3, .12], ['laL', .5, .2], ['laR', .5, .2], ['llL', .35, .15], ['llR', .35, .15]];
 
   function capture(d, def) {
     const c = d.P[def.n].b.quaternion, p = d.P[def.p].b.quaternion;
@@ -28,7 +29,7 @@
 
   function jerk(d, strength) {
     if (!d.rag || d.headBurst && !d.alive && d.myoCount > 2) return;
-    strength = clamp(strength, .35, 1.25);
+    strength = clamp(strength, .35, 1.25) * .55;
     const beats = [[0, 1]];
     let t = 0;
     for (let i = Math.random() < .45 ? 1 + (Math.random() < .35) : 0; i > 0; i--) {
@@ -230,7 +231,8 @@
     d.rest = false; d.restT = 0;
     if (standing) {
       // topple about the feet: every part starts moving along the fall direction in proportion to its height
-      const w = clamp(.45 + E / 150, .5, 1.3);
+      // a nudge along the blow; gravity does the rest of the fall
+      const w = clamp(.12 + E / 600, .12, .35);
       for (const k in d.P) {
         const P = d.P[k]; if (P.loose) continue;
         const v = P.b.velocity, y = Math.max(0, P.b.position.y - groundY(P.b.position.x, P.b.position.z, P.b.position.y));

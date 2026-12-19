@@ -57,7 +57,7 @@ const SAFETY = (() => {
   // debug handles: keep them on the wrapped versions
   try {
     const G = window.__G;
-    if (G) Object.assign(G, { setW: i => setW(i), shoot: (...a) => shoot(...a), dismember: (d, n) => dismember(d, n), explode: (...a) => explode(...a) });
+    if (G) Object.assign(G, { setW: i => setW(i), shoot: (...a) => shoot(...a), removeDoll: d => removeDoll(d), spawnDoll: (...a) => spawnDoll(...a), hitDoll: (...a) => hitDoll(...a), bluntHit: (...a) => bluntHit(...a), dismember: (d, n) => dismember(d, n), explode: (...a) => explode(...a) });
   } catch (e) { }
 
   return { sweep, get fixed() { return fixed; } };
