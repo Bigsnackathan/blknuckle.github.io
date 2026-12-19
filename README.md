@@ -41,6 +41,11 @@ The game opens on a title screen: **Play** (sandbox), **Fight modes**, **Waves Â
   forearms up to cover its face and turns away, after a human reaction delay, so fast jabs can still land. In VR it
   reacts to your real hand speed; on screen to your swings. A Push that was hit stays wary and covers up faster.
 
+### Headshots
+A headshot that kills or knocks a Push out drops it where it stands: the knees buckle and it folds forward, to a side
+or (less often) back, instead of tipping backwards like a plank. Brain posturing, if any, starts once it is down
+(`scripts/headshot-drop.js`).
+
 ## Android / VR APK
 
 Download the signed packages:
