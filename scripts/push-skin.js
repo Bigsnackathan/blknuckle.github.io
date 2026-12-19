@@ -74,7 +74,8 @@
   };
 
   const parts = d => Object.values(d.skin.meshes);
-  const signature = d => parts(d).map(m => m.geometry.uuid + (m.visible ? 1 : 0) + (m.geometry.index ? m.geometry.index.count : 0)).join() + (d.sl ? 's' : '');
+  const looseKey = d => PD.map(def => d.P[def.n] && d.P[def.n].loose ? 1 : 0).join('');
+  const signature = d => parts(d).map(m => m.geometry.uuid + (m.visible ? 1 : 0) + (m.geometry.index ? m.geometry.index.count : 0)).join() + (d.sl ? 's' : '') + looseKey(d);
 
   function outline(d) {
     const S = d.skin;
@@ -85,6 +86,7 @@
     if (d.sl) return;
     const list = parts(d).filter(m => m.visible && m.geometry.index && !m.userData.noLine);
     if (!list.length) return;
+    const LB = PD.map(def => !!(d.P[def.n] && d.P[def.n].loose)), anyLoose = LB.some(x => x);
     let nv = 0, ni = 0;
     for (const m of list) { nv += m.geometry.attributes.position.count; ni += m.geometry.index.count; }
     const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4), idx = new Uint32Array(ni);
@@ -94,7 +96,20 @@
       pos.set(a.position.array, v * 3); nor.set(a.normal.array, v * 3);
       si.set(a.skinIndex.array, v * 4); sw.set(a.skinWeight.array, v * 4);
       const ix = g.index.array;
-      for (let k = 0; k < g.index.count; k++) idx[i++] = ix[k] + v;
+      if (!anyLoose) for (let k = 0; k < g.index.count; k++) idx[i++] = ix[k] + v;
+      else {
+        // a limb or the head has come off: leave out the shell's triangles that would stretch across the cut
+        const SI = a.skinIndex.array, SW = a.skinWeight.array, side = vi => {
+          let lw = 0, aw = 0;
+          for (let c = 0; c < 4; c++) { const w = SW[vi * 4 + c]; if (w < .02) continue; if (LB[SI[vi * 4 + c]]) lw += w; else aw += w; }
+          return lw > .02 && aw > .02 ? 2 : lw > aw ? 1 : 0;
+        };
+        for (let k = 0; k + 2 < g.index.count; k += 3) {
+          const s0 = side(ix[k]), s1 = side(ix[k + 1]), s2 = side(ix[k + 2]);
+          if (s0 === 2 || s1 === 2 || s2 === 2 || s0 !== s1 || s1 !== s2) continue;
+          idx[i++] = ix[k] + v; idx[i++] = ix[k + 1] + v; idx[i++] = ix[k + 2] + v;
+        }
+      }
       v += a.position.count;
     }
     const g = new THREE.BufferGeometry();
@@ -102,7 +117,7 @@
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
     g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.setIndex(new THREE.BufferAttribute(i < idx.length ? idx.slice(0, i) : idx, 1));
     g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 2);
     const line = new THREE.SkinnedMesh(g, lineMat);
     line.frustumCulled = false;

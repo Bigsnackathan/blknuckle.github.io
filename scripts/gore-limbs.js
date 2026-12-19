@@ -381,6 +381,6 @@ const GLIMBS = (() => {
   const GL_clean = cleanBlood;
   cleanBlood = function () { GL_clean(); for (const o of LIVE) { scene.remove(o.mesh); world.removeBody(o.b); } LIVE.length = 0; };
 
-  return { KINDS, label, geo, mesh, mat, BUILD, spawn, gib, pile, LIVE };
+  return { KINDS, label, geo, mesh, mat, BUILD, spawn, gib, pile, LIVE, explode: (...a) => explode(...a) };
 })();
 window.__GLIMBS = GLIMBS;
