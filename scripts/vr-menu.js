@@ -112,7 +112,9 @@ const VRMENU = (() => {
     const head = () => {
       g.fillStyle = '#eef1f4'; g.font = '800 23px ' + F; g.fillText('BLACKTOP KNUCKLES', 24, y);
       g.font = '600 18px ' + F; g.fillStyle = '#ffb08d';
-      const ww = tr(WPN[wi].n) + (TSC < 1 ? ' · ' + tr('замедление') : '');
+      let ww = tr(WPN[wi].n) + (TSC < 1 ? ' · ' + tr('замедление') : '');
+      // in a fight the second line is the fight: round, clock, both fighters' condition
+      try { const F = window.__BKF && __BKF.F; if (F && F.active) ww = (F.boxing ? 'Round ' + F.round + '/' + __BKF.CFG.rounds + ' · ' + Math.floor(F.clock / 60) + ':' + String(Math.floor(F.clock % 60)).padStart(2, '0') + ' · ' : '') + 'You ' + Math.ceil(F.hp) + '% · Push ' + Math.ceil(F.pushHp) + '%'; } catch (e) { }
       g.fillText(ww, 24, y + 26);
       const sub = VR.page === 'more' ? 'More' : VR.page === 'fight' ? 'Fight modes' : '';
       if (sub) { g.font = '700 18px ' + F; g.fillStyle = '#a3abb5'; g.fillText(sub, VPW - 24 - g.measureText(sub).width, y); }

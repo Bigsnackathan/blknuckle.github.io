@@ -10,6 +10,23 @@ Source code is published under the [MIT License](LICENSE).
 
 Controls: Strike to punch, hold Block (or right mouse / V) to guard, Crouch to duck. In VR, keep your hands up by your face to block.
 
+## Start menu and fight modes
+
+The game opens on a title screen: **Play** (sandbox), **Fight modes**, **Waves · Raid**, **Loadout**, **Settings** and **Enter VR**. The ☰ Menu button or Esc brings it back. On a phone or a short window the tool column folds behind **More**.
+
+**Fight modes** (start menu, or Fight modes on the VR wrist menu):
+- **Boxing** in a raised ring (four spring ropes with ties, red / blue / neutral corners, turnbuckle pads, stools, steps, judges' tables, light trusses, a big screen, a crowd that cheers).
+- **MMA** in the octagon (eight chain-link panels, each its own collider, padded posts with blue and red corners, a gate on a real hinge that is latched during a match, apron, judges, screen, crowd).
+- **Octagon sandbox**: the cage with its gate open and two dummies.
+- **Training**: a gym with four heavy bags that swing on their hooks and measure each punch (count, last, best kg) and a dummy.
+- A match setup screen sets the preset or custom rounds (1–12), round length (0:30–5:00), rest, opponent level, referee, your gloves and both glove colours. In VR a match starts with the saved settings.
+- The referee keeps to the side of the fighters, breaks clinches, walks over and counts a knockdown with his arm (the count shows over his head), waves off a stoppage and raises his arm to the winner. Three judges score each round on the damage dealt and the knockdowns, and a decision shows their cards (unanimous, split or draw).
+- Fight modes are non-graphic: no blood, wounds or dismemberment, sweat flies instead.
+
+**Gloves** (Loadout → Gloves, the match setup, or the VR gloves page): an open-finger MMA glove, a hook-and-loop boxing glove and a pro lace-up glove with a long cuff, each with its own model, in seven colours. They go on your VR hands, your fists on a screen and the opponent's hands. Fit sliders move them on each VR hand. An option lets you wear them outside fights.
+
+**VR wrist menu**: a compact main page (no Push stats), More for the rest and the controls, Fight modes, and the fight's round, clock and condition in the header during a match.
+
 ## Android / VR APK
 
 Download the signed packages:
