@@ -29,7 +29,7 @@ The game opens on a title screen: **Play** (sandbox), **Fight modes**, **Waves Â
 
 ## Lighting, sound and reflexes
 
-- **Studio lighting** (`scripts/graphics.js`): every map is also lit by a soft image-based light room tinted from
+- **Studio lighting** (`scripts/graphics.js`): soft filmic colour (ACES) plus every map is also lit by a soft image-based light room tinted from
   the map's own sky, so bodies look round instead of flat, even in Night Lab. Settings has a switch.
 - **Quest speed**: indoor arenas skip the dim sun's shadow pass (the arena spotlight casts the shadows), the crowd
   uses lighter heads, and in the headset only 55% of the crowd is drawn, thinned evenly.

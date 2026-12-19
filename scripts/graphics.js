@@ -1,5 +1,5 @@
 /* ===== Graphics =====
-   - Tone mapping is selectable (S.tm: none | aces | cine); 'none' is the default because ACES washed the map colours out.
+   - Tone mapping is selectable (S.tm: none | aces | cine); 'aces' (soft filmic look) is the default.
      
    - Image-based lighting: every standard material is lit by a soft studio room (light panels overhead, a bright
      floor bounce, darker walls), so shapes read in 3D everywhere, not only where a lamp points. The direct lights
@@ -8,8 +8,8 @@
    Cheap enough for the headset: one extra texture lookup per pixel, no post-processing pass.
    Settings -> Graphics (screen) keeps a switch. Embedded by scripts/embed-backyard-mode.mjs near the end. */
 const GFXLOOK = (() => {
-  const KEY = 'blk.gfx.v1';
-  const S = { on: true, tm: 'none', exposure: 1, env: .6 };
+  const KEY = 'blk.gfx.v2';
+  const S = { on: true, tm: 'aces', exposure: 1.22, env: .42 };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 
